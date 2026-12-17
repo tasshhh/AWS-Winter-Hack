@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local datasets
+/data/*
+!/data/timetable/
+*.parquet
+*.zip
+
+# API credentials
+.env
+.env.*
+!.env.example
+
+# Editor configuration
+.vscode/
