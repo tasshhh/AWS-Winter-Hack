@@ -1,14 +1,14 @@
 source,timetable_class,station,period,trains,also_in_local_dataset,local_share_of_source_trains,source_trains_missing_from_local,local_trains_missing_from_source
-ntes_2025_11,1-historical-published,NDLS,2025-12-01..2026-01-31,327,31,0.095,296,0
-ntes_gtfs_2026_08,2-current-published,NDLS,2026-12-01..2026-12-31,277,26,0.094,251,5
-tag_2026,2-current-published,NDLS,2026-12-01..2026-12-31,208,29,0.139,179,2
-railgrid_2026_12,2-current-published,NDLS,2026-12-01..2026-12-31,410,31,0.076,379,0
-pjay_hist,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,168,31,0.185,137,0
-yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,304,31,0.102,273,0
-pjay_curr,3-inferred-from-observations,NDLS,2026-12-01..2026-12-13,334,31,0.093,303,0
-datameet_2016,0-reference-out-of-period,NDLS,none (out of period),233,25,0.107,208,6
-ogd_2017,0-reference-out-of-period,NDLS,none (out of period),355,27,0.076,328,4
-local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,31,31,1.0,0,0
+ntes_2025_11,1-historical-published,NDLS,2025-12-01..2026-01-31,327,49,0.15,278,0
+ntes_gtfs_2026_08,2-current-published,NDLS,2026-12-01..2026-12-31,277,43,0.155,234,6
+tag_2026,2-current-published,NDLS,2026-12-01..2026-12-31,208,45,0.216,163,4
+railgrid_2026_12,2-current-published,NDLS,2026-12-01..2026-12-31,410,48,0.117,362,1
+pjay_hist,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,168,49,0.292,119,0
+yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,304,49,0.161,255,0
+pjay_curr,3-inferred-from-observations,NDLS,2026-12-01..2026-12-13,334,48,0.144,286,1
+datameet_2016,0-reference-out-of-period,NDLS,none (out of period),233,38,0.163,195,11
+ogd_2017,0-reference-out-of-period,NDLS,none (out of period),355,43,0.121,312,6
+local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,49,49,1.0,0,0
 ntes_2025_11,1-historical-published,GZB,2025-12-01..2026-01-31,437,39,0.089,398,0
 ntes_gtfs_2026_08,2-current-published,GZB,2026-12-01..2026-12-31,257,30,0.117,227,9
 tag_2026,2-current-published,GZB,2026-12-01..2026-12-31,86,17,0.198,69,22
@@ -19,16 +19,16 @@ pjay_curr,3-inferred-from-observations,GZB,2026-12-01..2026-12-13,300,35,0.117,2
 datameet_2016,0-reference-out-of-period,GZB,none (out of period),287,20,0.07,267,19
 ogd_2017,0-reference-out-of-period,GZB,none (out of period),262,24,0.092,238,15
 local_schedule,local-existing-dataset,GZB,2025-12-01..2026-01-31,39,39,1.0,0,0
-ntes_2025_11,1-historical-published,UMB,2025-12-01..2026-01-31,276,33,0.12,243,0
-ntes_gtfs_2026_08,2-current-published,UMB,2026-12-01..2026-12-31,221,23,0.104,198,10
-tag_2026,2-current-published,UMB,2026-12-01..2026-12-31,193,30,0.155,163,3
-railgrid_2026_12,2-current-published,UMB,2026-12-01..2026-12-31,373,33,0.088,340,0
-pjay_hist,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,115,33,0.287,82,0
-yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,239,33,0.138,206,0
-pjay_curr,3-inferred-from-observations,UMB,2026-12-01..2026-12-13,295,33,0.112,262,0
-datameet_2016,0-reference-out-of-period,UMB,none (out of period),201,24,0.119,177,9
-ogd_2017,0-reference-out-of-period,UMB,none (out of period),274,25,0.091,249,8
-local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,33,33,1.0,0,0
+ntes_2025_11,1-historical-published,UMB,2025-12-01..2026-01-31,276,35,0.127,241,0
+ntes_gtfs_2026_08,2-current-published,UMB,2026-12-01..2026-12-31,221,25,0.113,196,10
+tag_2026,2-current-published,UMB,2026-12-01..2026-12-31,193,32,0.166,161,3
+railgrid_2026_12,2-current-published,UMB,2026-12-01..2026-12-31,373,35,0.094,338,0
+pjay_hist,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,115,35,0.304,80,0
+yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,239,35,0.146,204,0
+pjay_curr,3-inferred-from-observations,UMB,2026-12-01..2026-12-13,295,35,0.119,260,0
+datameet_2016,0-reference-out-of-period,UMB,none (out of period),201,25,0.124,176,10
+ogd_2017,0-reference-out-of-period,UMB,none (out of period),274,27,0.099,247,8
+local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,35,35,1.0,0,0
 ntes_2025_11,1-historical-published,LDH,2025-12-01..2026-01-31,236,26,0.11,210,0
 ntes_gtfs_2026_08,2-current-published,LDH,2026-12-01..2026-12-31,172,19,0.11,153,7
 tag_2026,2-current-published,LDH,2026-12-01..2026-12-31,163,23,0.141,140,3
@@ -39,13 +39,13 @@ pjay_curr,3-inferred-from-observations,LDH,2026-12-01..2026-12-13,233,26,0.112,2
 datameet_2016,0-reference-out-of-period,LDH,none (out of period),176,24,0.136,152,2
 ogd_2017,0-reference-out-of-period,LDH,none (out of period),235,25,0.106,210,1
 local_schedule,local-existing-dataset,LDH,2025-12-01..2026-01-31,26,26,1.0,0,0
-ntes_2025_11,1-historical-published,LKO,2025-12-01..2026-01-31,298,43,0.144,255,0
-ntes_gtfs_2026_08,2-current-published,LKO,2026-12-01..2026-12-31,239,33,0.138,206,10
-tag_2026,2-current-published,LKO,2026-12-01..2026-12-31,149,25,0.168,124,18
-railgrid_2026_12,2-current-published,LKO,2026-12-01..2026-12-31,373,43,0.115,330,0
-pjay_hist,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,133,43,0.323,90,0
-yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,243,43,0.177,200,0
-pjay_curr,3-inferred-from-observations,LKO,2026-12-01..2026-12-13,292,43,0.147,249,0
-datameet_2016,0-reference-out-of-period,LKO,none (out of period),240,29,0.121,211,14
-ogd_2017,0-reference-out-of-period,LKO,none (out of period),295,36,0.122,259,7
-local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,43,43,1.0,0,0
+ntes_2025_11,1-historical-published,LKO,2025-12-01..2026-01-31,298,57,0.191,241,0
+ntes_gtfs_2026_08,2-current-published,LKO,2026-12-01..2026-12-31,239,47,0.197,192,10
+tag_2026,2-current-published,LKO,2026-12-01..2026-12-31,149,30,0.201,119,27
+railgrid_2026_12,2-current-published,LKO,2026-12-01..2026-12-31,373,57,0.153,316,0
+pjay_hist,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,133,57,0.429,76,0
+yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,243,57,0.235,186,0
+pjay_curr,3-inferred-from-observations,LKO,2026-12-01..2026-12-13,292,57,0.195,235,0
+datameet_2016,0-reference-out-of-period,LKO,none (out of period),240,36,0.15,204,21
+ogd_2017,0-reference-out-of-period,LKO,none (out of period),295,46,0.156,249,11
+local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,57,57,1.0,0,0

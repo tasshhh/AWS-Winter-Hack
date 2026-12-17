@@ -1,52 +1,52 @@
-source,timetable_class,station,period,rows,exact_duplicate_rows,key,rows_sharing_key,trains_with_repeated_key,duplicate_rows_differing_times
-ntes_2025_11,1-historical-published,NDLS,2025-12-01..2026-01-31,349,0,train_no+station_code+variant,0,0,0
-ntes_2025_11,1-historical-published,GZB,2025-12-01..2026-01-31,509,0,train_no+station_code+variant,2,1,1
-ntes_2025_11,1-historical-published,UMB,2025-12-01..2026-01-31,307,0,train_no+station_code+variant,0,0,0
-ntes_2025_11,1-historical-published,LDH,2025-12-01..2026-01-31,250,0,train_no+station_code+variant,0,0,0
-ntes_2025_11,1-historical-published,LKO,2025-12-01..2026-01-31,332,0,train_no+station_code+variant,2,1,1
-ntes_gtfs_2026_08,2-current-published,NDLS,2026-12-01..2026-12-31,335,0,train_no+station_code+variant,0,0,0
-ntes_gtfs_2026_08,2-current-published,GZB,2026-12-01..2026-12-31,294,0,train_no+station_code+variant,0,0,0
-ntes_gtfs_2026_08,2-current-published,UMB,2026-12-01..2026-12-31,298,0,train_no+station_code+variant,0,0,0
-ntes_gtfs_2026_08,2-current-published,LDH,2026-12-01..2026-12-31,240,0,train_no+station_code+variant,0,0,0
-ntes_gtfs_2026_08,2-current-published,LKO,2026-12-01..2026-12-31,305,0,train_no+station_code+variant,0,0,0
-tag_2026,2-current-published,NDLS,2026-12-01..2026-12-31,227,0,train_no+station_code+variant,0,0,0
-tag_2026,2-current-published,GZB,2026-12-01..2026-12-31,108,0,train_no+station_code+variant,0,0,0
-tag_2026,2-current-published,UMB,2026-12-01..2026-12-31,209,0,train_no+station_code+variant,0,0,0
-tag_2026,2-current-published,LDH,2026-12-01..2026-12-31,176,0,train_no+station_code+variant,0,0,0
-tag_2026,2-current-published,LKO,2026-12-01..2026-12-31,165,0,train_no+station_code+variant,0,0,0
-tag_2026,2-current-published,LKO/LJN?,2026-12-01..2026-12-31,91,0,train_no+station_code+variant,0,0,0
-railgrid_2026_12,2-current-published,NDLS,2026-12-01..2026-12-31,410,0,train_no+station_code+variant,0,0,0
-railgrid_2026_12,2-current-published,GZB,2026-12-01..2026-12-31,406,0,train_no+station_code+variant,0,0,0
-railgrid_2026_12,2-current-published,UMB,2026-12-01..2026-12-31,373,0,train_no+station_code+variant,0,0,0
-railgrid_2026_12,2-current-published,LDH,2026-12-01..2026-12-31,273,0,train_no+station_code+variant,0,0,0
-railgrid_2026_12,2-current-published,LKO,2026-12-01..2026-12-31,373,0,train_no+station_code+variant,0,0,0
-pjay_hist,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,8331,0,train_no+station_code+run_date,0,0,0
-pjay_hist,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,5076,0,train_no+station_code+run_date,0,0,0
-pjay_hist,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,4242,0,train_no+station_code+run_date,0,0,0
-pjay_hist,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,2595,0,train_no+station_code+run_date,0,0,0
-pjay_hist,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,3695,0,train_no+station_code+run_date,0,0,0
-yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,15496,597,train_no+station_code+run_date,1226,248,20
-yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,12303,352,train_no+station_code+run_date,944,209,0
-yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,10283,276,train_no+station_code+run_date,552,166,0
-yadav_runs,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,7073,185,train_no+station_code+run_date,370,119,0
-yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,7464,216,train_no+station_code+run_date,432,147,0
-pjay_curr,3-inferred-from-observations,NDLS,2026-12-01..2026-12-13,3908,0,train_no+station_code+run_date,0,0,0
-pjay_curr,3-inferred-from-observations,GZB,2026-12-01..2026-12-13,3371,0,train_no+station_code+run_date,0,0,0
-pjay_curr,3-inferred-from-observations,UMB,2026-12-01..2026-12-13,2850,0,train_no+station_code+run_date,0,0,0
-pjay_curr,3-inferred-from-observations,LDH,2026-12-01..2026-12-13,2155,0,train_no+station_code+run_date,0,0,0
-pjay_curr,3-inferred-from-observations,LKO,2026-12-01..2026-12-13,2165,0,train_no+station_code+run_date,0,0,0
-datameet_2016,0-reference-out-of-period,NDLS,none (out of period),233,0,train_no+station_code+variant,0,0,0
-datameet_2016,0-reference-out-of-period,GZB,none (out of period),287,0,train_no+station_code+variant,0,0,0
-datameet_2016,0-reference-out-of-period,UMB,none (out of period),201,0,train_no+station_code+variant,0,0,0
-datameet_2016,0-reference-out-of-period,LDH,none (out of period),176,0,train_no+station_code+variant,0,0,0
-datameet_2016,0-reference-out-of-period,LKO,none (out of period),240,0,train_no+station_code+variant,0,0,0
-ogd_2017,0-reference-out-of-period,NDLS,none (out of period),355,0,train_no+station_code+variant,0,0,0
-ogd_2017,0-reference-out-of-period,GZB,none (out of period),262,0,train_no+station_code+variant,0,0,0
-ogd_2017,0-reference-out-of-period,UMB,none (out of period),274,0,train_no+station_code+variant,0,0,0
-ogd_2017,0-reference-out-of-period,LDH,none (out of period),235,0,train_no+station_code+variant,0,0,0
-ogd_2017,0-reference-out-of-period,LKO,none (out of period),295,0,train_no+station_code+variant,0,0,0
-local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,2535,0,train_no+station_code+run_date,0,0,0
-local_schedule,local-existing-dataset,GZB,2025-12-01..2026-01-31,1590,0,train_no+station_code+run_date,0,0,0
-local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,1671,0,train_no+station_code+run_date,0,0,0
-local_schedule,local-existing-dataset,LDH,2025-12-01..2026-01-31,875,0,train_no+station_code+run_date,0,0,0
-local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,1707,0,train_no+station_code+run_date,0,0,0
+source,timetable_class,station,period,rows,exact_duplicate_rows,duplicate_rows_ignoring_annotations,key,rows_sharing_key,trains_with_repeated_key,duplicate_rows_differing_times
+ntes_2025_11,1-historical-published,NDLS,2025-12-01..2026-01-31,349,0,0,train_no+station_code+variant,0,0,0
+ntes_2025_11,1-historical-published,GZB,2025-12-01..2026-01-31,509,0,0,train_no+station_code+variant,2,1,1
+ntes_2025_11,1-historical-published,UMB,2025-12-01..2026-01-31,307,0,0,train_no+station_code+variant,0,0,0
+ntes_2025_11,1-historical-published,LDH,2025-12-01..2026-01-31,250,0,0,train_no+station_code+variant,0,0,0
+ntes_2025_11,1-historical-published,LKO,2025-12-01..2026-01-31,332,0,0,train_no+station_code+variant,2,1,1
+ntes_gtfs_2026_08,2-current-published,NDLS,2026-12-01..2026-12-31,335,0,0,train_no+station_code+variant,0,0,0
+ntes_gtfs_2026_08,2-current-published,GZB,2026-12-01..2026-12-31,294,0,0,train_no+station_code+variant,0,0,0
+ntes_gtfs_2026_08,2-current-published,UMB,2026-12-01..2026-12-31,298,0,0,train_no+station_code+variant,0,0,0
+ntes_gtfs_2026_08,2-current-published,LDH,2026-12-01..2026-12-31,240,0,0,train_no+station_code+variant,0,0,0
+ntes_gtfs_2026_08,2-current-published,LKO,2026-12-01..2026-12-31,305,0,0,train_no+station_code+variant,0,0,0
+tag_2026,2-current-published,NDLS,2026-12-01..2026-12-31,227,0,0,train_no+station_code+variant,0,0,0
+tag_2026,2-current-published,GZB,2026-12-01..2026-12-31,108,0,0,train_no+station_code+variant,0,0,0
+tag_2026,2-current-published,UMB,2026-12-01..2026-12-31,209,0,0,train_no+station_code+variant,0,0,0
+tag_2026,2-current-published,LDH,2026-12-01..2026-12-31,176,0,0,train_no+station_code+variant,0,0,0
+tag_2026,2-current-published,LKO,2026-12-01..2026-12-31,165,0,0,train_no+station_code+variant,0,0,0
+tag_2026,2-current-published,LKO/LJN?,2026-12-01..2026-12-31,91,0,0,train_no+station_code+variant,0,0,0
+railgrid_2026_12,2-current-published,NDLS,2026-12-01..2026-12-31,410,0,0,train_no+station_code+variant,0,0,0
+railgrid_2026_12,2-current-published,GZB,2026-12-01..2026-12-31,406,0,0,train_no+station_code+variant,0,0,0
+railgrid_2026_12,2-current-published,UMB,2026-12-01..2026-12-31,373,0,0,train_no+station_code+variant,0,0,0
+railgrid_2026_12,2-current-published,LDH,2026-12-01..2026-12-31,273,0,0,train_no+station_code+variant,0,0,0
+railgrid_2026_12,2-current-published,LKO,2026-12-01..2026-12-31,373,0,0,train_no+station_code+variant,0,0,0
+pjay_hist,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,8331,0,0,train_no+station_code+run_date,0,0,0
+pjay_hist,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,5076,0,0,train_no+station_code+run_date,0,0,0
+pjay_hist,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,4242,0,0,train_no+station_code+run_date,0,0,0
+pjay_hist,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,2595,0,0,train_no+station_code+run_date,0,0,0
+pjay_hist,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,3695,0,0,train_no+station_code+run_date,0,0,0
+yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,15496,597,597,train_no+station_code+run_date,1226,248,20
+yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,12303,352,477,train_no+station_code+run_date,944,209,0
+yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,10283,276,276,train_no+station_code+run_date,552,166,0
+yadav_runs,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,7073,185,185,train_no+station_code+run_date,370,119,0
+yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,7464,216,216,train_no+station_code+run_date,432,147,0
+pjay_curr,3-inferred-from-observations,NDLS,2026-12-01..2026-12-13,3908,0,0,train_no+station_code+run_date,0,0,0
+pjay_curr,3-inferred-from-observations,GZB,2026-12-01..2026-12-13,3371,0,0,train_no+station_code+run_date,0,0,0
+pjay_curr,3-inferred-from-observations,UMB,2026-12-01..2026-12-13,2850,0,0,train_no+station_code+run_date,0,0,0
+pjay_curr,3-inferred-from-observations,LDH,2026-12-01..2026-12-13,2155,0,0,train_no+station_code+run_date,0,0,0
+pjay_curr,3-inferred-from-observations,LKO,2026-12-01..2026-12-13,2165,0,0,train_no+station_code+run_date,0,0,0
+datameet_2016,0-reference-out-of-period,NDLS,none (out of period),233,0,0,train_no+station_code+variant,0,0,0
+datameet_2016,0-reference-out-of-period,GZB,none (out of period),287,0,0,train_no+station_code+variant,0,0,0
+datameet_2016,0-reference-out-of-period,UMB,none (out of period),201,0,0,train_no+station_code+variant,0,0,0
+datameet_2016,0-reference-out-of-period,LDH,none (out of period),176,0,0,train_no+station_code+variant,0,0,0
+datameet_2016,0-reference-out-of-period,LKO,none (out of period),240,0,0,train_no+station_code+variant,0,0,0
+ogd_2017,0-reference-out-of-period,NDLS,none (out of period),355,0,0,train_no+station_code+variant,0,0,0
+ogd_2017,0-reference-out-of-period,GZB,none (out of period),262,0,0,train_no+station_code+variant,0,0,0
+ogd_2017,0-reference-out-of-period,UMB,none (out of period),274,0,0,train_no+station_code+variant,0,0,0
+ogd_2017,0-reference-out-of-period,LDH,none (out of period),235,0,0,train_no+station_code+variant,0,0,0
+ogd_2017,0-reference-out-of-period,LKO,none (out of period),295,0,0,train_no+station_code+variant,0,0,0
+local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,2535,0,0,train_no+station_code+run_date,0,0,0
+local_schedule,local-existing-dataset,GZB,2025-12-01..2026-01-31,1590,0,0,train_no+station_code+run_date,0,0,0
+local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,1671,0,0,train_no+station_code+run_date,0,0,0
+local_schedule,local-existing-dataset,LDH,2025-12-01..2026-01-31,875,0,0,train_no+station_code+run_date,0,0,0
+local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,1707,0,0,train_no+station_code+run_date,0,0,0

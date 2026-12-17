@@ -1,0 +1,16 @@
+group,count,detail
+candidates requested,1554,revision d131017ee61b65681a1908025b93813169e8fb8f
+HTTP 200 (retrieved),1054,
+HTTP 404 (not retrieved),500,HTTP 404: 500
+404 candidates present in the pinned listing,0,0 means the listing and the HTTP responses agree
+retrieved candidates absent from the pinned listing,0,
+retrieved candidates in the folder the first-digit rule predicts,1054,of 1054
+404 candidates: ACTIVE in RailGrid 2026-12,299,of 500
+404 candidates: HISTORICAL in RailGrid 2026-12,141,of 500
+404 candidates: in TAG 2026,12,of 500
+404 candidates: a trip in GTFS 2026-08,39,of 500
+retrieved candidates: ACTIVE in RailGrid 2026-12,1044,of 1054
+retrieved candidates: HISTORICAL in RailGrid 2026-12,5,of 1054
+retrieved candidates: in TAG 2026,724,of 1054
+retrieved candidates: a trip in GTFS 2026-08,1030,of 1054
+"404 candidates in at least one of TAG 2026, GTFS 2026-08 or RailGrid ACTIVE",317,of 500

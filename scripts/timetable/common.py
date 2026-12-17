@@ -9,6 +9,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import requests
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "timetable"
@@ -20,6 +21,11 @@ MANIFEST = DATA / "source_manifest.json"
 # The existing project inputs are read-only. They are not tracked in git, so the
 # directory can be overridden when running from a worktree.
 LOCAL_MASTER = Path(os.environ.get("TIMETABLE_LOCAL_MASTER_DIR", ROOT / "data" / "master" / "data"))
+# V1 row-level output (same provenance as schedule.parquet, with scheduled departures). Optional and
+# read-only: used only to test equal scheduled times for the inferred-pass rule and to cross-check origins.
+LOCAL_V1_ROWS = Path(os.environ.get("TIMETABLE_LOCAL_V1_ROWS", LOCAL_MASTER.parents[1] / "out" / "a.parquet"))
+# Frozen copy of the independent implementation's evidence (see import_review.py).
+REVIEW_IMPORT = DATA / "independent_review"
 
 STATIONS = ("NDLS", "GZB", "UMB", "LDH", "LKO")
 WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
@@ -31,6 +37,30 @@ CLASS_CURR = "2-current-published"         # published timetable applicable to D
 CLASS_OBS = "3-inferred-from-observations"  # reconstructed from observed runs
 CLASS_REF = "0-reference-out-of-period"     # published, but for an unrelated period
 CLASS_LOCAL = "local-existing-dataset"
+
+# What a source states about a point. Only CONFIRMED_HALT is a public passenger halt.
+CONFIRMED_HALT = "confirmed_halt"            # the source flags a public halt
+LISTED_UNFLAGGED = "listed_unflagged"        # listed in the source, with no halt or pass flag
+TECHNICAL_STOP = "technical_stop"            # working-timetable point with a positive stop duration, no public halt
+CONFIRMED_PASS = "confirmed_pass_through"    # the source flags a non-halt point
+# Intermediate point with equal scheduled arrival and departure that appears in the NTES working
+# timetable (WTT) and is absent from the same train's available public timetable (PTT). Kept apart
+# from confirmed passes and from passenger halts; it produces no arrival or departure.
+INFERRED_PASS = "inferred_pass"
+AMBIGUOUS_PASS = "ambiguous_passing_point"   # equal times, no halt evidence, and the inferred-pass rule cannot be applied
+AMBIGUOUS_NO_TIME = "ambiguous_no_time"      # working-timetable point with fewer than two usable times
+UNASSIGNED = "unassigned_role"               # local single-call run: the role of the call cannot be inferred
+STOP_STATUSES = (CONFIRMED_HALT, LISTED_UNFLAGGED, TECHNICAL_STOP, CONFIRMED_PASS, INFERRED_PASS,
+                 AMBIGUOUS_PASS, AMBIGUOUS_NO_TIME, UNASSIGNED)
+# Statuses that produce arrival and departure movements. A listed, unflagged point counts as a call
+# because the source lists the train there; this is an assumption and is reported separately.
+CALL_STATUSES = (CONFIRMED_HALT, LISTED_UNFLAGGED, TECHNICAL_STOP)
+
+# Unfiltered NTES archive extracted for the V2 pipeline (see ntes_archive.py).
+NTES_DIR = DATA / "ntes_2025_11"
+NTES_ARCHIVE = RAW / "ntes_cache_2025_11" / "indianrailways-gtfs.tar.gz"
+NTES_REVISION = "e163cec65e68851a8053be647fdf720258ffc873"
+NTES_SHA256 = "db3537e78010d13ea445655f795102c9216d5322a1b368267ccd00e9424426d3"
 
 PERIOD_HIST = (date(2025, 12, 1), date(2026, 1, 31))
 PERIOD_CURR = (date(2026, 12, 1), date(2026, 12, 31))
@@ -126,7 +156,8 @@ def http_download(url: str, dest: Path, session: requests.Session | None = None,
                 tmp.replace(dest)
                 return {
                     "url": url,
-                    "final_url": r.url if r.url != url else None,
+                    # Redirect targets can carry expiring signed query strings; keep the path only.
+                    "final_url": r.url.split("?")[0] if r.url != url else None,
                     "http_status": r.status_code,
                     "bytes": n,
                     "sha256": h.hexdigest(),
@@ -219,12 +250,10 @@ def rollover(clocks) -> list[int | None]:
     return out
 
 
-def circular_diff(a, b) -> int | None:
-    """Smallest absolute difference between two clock times in minutes."""
-    if a is None or b is None or a != a or b != b:
-        return None
-    d = abs(int(a) - int(b)) % 1440
-    return min(d, 1440 - d)
+def circular_gap(a, b):
+    """Vectorised circular_diff over arrays of clock minutes (0-1439)."""
+    d = np.abs(np.asarray(a, dtype=int) - np.asarray(b, dtype=int)) % 1440
+    return np.minimum(d, 1440 - d)
 
 
 def write_parquet(df, path: Path) -> None:
