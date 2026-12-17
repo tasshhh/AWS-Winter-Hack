@@ -1,0 +1,137 @@
+source,timetable_class,station,period,role,rows,arr_missing,dep_missing,both_missing,arr_equals_dep,expected_missing
+ntes_2025_11,1-historical-published,NDLS,2025-12-01..2026-01-31,intermediate,117,0,0,0,1,none
+ntes_2025_11,1-historical-published,NDLS,2025-12-01..2026-01-31,origin,116,116,0,0,0,arrival
+ntes_2025_11,1-historical-published,NDLS,2025-12-01..2026-01-31,terminal,116,0,116,0,0,departure
+ntes_2025_11,1-historical-published,GZB,2025-12-01..2026-01-31,intermediate,459,0,0,0,176,none
+ntes_2025_11,1-historical-published,GZB,2025-12-01..2026-01-31,origin,24,24,0,0,0,arrival
+ntes_2025_11,1-historical-published,GZB,2025-12-01..2026-01-31,terminal,26,0,26,0,0,departure
+ntes_2025_11,1-historical-published,UMB,2025-12-01..2026-01-31,intermediate,262,0,0,0,4,none
+ntes_2025_11,1-historical-published,UMB,2025-12-01..2026-01-31,origin,22,22,0,0,0,arrival
+ntes_2025_11,1-historical-published,UMB,2025-12-01..2026-01-31,terminal,23,0,23,0,0,departure
+ntes_2025_11,1-historical-published,LDH,2025-12-01..2026-01-31,intermediate,216,0,0,0,16,none
+ntes_2025_11,1-historical-published,LDH,2025-12-01..2026-01-31,origin,17,17,0,0,0,arrival
+ntes_2025_11,1-historical-published,LDH,2025-12-01..2026-01-31,terminal,17,0,17,0,0,departure
+ntes_2025_11,1-historical-published,LKO,2025-12-01..2026-01-31,intermediate,282,0,0,0,0,none
+ntes_2025_11,1-historical-published,LKO,2025-12-01..2026-01-31,origin,25,25,0,0,0,arrival
+ntes_2025_11,1-historical-published,LKO,2025-12-01..2026-01-31,terminal,25,0,25,0,0,departure
+ntes_gtfs_2026_08,2-current-published,NDLS,2026-12-01..2026-12-31,intermediate,117,0,0,0,0,none
+ntes_gtfs_2026_08,2-current-published,NDLS,2026-12-01..2026-12-31,origin,108,0,0,0,108,arrival
+ntes_gtfs_2026_08,2-current-published,NDLS,2026-12-01..2026-12-31,terminal,110,0,0,0,110,departure
+ntes_gtfs_2026_08,2-current-published,GZB,2026-12-01..2026-12-31,intermediate,244,0,0,0,0,none
+ntes_gtfs_2026_08,2-current-published,GZB,2026-12-01..2026-12-31,origin,24,0,0,0,24,arrival
+ntes_gtfs_2026_08,2-current-published,GZB,2026-12-01..2026-12-31,terminal,26,0,0,0,26,departure
+ntes_gtfs_2026_08,2-current-published,UMB,2026-12-01..2026-12-31,intermediate,257,0,0,0,0,none
+ntes_gtfs_2026_08,2-current-published,UMB,2026-12-01..2026-12-31,origin,20,0,0,0,20,arrival
+ntes_gtfs_2026_08,2-current-published,UMB,2026-12-01..2026-12-31,terminal,21,0,0,0,21,departure
+ntes_gtfs_2026_08,2-current-published,LDH,2026-12-01..2026-12-31,intermediate,208,0,0,0,0,none
+ntes_gtfs_2026_08,2-current-published,LDH,2026-12-01..2026-12-31,origin,16,0,0,0,16,arrival
+ntes_gtfs_2026_08,2-current-published,LDH,2026-12-01..2026-12-31,terminal,16,0,0,0,16,departure
+ntes_gtfs_2026_08,2-current-published,LKO,2026-12-01..2026-12-31,intermediate,254,0,0,0,0,none
+ntes_gtfs_2026_08,2-current-published,LKO,2026-12-01..2026-12-31,origin,26,0,0,0,26,arrival
+ntes_gtfs_2026_08,2-current-published,LKO,2026-12-01..2026-12-31,terminal,25,0,0,0,25,departure
+tag_2026,2-current-published,NDLS,2026-12-01..2026-12-31,intermediate,54,0,0,0,0,none
+tag_2026,2-current-published,NDLS,2026-12-01..2026-12-31,origin,87,83,0,0,0,arrival
+tag_2026,2-current-published,NDLS,2026-12-01..2026-12-31,terminal,86,0,80,0,0,departure
+tag_2026,2-current-published,GZB,2026-12-01..2026-12-31,intermediate,107,21,0,0,0,none
+tag_2026,2-current-published,GZB,2026-12-01..2026-12-31,origin,1,0,0,0,0,arrival
+tag_2026,2-current-published,UMB,2026-12-01..2026-12-31,intermediate,200,0,0,0,0,none
+tag_2026,2-current-published,UMB,2026-12-01..2026-12-31,origin,4,4,0,0,0,arrival
+tag_2026,2-current-published,UMB,2026-12-01..2026-12-31,terminal,5,0,5,0,0,departure
+tag_2026,2-current-published,LDH,2026-12-01..2026-12-31,intermediate,176,0,0,0,0,none
+tag_2026,2-current-published,LKO,2026-12-01..2026-12-31,intermediate,138,0,0,0,0,none
+tag_2026,2-current-published,LKO,2026-12-01..2026-12-31,origin,13,12,0,0,0,arrival
+tag_2026,2-current-published,LKO,2026-12-01..2026-12-31,terminal,14,0,14,0,0,departure
+tag_2026,2-current-published,LKO/LJN?,2026-12-01..2026-12-31,intermediate,62,0,0,0,0,none
+tag_2026,2-current-published,LKO/LJN?,2026-12-01..2026-12-31,origin,13,13,0,0,0,arrival
+tag_2026,2-current-published,LKO/LJN?,2026-12-01..2026-12-31,terminal,16,0,16,0,0,departure
+railgrid_2026_12,2-current-published,NDLS,2026-12-01..2026-12-31,intermediate,149,0,0,0,0,none
+railgrid_2026_12,2-current-published,NDLS,2026-12-01..2026-12-31,origin,132,132,0,0,0,arrival
+railgrid_2026_12,2-current-published,NDLS,2026-12-01..2026-12-31,terminal,129,0,129,0,0,departure
+railgrid_2026_12,2-current-published,GZB,2026-12-01..2026-12-31,intermediate,356,0,0,0,0,none
+railgrid_2026_12,2-current-published,GZB,2026-12-01..2026-12-31,origin,23,23,0,0,0,arrival
+railgrid_2026_12,2-current-published,GZB,2026-12-01..2026-12-31,terminal,27,0,27,0,0,departure
+railgrid_2026_12,2-current-published,UMB,2026-12-01..2026-12-31,intermediate,328,0,0,0,0,none
+railgrid_2026_12,2-current-published,UMB,2026-12-01..2026-12-31,origin,22,22,0,0,0,arrival
+railgrid_2026_12,2-current-published,UMB,2026-12-01..2026-12-31,terminal,23,0,23,0,0,departure
+railgrid_2026_12,2-current-published,LDH,2026-12-01..2026-12-31,intermediate,225,0,0,0,0,none
+railgrid_2026_12,2-current-published,LDH,2026-12-01..2026-12-31,origin,24,24,0,0,0,arrival
+railgrid_2026_12,2-current-published,LDH,2026-12-01..2026-12-31,terminal,24,0,24,0,0,departure
+railgrid_2026_12,2-current-published,LKO,2026-12-01..2026-12-31,intermediate,320,0,0,0,0,none
+railgrid_2026_12,2-current-published,LKO,2026-12-01..2026-12-31,origin,27,27,0,0,0,arrival
+railgrid_2026_12,2-current-published,LKO,2026-12-01..2026-12-31,terminal,26,0,26,0,0,departure
+pjay_hist,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,intermediate,2017,0,0,0,0,none
+pjay_hist,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,origin,3055,3055,0,0,0,arrival
+pjay_hist,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,terminal,3259,0,3259,0,0,departure
+pjay_hist,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,intermediate,3678,0,0,0,0,none
+pjay_hist,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,origin,1054,1054,0,0,0,arrival
+pjay_hist,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,terminal,344,0,344,0,0,departure
+pjay_hist,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,intermediate,2862,0,0,0,0,none
+pjay_hist,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,origin,652,652,0,0,0,arrival
+pjay_hist,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,terminal,728,0,728,0,0,departure
+pjay_hist,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,intermediate,1926,0,0,0,0,none
+pjay_hist,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,origin,416,416,0,0,0,arrival
+pjay_hist,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,terminal,253,0,253,0,0,departure
+pjay_hist,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,intermediate,2325,0,0,0,0,none
+pjay_hist,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,origin,635,635,0,0,0,arrival
+pjay_hist,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,terminal,735,0,735,0,0,departure
+yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,intermediate,4786,0,0,0,0,none
+yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,origin,5303,0,0,0,5303,arrival
+yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,terminal,5407,0,0,0,5407,departure
+yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,intermediate,9969,0,0,0,548,none
+yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,origin,1112,0,0,0,1112,arrival
+yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,terminal,1222,0,0,0,1222,departure
+yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,intermediate,8477,0,0,0,0,none
+yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,origin,855,0,0,0,855,arrival
+yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,terminal,951,0,0,0,951,departure
+yadav_runs,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,intermediate,5878,0,0,0,0,none
+yadav_runs,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,origin,627,0,0,0,627,arrival
+yadav_runs,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,terminal,568,0,0,0,568,departure
+yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,intermediate,5465,0,0,0,0,none
+yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,origin,964,0,0,0,964,arrival
+yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,terminal,1035,0,0,0,1035,departure
+pjay_curr,3-inferred-from-observations,NDLS,2026-12-01..2026-12-13,intermediate,1289,0,2,0,0,none
+pjay_curr,3-inferred-from-observations,NDLS,2026-12-01..2026-12-13,origin,1310,1310,0,0,0,arrival
+pjay_curr,3-inferred-from-observations,NDLS,2026-12-01..2026-12-13,terminal,1309,0,1309,0,0,departure
+pjay_curr,3-inferred-from-observations,GZB,2026-12-01..2026-12-13,intermediate,2583,0,0,0,0,none
+pjay_curr,3-inferred-from-observations,GZB,2026-12-01..2026-12-13,origin,376,376,0,0,0,arrival
+pjay_curr,3-inferred-from-observations,GZB,2026-12-01..2026-12-13,terminal,412,0,412,0,0,departure
+pjay_curr,3-inferred-from-observations,UMB,2026-12-01..2026-12-13,intermediate,2188,0,0,0,0,none
+pjay_curr,3-inferred-from-observations,UMB,2026-12-01..2026-12-13,origin,322,322,0,0,0,arrival
+pjay_curr,3-inferred-from-observations,UMB,2026-12-01..2026-12-13,terminal,340,0,340,0,0,departure
+pjay_curr,3-inferred-from-observations,LDH,2026-12-01..2026-12-13,intermediate,1644,0,0,0,0,none
+pjay_curr,3-inferred-from-observations,LDH,2026-12-01..2026-12-13,origin,255,255,0,0,0,arrival
+pjay_curr,3-inferred-from-observations,LDH,2026-12-01..2026-12-13,terminal,256,0,256,0,0,departure
+pjay_curr,3-inferred-from-observations,LKO,2026-12-01..2026-12-13,intermediate,1610,0,1,0,0,none
+pjay_curr,3-inferred-from-observations,LKO,2026-12-01..2026-12-13,origin,268,268,0,0,0,arrival
+pjay_curr,3-inferred-from-observations,LKO,2026-12-01..2026-12-13,terminal,287,0,287,0,0,departure
+datameet_2016,0-reference-out-of-period,NDLS,none (out of period),unknown,233,84,84,4,0,none
+datameet_2016,0-reference-out-of-period,GZB,none (out of period),unknown,287,6,6,4,113,none
+datameet_2016,0-reference-out-of-period,UMB,none (out of period),unknown,201,15,15,4,6,none
+datameet_2016,0-reference-out-of-period,LDH,none (out of period),unknown,176,15,15,4,4,none
+datameet_2016,0-reference-out-of-period,LKO,none (out of period),unknown,240,29,29,4,6,none
+ogd_2017,0-reference-out-of-period,NDLS,none (out of period),intermediate,142,0,0,0,0,none
+ogd_2017,0-reference-out-of-period,NDLS,none (out of period),origin,106,4,0,0,102,arrival
+ogd_2017,0-reference-out-of-period,NDLS,none (out of period),terminal,107,0,5,0,102,departure
+ogd_2017,0-reference-out-of-period,GZB,none (out of period),intermediate,208,0,0,0,0,none
+ogd_2017,0-reference-out-of-period,GZB,none (out of period),origin,26,0,0,0,26,arrival
+ogd_2017,0-reference-out-of-period,GZB,none (out of period),terminal,28,0,1,0,27,departure
+ogd_2017,0-reference-out-of-period,UMB,none (out of period),intermediate,214,0,0,0,0,none
+ogd_2017,0-reference-out-of-period,UMB,none (out of period),origin,29,0,0,0,29,arrival
+ogd_2017,0-reference-out-of-period,UMB,none (out of period),terminal,31,0,2,0,29,departure
+ogd_2017,0-reference-out-of-period,LDH,none (out of period),intermediate,195,0,0,0,0,none
+ogd_2017,0-reference-out-of-period,LDH,none (out of period),origin,20,0,0,0,20,arrival
+ogd_2017,0-reference-out-of-period,LDH,none (out of period),terminal,20,0,0,0,20,departure
+ogd_2017,0-reference-out-of-period,LKO,none (out of period),intermediate,221,0,0,0,0,none
+ogd_2017,0-reference-out-of-period,LKO,none (out of period),origin,38,1,0,0,37,arrival
+ogd_2017,0-reference-out-of-period,LKO,none (out of period),terminal,36,0,3,0,33,departure
+local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,intermediate,442,0,442,0,0,none
+local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,origin,1001,0,1001,0,0,arrival
+local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,terminal,1092,0,1092,0,0,departure
+local_schedule,local-existing-dataset,GZB,2025-12-01..2026-01-31,intermediate,1590,0,1590,0,0,none
+local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,intermediate,1394,0,1394,0,0,none
+local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,origin,108,0,108,0,0,arrival
+local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,terminal,169,0,169,0,0,departure
+local_schedule,local-existing-dataset,LDH,2025-12-01..2026-01-31,intermediate,875,0,875,0,0,none
+local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,intermediate,997,0,997,0,0,none
+local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,origin,463,0,463,0,0,arrival
+local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,terminal,247,0,247,0,0,departure

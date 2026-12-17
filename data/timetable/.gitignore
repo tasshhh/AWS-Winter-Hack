@@ -1,0 +1,5 @@
+# Downloaded sources (licences vary; some are not cleared for redistribution) and
+# per-train derivatives. Rebuild with the scripts in scripts/timetable/.
+raw/
+normalized/
+station_timetables/

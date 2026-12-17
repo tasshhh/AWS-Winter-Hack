@@ -1,0 +1,52 @@
+source,timetable_class,station,period,entries_with_both_times,trains,median_min,mean_min,p90_min,max_min,zero_dwell,over_30_min,negative
+ntes_2025_11,1-historical-published,NDLS,2025-12-01..2026-01-31,116,116,15.0,11.2,15.0,35.0,0,2,0
+ntes_2025_11,1-historical-published,GZB,2025-12-01..2026-01-31,283,283,2.0,2.3,5.0,5.0,0,0,0
+ntes_2025_11,1-historical-published,UMB,2025-12-01..2026-01-31,258,258,5.0,7.5,13.0,25.0,0,0,0
+ntes_2025_11,1-historical-published,LDH,2025-12-01..2026-01-31,200,200,10.0,10.0,10.0,30.0,0,0,0
+ntes_2025_11,1-historical-published,LKO,2025-12-01..2026-01-31,282,281,10.0,9.8,10.0,15.0,0,0,0
+ntes_gtfs_2026_08,2-current-published,NDLS,2026-12-01..2026-12-31,117,117,15.0,11.1,15.0,35.0,0,2,0
+ntes_gtfs_2026_08,2-current-published,GZB,2026-12-01..2026-12-31,244,244,2.0,1.9,2.0,2.0,0,0,0
+ntes_gtfs_2026_08,2-current-published,UMB,2026-12-01..2026-12-31,257,257,5.0,7.4,13.0,25.0,0,0,0
+ntes_gtfs_2026_08,2-current-published,LDH,2026-12-01..2026-12-31,208,208,10.0,9.7,10.0,28.0,0,0,0
+ntes_gtfs_2026_08,2-current-published,LKO,2026-12-01..2026-12-31,254,254,10.0,9.9,10.0,15.0,0,0,0
+tag_2026,2-current-published,NDLS,2026-12-01..2026-12-31,54,54,15.0,15.6,25.0,35.0,0,1,0
+tag_2026,2-current-published,GZB,2026-12-01..2026-12-31,86,86,2.0,2.0,2.0,2.0,0,0,0
+tag_2026,2-current-published,UMB,2026-12-01..2026-12-31,200,200,5.0,7.3,13.0,25.0,0,0,0
+tag_2026,2-current-published,LDH,2026-12-01..2026-12-31,176,176,10.0,10.0,10.0,25.0,0,0,0
+tag_2026,2-current-published,LKO,2026-12-01..2026-12-31,138,138,10.0,10.2,10.0,30.0,0,0,0
+tag_2026,2-current-published,LKO/LJN?,2026-12-01..2026-12-31,62,62,10.0,9.7,10.0,10.0,0,0,0
+railgrid_2026_12,2-current-published,NDLS,2026-12-01..2026-12-31,149,149,15.0,11.2,16.000000000000085,50.0,0,3,0
+railgrid_2026_12,2-current-published,GZB,2026-12-01..2026-12-31,356,356,2.0,2.0,2.0,20.0,0,0,0
+railgrid_2026_12,2-current-published,UMB,2026-12-01..2026-12-31,328,328,5.0,7.5,12.0,25.0,0,0,0
+railgrid_2026_12,2-current-published,LDH,2026-12-01..2026-12-31,225,225,10.0,9.8,10.0,30.0,0,0,0
+railgrid_2026_12,2-current-published,LKO,2026-12-01..2026-12-31,320,320,10.0,9.8,10.0,30.0,0,0,0
+pjay_hist,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,47,47,2.0,8.7,15.0,25.0,0,0,0
+pjay_hist,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,91,91,2.0,1.8,2.0,2.0,0,0,0
+pjay_hist,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,89,89,5.0,6.4,12.200000000000003,20.0,0,0,0
+pjay_hist,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,73,73,10.0,9.1,10.0,28.0,0,0,0
+pjay_hist,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,105,105,10.0,9.9,10.0,15.0,0,0,0
+yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,113,112,15.0,11.3,15.0,35.0,0,2,0
+yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,257,250,2.0,1.7,2.0,5.0,28,0,0
+yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,229,218,5.0,7.4,13.0,25.0,0,0,0
+yadav_runs,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,180,171,10.0,10.0,10.0,28.0,0,0,0
+yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,226,209,10.0,9.8,10.0,15.0,0,0,0
+pjay_curr,3-inferred-from-observations,NDLS,2026-12-01..2026-12-13,129,128,15.0,0.3,17.00000000000003,35.0,0,2,1
+pjay_curr,3-inferred-from-observations,GZB,2026-12-01..2026-12-13,259,259,2.0,1.9,2.0,2.0,0,0,0
+pjay_curr,3-inferred-from-observations,UMB,2026-12-01..2026-12-13,258,258,5.0,-9.3,13.0,25.0,0,0,3
+pjay_curr,3-inferred-from-observations,LDH,2026-12-01..2026-12-13,206,206,10.0,2.6,10.0,28.0,0,0,1
+pjay_curr,3-inferred-from-observations,LKO,2026-12-01..2026-12-13,248,248,10.0,9.9,10.0,15.0,0,0,0
+datameet_2016,0-reference-out-of-period,NDLS,none (out of period),69,69,20.0,28.1,55.0,150.0,0,16,0
+datameet_2016,0-reference-out-of-period,GZB,none (out of period),279,279,2.0,1.8,5.0,19.0,113,0,0
+datameet_2016,0-reference-out-of-period,UMB,none (out of period),175,175,10.0,11.6,17.99999999999997,155.0,6,7,0
+datameet_2016,0-reference-out-of-period,LDH,none (out of period),150,150,10.0,10.7,20.0,65.0,4,1,0
+datameet_2016,0-reference-out-of-period,LKO,none (out of period),186,186,15.0,14.6,25.0,50.0,6,3,0
+ogd_2017,0-reference-out-of-period,NDLS,none (out of period),142,142,15.0,18.2,35.0,150.0,0,17,0
+ogd_2017,0-reference-out-of-period,GZB,none (out of period),208,208,2.0,2.1,2.0,5.0,0,0,0
+ogd_2017,0-reference-out-of-period,UMB,none (out of period),214,214,10.0,9.9,15.0,43.0,0,2,0
+ogd_2017,0-reference-out-of-period,LDH,none (out of period),195,195,10.0,10.3,15.0,30.0,0,0,0
+ogd_2017,0-reference-out-of-period,LKO,none (out of period),221,221,10.0,15.5,25.0,40.0,0,11,0
+local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,0,0,,,,,0,0,0
+local_schedule,local-existing-dataset,GZB,2025-12-01..2026-01-31,0,0,,,,,0,0,0
+local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,0,0,,,,,0,0,0
+local_schedule,local-existing-dataset,LDH,2025-12-01..2026-01-31,0,0,,,,,0,0,0
+local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,0,0,,,,,0,0,0

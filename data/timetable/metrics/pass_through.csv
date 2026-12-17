@@ -1,0 +1,52 @@
+source,timetable_class,station,period,source_records_pass_through,pass_rows,pass_trains,technical_stop_rows,unknown_kind_rows,avg_daily_through_in_period
+ntes_2025_11,1-historical-published,NDLS,2025-12-01..2026-01-31,True,1,1,0,0,0.15
+ntes_2025_11,1-historical-published,GZB,2025-12-01..2026-01-31,True,176,175,0,0,71.32
+ntes_2025_11,1-historical-published,UMB,2025-12-01..2026-01-31,True,4,4,1,0,2.29
+ntes_2025_11,1-historical-published,LDH,2025-12-01..2026-01-31,True,16,16,0,0,6.37
+ntes_2025_11,1-historical-published,LKO,2025-12-01..2026-01-31,True,0,0,2,0,0.0
+ntes_gtfs_2026_08,2-current-published,NDLS,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+ntes_gtfs_2026_08,2-current-published,GZB,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+ntes_gtfs_2026_08,2-current-published,UMB,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+ntes_gtfs_2026_08,2-current-published,LDH,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+ntes_gtfs_2026_08,2-current-published,LKO,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+tag_2026,2-current-published,NDLS,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+tag_2026,2-current-published,GZB,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+tag_2026,2-current-published,UMB,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+tag_2026,2-current-published,LDH,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+tag_2026,2-current-published,LKO,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+tag_2026,2-current-published,LKO/LJN?,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+railgrid_2026_12,2-current-published,NDLS,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+railgrid_2026_12,2-current-published,GZB,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+railgrid_2026_12,2-current-published,UMB,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+railgrid_2026_12,2-current-published,LDH,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+railgrid_2026_12,2-current-published,LKO,2026-12-01..2026-12-31,False,0,0,0,0,0.0
+pjay_hist,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,False,0,0,0,0,0.0
+pjay_hist,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,False,0,0,0,0,0.0
+pjay_hist,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,False,0,0,0,0,0.0
+pjay_hist,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,False,0,0,0,0,0.0
+pjay_hist,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,False,0,0,0,0,0.0
+yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,True,0,0,0,0,0.0
+yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,True,0,0,0,0,7.47
+yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,True,0,0,0,0,0.0
+yadav_runs,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,True,0,0,0,0,0.0
+yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,True,0,0,0,0,0.0
+pjay_curr,3-inferred-from-observations,NDLS,2026-12-01..2026-12-13,False,0,0,0,0,0.0
+pjay_curr,3-inferred-from-observations,GZB,2026-12-01..2026-12-13,False,0,0,0,0,0.0
+pjay_curr,3-inferred-from-observations,UMB,2026-12-01..2026-12-13,False,0,0,0,0,0.0
+pjay_curr,3-inferred-from-observations,LDH,2026-12-01..2026-12-13,False,0,0,0,0,0.0
+pjay_curr,3-inferred-from-observations,LKO,2026-12-01..2026-12-13,False,0,0,0,0,0.0
+datameet_2016,0-reference-out-of-period,NDLS,none (out of period),False,0,0,0,233,
+datameet_2016,0-reference-out-of-period,GZB,none (out of period),False,0,0,0,287,
+datameet_2016,0-reference-out-of-period,UMB,none (out of period),False,0,0,0,201,
+datameet_2016,0-reference-out-of-period,LDH,none (out of period),False,0,0,0,176,
+datameet_2016,0-reference-out-of-period,LKO,none (out of period),False,0,0,0,240,
+ogd_2017,0-reference-out-of-period,NDLS,none (out of period),False,0,0,0,0,
+ogd_2017,0-reference-out-of-period,GZB,none (out of period),False,0,0,0,0,
+ogd_2017,0-reference-out-of-period,UMB,none (out of period),False,0,0,0,0,
+ogd_2017,0-reference-out-of-period,LDH,none (out of period),False,0,0,0,0,
+ogd_2017,0-reference-out-of-period,LKO,none (out of period),False,0,0,0,0,
+local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,False,0,0,0,0,0.0
+local_schedule,local-existing-dataset,GZB,2025-12-01..2026-01-31,False,0,0,0,0,0.0
+local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,False,0,0,0,0,0.0
+local_schedule,local-existing-dataset,LDH,2025-12-01..2026-01-31,False,0,0,0,0,0.0
+local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,False,0,0,0,0,0.0
