@@ -1,0 +1,411 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Search,
+  MapPin,
+  CloudFog,
+  Haze,
+  Sun,
+  ChevronDown,
+  Cloud,
+} from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  readJourney,
+  restore,
+  save,
+  match,
+  clock,
+  today,
+  dateLabel,
+} from "./services/journey";
+import { Film, Credits } from "./components/Film";
+import "./style.css";
+
+const label = (t) => t.id + " · " + t.name;
+function JourneyForm({ submit }) {
+  const [query, Q] = useState(""),
+    [train, T] = useState(null),
+    [open, O] = useState(false),
+    [pos, P] = useState(0);
+  const [date, D] = useState(today),
+    [from, F] = useState(""),
+    [to, Z] = useState(""),
+    [error, E] = useState("");
+  const list = match(train && query === label(train) ? "" : query);
+  useEffect(() => {
+    if (open)
+      document
+        .getElementById("choice" + pos)
+        ?.scrollIntoView({ block: "nearest" });
+  }, [open, pos]);
+  function choose(t) {
+    T(t);
+    Q(label(t));
+    O(false);
+    F("0");
+    Z(String(t.stops.length - 1));
+    E("");
+  }
+  function keys(e) {
+    if (e.key === "Escape") O(false);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      O(true);
+      P(
+        open
+          ? Math.max(
+              0,
+              Math.min(list.length - 1, pos + (e.key === "ArrowDown" ? 1 : -1)),
+            )
+          : 0,
+      );
+    }
+    if (e.key === "Enter" && open && list[pos]) {
+      e.preventDefault();
+      choose(list[pos]);
+    }
+  }
+  function station(start) {
+    const text = start ? "From" : "To";
+    return (
+      <label className="field">
+        <MapPin />
+        <select
+          aria-label={text}
+          disabled={!train}
+          value={start ? from : to}
+          onChange={(e) => {
+            if (start) {
+              F(e.target.value);
+              if (+to <= +e.target.value) Z("");
+            } else Z(e.target.value);
+          }}
+          required
+        >
+          <option disabled value="">
+            {text}
+          </option>
+          {train?.stops.map(
+            (s, i) =>
+              (start ? i < train.stops.length - 1 : i > +from) && (
+                <option key={s.code} value={i}>
+                  {s.name} ({s.code})
+                </option>
+              ),
+          )}
+        </select>
+        <ChevronDown className="chev" />
+      </label>
+    );
+  }
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!train) {
+          if (query.trim() && list.length === 1) {
+            submit({
+              id: list[0].id,
+              date,
+              from: 0,
+              to: list[0].stops.length - 1,
+              start: Date.now(),
+            });
+            return;
+          }
+          E(
+            !query.trim()
+              ? "Enter a train name or number, or try the sample journey."
+              : list.length
+                ? "Multiple matches. Select a specific train from the list."
+                : "This demo has seven trains. Try 12004 or Lucknow Mail.",
+          );
+          O(false);
+          return;
+        }
+        submit({ id: train.id, date, from: +from, to: +to, start: Date.now() });
+      }}
+    >
+      <div className="fields">
+        <div
+          className="field lookup"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) O(false);
+          }}
+        >
+          <Search />
+          <input
+            type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls="choices"
+            aria-expanded={open}
+            aria-activedescendant={
+              open && list[pos] ? "choice" + pos : undefined
+            }
+            aria-label="Train name or number"
+            placeholder="Train name or number"
+            autoComplete="off"
+            value={query}
+            onFocus={(e) => {
+              e.target.select();
+              O(true);
+              P(0);
+            }}
+            onClick={() => O(true)}
+            onChange={(e) => {
+              Q(e.target.value);
+              const q = e.target.value.trim().toLowerCase();
+              const exact = match(q).filter(
+                (t) =>
+                  t.id === q ||
+                  t.name.toLowerCase() === q ||
+                  label(t).toLowerCase() === q,
+              );
+              const selected = exact.length === 1 ? exact[0] : null;
+              T(selected);
+              F(selected ? "0" : "");
+              Z(selected ? String(selected.stops.length - 1) : "");
+              P(0);
+              O(!selected);
+              E("");
+            }}
+            onKeyDown={keys}
+          />
+          {open && (
+            <div className="menu" id="choices" role="listbox">
+              <small>
+                {list.length
+                  ? "Demo trains"
+                  : "No match. Try 12004 or Shatabdi."}
+              </small>
+              {list.map((t, i) => (
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={pos === i}
+                  tabIndex={-1}
+                  key={t.id}
+                  id={"choice" + i}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => choose(t)}
+                  onMouseEnter={() => P(i)}
+                >
+                  {label(t)}
+                  <span>
+                    {t.stops[0].name} → {t.stops.at(-1).name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <label className="field">
+          <input
+            type="date"
+            aria-label="Boarding date"
+            title="Boarding date"
+            required
+            value={date}
+            onChange={(e) => D(e.target.value)}
+          />
+        </label>
+        {station(true)}
+        {station(false)}
+        <button type="submit" className="primary">
+          Predict arrival <ArrowRight />
+        </button>
+      </div>
+      {error && (
+        <p className="text-center mt-4 text-amber-300" role="alert">
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        className="sample"
+        onClick={() =>
+          submit({
+            id: "12004",
+            date: date || today(),
+            from: 0,
+            to: 3,
+            start: Date.now(),
+          })
+        }
+      >
+        Try sample · 12004 · New Delhi → Kanpur Central
+      </button>
+    </form>
+  );
+}
+function Results({ data, date }) {
+  const {
+    train,
+    origin,
+    dest,
+    last,
+    updated,
+    scheduled,
+    carry,
+    predicted,
+    delay,
+    ahead,
+  } = data;
+  return (
+    <>
+      <div className="text-center">
+        <h1>
+          {train.id}{" "}
+          <span>
+            {origin.name} → {dest.name}
+          </span>
+        </h1>
+        <p className="meta">
+          {train.name} · {dateLabel(date)} · Updated {clock(updated)} IST
+        </p>
+      </div>
+      <div className="stats">
+        <section>
+          <h2>Predicted arrival</h2>
+          <strong>{clock(predicted)}</strong>
+          <p className={delay ? "late" : "mint"}>
+            Last reported at {last.name} ·{" "}
+            {delay ? delay + " min late" : "On time"}
+          </p>
+        </section>
+        <section className="compare">
+          <p>
+            Scheduled <b>{clock(scheduled)}</b>
+          </p>
+          <p>
+            At current delay <b>{clock(carry)}</b>
+          </p>
+        </section>
+        <section>
+          <h2>Weather ahead</h2>
+          {ahead.map(({ name, weather: [sky, temp] }) => {
+            const Icon = { Fog: CloudFog, Haze: Haze, Clear: Sun, Mist: Cloud }[
+              sky
+            ];
+            return (
+              <div className="weather" key={name}>
+                <Icon />
+                {name}
+                <span>{sky}</span>
+                <b>{temp}°C</b>
+              </div>
+            );
+          })}
+        </section>
+      </div>
+    </>
+  );
+}
+function App() {
+  const [trip, set] = useState(restore),
+    [search, S] = useState(!trip),
+    [now, N] = useState(Date.now),
+    [flash, A] = useState(false),
+    [persist, V] = useState(true);
+  const reduced = useReducedMotion();
+  const data = readJourney(trip, now);
+  const result = !search && !!data;
+  useEffect(() => {
+    if (!trip) return;
+    function refresh() {
+      N(Date.now());
+    }
+    const timer = setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [trip]);
+  useEffect(() => {
+    if (!flash) return;
+    const skip = () => A(false);
+    const timer = setTimeout(skip, 380);
+    window.addEventListener("pointerdown", skip);
+    window.addEventListener("keydown", skip);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("keydown", skip);
+    };
+  }, [flash]);
+  return (
+    <div className="app">
+      <header className="flex items-center justify-between">
+        <div className="brand flex items-center gap-3">
+          <svg
+            width="35"
+            height="24"
+            viewBox="0 0 36 24"
+            fill="none"
+            stroke="#84efdd"
+            strokeWidth="2.4"
+            aria-hidden="true"
+          >
+            <path d="M1 9l8-5 6 5 7-5 6 5 7-5M1 19l8-5 6 5 7-5 6 5 7-5" />
+          </svg>
+          Fog Mode
+        </div>
+        {result ? (
+          <button onClick={() => S(true)}>
+            New search <ArrowUpRight />
+          </button>
+        ) : (
+          data && (
+            <button onClick={() => S(false)}>
+              Resume {trip.id} <ArrowRight />
+            </button>
+          )
+        )}
+      </header>
+      <main className={result ? "results" : "home"}>
+        {result ? (
+          <>
+            <Results data={data} date={trip.date} />
+            <Film result />
+          </>
+        ) : (
+          <>
+            <h1 className="text-center">See through the fog.</h1>
+            <Film />
+            <JourneyForm
+              submit={(j) => {
+                V(save(j));
+                N(Date.now());
+                set(j);
+                S(false);
+                A(!reduced);
+              }}
+            />
+          </>
+        )}
+      </main>
+      <footer>
+        <span>Demo</span>{" "}
+        {result
+          ? "Simulated journey · Sample prediction and weather"
+          : "Sample trains and times"}
+        {!persist && " · Browser storage unavailable"} <Credits />
+      </footer>
+      {flash && (
+        <motion.div
+          aria-hidden="true"
+          className="mist"
+          initial={{ opacity: 0.35, x: "-25%" }}
+          animate={{ opacity: 0, x: "25%" }}
+          transition={{ duration: 0.36 }}
+        />
+      )}
+    </div>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);

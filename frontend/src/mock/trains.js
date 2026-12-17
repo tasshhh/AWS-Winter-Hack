@@ -1,0 +1,113 @@
+// Short, fictional sample runs. Minutes are relative to midnight at origin in IST.
+const names = {
+  NDLS: "New Delhi",
+  GZB: "Ghaziabad",
+  ALJN: "Aligarh",
+  CNB: "Kanpur Central",
+  LKO: "Lucknow",
+  UMB: "Ambala Cantt",
+  CDG: "Chandigarh",
+  PNP: "Panipat",
+  KUN: "Karnal",
+  MTJ: "Mathura",
+  AGC: "Agra Cantt",
+  GWL: "Gwalior",
+  VGLJ: "Jhansi",
+  BSB: "Varanasi",
+  PRYJ: "Prayagraj",
+  DLI: "Old Delhi",
+  MB: "Moradabad",
+  BE: "Bareilly",
+};
+function train(id, name, codes, times, delay, changes) {
+  return {
+    id,
+    name,
+    delay,
+    stops: codes
+      .split(" ")
+      .map((code, i) => ({
+        code,
+        name: names[code],
+        time: times[i],
+        change: changes[i],
+      })),
+  };
+}
+export const trains = [
+  train(
+    "12004",
+    "Lucknow Shatabdi Express",
+    "NDLS GZB ALJN CNB LKO",
+    [600, 642, 715, 840, 930],
+    60,
+    [0, 0, 12, 35, 24],
+  ),
+  train(
+    "12003",
+    "New Delhi Shatabdi Express",
+    "LKO CNB ALJN GZB NDLS",
+    [930, 990, 1170, 1240, 1295],
+    40,
+    [0, 0, -9, -14, -16],
+  ),
+  train(
+    "12005",
+    "Kalka Shatabdi Express",
+    "NDLS PNP KUN UMB CDG",
+    [1035, 1100, 1130, 1190, 1230],
+    20,
+    [0, 0, 4, 12, 16],
+  ),
+  train(
+    "22436",
+    "Varanasi Vande Bharat Express",
+    "NDLS CNB PRYJ BSB",
+    [360, 615, 750, 840],
+    25,
+    [0, 0, -10, -12],
+  ),
+  train(
+    "12002",
+    "Rani Kamalapati Shatabdi Express",
+    "NDLS MTJ AGC GWL VGLJ",
+    [360, 440, 480, 550, 630],
+    35,
+    [0, 0, 6, 10, 17],
+  ),
+  train(
+    "12230",
+    "Lucknow Mail",
+    "NDLS GZB MB BE LKO",
+    [1320, 1360, 1490, 1580, 1810],
+    55,
+    [0, 0, 32, 38, 28],
+  ),
+  train(
+    "12046",
+    "New Delhi Shatabdi Express",
+    "CDG UMB KUN PNP NDLS",
+    [720, 760, 815, 850, 940],
+    0,
+    [0, 0, 0, 0, 0],
+  ),
+];
+export const forecast = {
+  ALJN: ["Fog", 12],
+  CNB: ["Haze", 16],
+  LKO: ["Mist", 15],
+  NDLS: ["Haze", 13],
+  GZB: ["Fog", 11],
+  UMB: ["Mist", 10],
+  CDG: ["Clear", 14],
+  PNP: ["Fog", 9],
+  KUN: ["Mist", 10],
+  MB: ["Fog", 9],
+  BE: ["Mist", 12],
+  PRYJ: ["Clear", 18],
+  BSB: ["Haze", 17],
+  AGC: ["Haze", 16],
+  MTJ: ["Clear", 14],
+  GWL: ["Mist", 15],
+  VGLJ: ["Clear", 19],
+};
