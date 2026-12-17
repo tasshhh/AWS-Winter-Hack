@@ -124,14 +124,14 @@ ogd_2017,0-reference-out-of-period,LDH,none (out of period),terminal,20,0,0,0,20
 ogd_2017,0-reference-out-of-period,LKO,none (out of period),intermediate,221,0,0,0,0,none
 ogd_2017,0-reference-out-of-period,LKO,none (out of period),origin,38,1,0,0,37,arrival
 ogd_2017,0-reference-out-of-period,LKO,none (out of period),terminal,36,0,3,0,33,departure
-local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,intermediate,442,0,442,0,0,none
-local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,origin,1001,0,1001,0,0,arrival
-local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,terminal,1092,0,1092,0,0,departure
+local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,intermediate,469,0,469,0,0,none
+local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,origin,967,967,0,0,0,arrival
+local_schedule,local-existing-dataset,NDLS,2025-12-01..2026-01-31,terminal,1099,0,1099,0,0,departure
 local_schedule,local-existing-dataset,GZB,2025-12-01..2026-01-31,intermediate,1590,0,1590,0,0,none
 local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,intermediate,1394,0,1394,0,0,none
-local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,origin,108,0,108,0,0,arrival
+local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,origin,108,108,0,0,0,arrival
 local_schedule,local-existing-dataset,UMB,2025-12-01..2026-01-31,terminal,169,0,169,0,0,departure
 local_schedule,local-existing-dataset,LDH,2025-12-01..2026-01-31,intermediate,875,0,875,0,0,none
-local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,intermediate,997,0,997,0,0,none
-local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,origin,463,0,463,0,0,arrival
+local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,intermediate,1217,0,1217,0,0,none
+local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,origin,243,243,0,0,0,arrival
 local_schedule,local-existing-dataset,LKO,2025-12-01..2026-01-31,terminal,247,0,247,0,0,departure

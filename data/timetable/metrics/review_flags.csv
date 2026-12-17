@@ -1,0 +1,7 @@
+source,timetable_class,station,period,review_flag,rows,trains
+yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,blank_seq_no_sequenced_row,366,6
+yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,blank_seq_echo,130,5
+yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,blank_seq_no_sequenced_row,1106,54
+yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,blank_seq_no_sequenced_row,1,1
+yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,blank_seq_no_sequenced_row,1,1
+local_schedule,local-existing-dataset,GZB,2025-12-01..2026-01-31,v1_blank_seq,170,8

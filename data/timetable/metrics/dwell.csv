@@ -26,7 +26,7 @@ pjay_hist,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,89,89,5.0,6.4,
 pjay_hist,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,73,73,10.0,9.1,10.0,28.0,0,0,0
 pjay_hist,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,105,105,10.0,9.9,10.0,15.0,0,0,0
 yadav_runs,3-inferred-from-observations,NDLS,2025-12-01..2026-01-31,113,112,15.0,11.3,15.0,35.0,0,2,0
-yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,257,250,2.0,1.7,2.0,5.0,28,0,0
+yadav_runs,3-inferred-from-observations,GZB,2025-12-01..2026-01-31,229,222,2.0,2.0,2.0,5.0,0,0,0
 yadav_runs,3-inferred-from-observations,UMB,2025-12-01..2026-01-31,229,218,5.0,7.4,13.0,25.0,0,0,0
 yadav_runs,3-inferred-from-observations,LDH,2025-12-01..2026-01-31,180,171,10.0,10.0,10.0,28.0,0,0,0
 yadav_runs,3-inferred-from-observations,LKO,2025-12-01..2026-01-31,226,209,10.0,9.8,10.0,15.0,0,0,0
@@ -36,10 +36,10 @@ pjay_curr,3-inferred-from-observations,UMB,2026-12-01..2026-12-13,258,258,5.0,-9
 pjay_curr,3-inferred-from-observations,LDH,2026-12-01..2026-12-13,206,206,10.0,2.6,10.0,28.0,0,0,1
 pjay_curr,3-inferred-from-observations,LKO,2026-12-01..2026-12-13,248,248,10.0,9.9,10.0,15.0,0,0,0
 datameet_2016,0-reference-out-of-period,NDLS,none (out of period),69,69,20.0,28.1,55.0,150.0,0,16,0
-datameet_2016,0-reference-out-of-period,GZB,none (out of period),279,279,2.0,1.8,5.0,19.0,113,0,0
-datameet_2016,0-reference-out-of-period,UMB,none (out of period),175,175,10.0,11.6,17.99999999999997,155.0,6,7,0
-datameet_2016,0-reference-out-of-period,LDH,none (out of period),150,150,10.0,10.7,20.0,65.0,4,1,0
-datameet_2016,0-reference-out-of-period,LKO,none (out of period),186,186,15.0,14.6,25.0,50.0,6,3,0
+datameet_2016,0-reference-out-of-period,GZB,none (out of period),166,166,2.0,3.1,5.0,19.0,0,0,0
+datameet_2016,0-reference-out-of-period,UMB,none (out of period),169,169,10.0,12.0,20.0,155.0,0,7,0
+datameet_2016,0-reference-out-of-period,LDH,none (out of period),146,146,10.0,11.0,20.0,65.0,0,1,0
+datameet_2016,0-reference-out-of-period,LKO,none (out of period),180,180,15.0,15.1,25.0,50.0,0,3,0
 ogd_2017,0-reference-out-of-period,NDLS,none (out of period),142,142,15.0,18.2,35.0,150.0,0,17,0
 ogd_2017,0-reference-out-of-period,GZB,none (out of period),208,208,2.0,2.1,2.0,5.0,0,0,0
 ogd_2017,0-reference-out-of-period,UMB,none (out of period),214,214,10.0,9.9,15.0,43.0,0,2,0

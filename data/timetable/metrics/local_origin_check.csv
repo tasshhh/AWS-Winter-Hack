@@ -1,0 +1,8 @@
+check,scope,comparisons,exact_share,within_5_min_share,within_15_min_share,median_abs_diff_min,note
+local timestamp at NTES route origin vs NTES origin departure,all stations,4240,0.9505,0.9929,0.9929,0.0,
+local timestamp at NTES route terminal vs NTES terminal arrival,all stations,4672,0.8628,0.9118,0.9602,0.0,
+local timestamp at NTES route origin vs NTES origin departure,five stations,1318,1.0,1.0,1.0,0.0,
+local timestamp at NTES route terminal vs NTES terminal arrival,five stations,1515,0.9597,0.9597,1.0,0.0,
+run start (earliest local timestamp) at NTES route origin,all runs,6894,0.615,,,,runs=6894; containing NTES origin=4240; starting at NTES origin=4240; starting elsewhere=2654
+V1 sequence at NTES-origin timestamps is 0,all stations,4240,1.0,,,,cross-check only; V1 sequence is not used to assign roles
+origin timetable disagreements flagged for investigation,all stations,4240,,,,,rows=210; trains=7; five-station rows=0
