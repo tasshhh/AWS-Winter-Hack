@@ -86,8 +86,22 @@ class SessionAlerts:
     history: list[dict] = field(default_factory=list)
 
 
+def apply_alert(previous, history, current, message, at, keep: int = 5, margin_step_min: float = 15.0):
+    """Pure alert-dedup step shared by the in-memory and DynamoDB stores.
+
+    Returns (new_previous, new_history, new_alerts). `new_previous is previous` means nothing changed."""
+    new: list[dict] = []
+    new_history = list(history)
+    if should_alert(previous, current, margin_step_min):
+        alert = {"level": current.level, "probability_percent": current.probability, "message": message, "at": at}
+        new.append(alert)
+        new_history = [alert, *history][:keep]
+    new_previous = current if (previous is None or new) else previous
+    return new_previous, new_history, new
+
+
 class AlertStore:
-    """In-memory per-tracking-session state. Swap for DynamoDB when background checks arrive."""
+    """In-memory per-tracking-session state (local development and tests)."""
 
     def __init__(self, max_sessions: int = 2000, keep: int = 5, margin_step_min: float = 15.0):
         self._sessions: dict[str, SessionAlerts] = {}
@@ -99,16 +113,7 @@ class AlertStore:
         state = self._sessions.setdefault(session_id, SessionAlerts())
         if len(self._sessions) > self.max_sessions:
             self._sessions.pop(next(iter(self._sessions)))
-        new: list[dict] = []
-        if should_alert(state.previous, current, self.margin_step_min):
-            alert = {
-                "level": current.level,
-                "probability_percent": current.probability,
-                "message": message,
-                "at": at,
-            }
-            new.append(alert)
-            state.history = [alert, *state.history][: self.keep]
-        if state.previous is None or new:
-            state.previous = current
+        state.previous, state.history, new = apply_alert(
+            state.previous, state.history, current, message, at, self.keep, self.margin_step_min
+        )
         return new, list(state.history)

@@ -46,6 +46,9 @@ class RailRadarProvider:
         if not self.api_key:
             raise ProviderUnavailable("RAILRADAR_API_KEY is not configured.")
         headers = {"Authorization": f"Bearer {self.api_key}", "Accept": "application/json"}
+        # Reserve the request BEFORE sending it (atomic, shared by every Lambda). Given back only when the
+        # request provably never reached the provider; anything else is counted, as the provider counts it.
+        period = self.quota.reserve()
         last_exc: Exception | None = None
         for attempt in range(2):  # one bounded retry, connection-level failures only
             try:
@@ -57,9 +60,10 @@ class RailRadarProvider:
             except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
                 last_exc = exc
         else:
+            self.quota.release(period)
             raise ProviderUnavailable("Railway provider unreachable.") from last_exc
         remaining = response.headers.get("X-RateLimit-Remaining-Month")
-        self.quota.record(int(remaining) if remaining and remaining.isdigit() else None)
+        self.quota.settle(period, int(remaining) if remaining and remaining.isdigit() else None)
         if response.status_code == 429:
             raise QuotaExhausted("Railway provider rate limit exceeded.")
         if response.status_code in (401, 403):
@@ -87,7 +91,6 @@ class RailRadarProvider:
             lambda: self._request(f"trains/{train_number}/live?date={day}"),
             source="railradar",
             entity_id=f"{train_number}:{day}",
-            before_fetch=self.quota.check,
         )
         status = self.parser(result.value, train_number, origin_date)
         return Sourced(

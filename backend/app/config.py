@@ -29,6 +29,11 @@ class Settings:
     monthly_quota: int = 500
     quota_reserve: int = 150
     quota_mode: str = "development"
+    # The provider renews on this day of the month (user-stated: 18th; not independently verified).
+    # Usage already consumed in the period starting `quota_seed_period` before our counter existed.
+    quota_reset_day: int = 18
+    quota_seed_used: int = 0  # deployment default (6) comes from the environment; see .env.example
+    quota_seed_period: str = ""
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
     model_path: str = ""
     provisional_sigma_min: float = 30.0
@@ -38,6 +43,10 @@ class Settings:
     schedule_ttl_s: int = 86400
     connection_window_min: int = 180  # live-monitor a connecting train only this long before departure
     alert_margin_step_min: float = 15.0  # heuristic-only dedup: re-alert on this margin change
+    # Storage: "memory" (local development) or "dynamodb" (AWS). The table must already exist.
+    storage: str = "memory"
+    dynamodb_table: str = ""
+    aws_region: str = "ap-south-1"
     # Scheduled-halt-duration departure approximation is unvalidated; keep off until the model team signs off.
     dwell_approximation_validated: bool = False
     # Observation freshness: provider's own last-update timestamp, not our fetch time.
@@ -61,13 +70,24 @@ class Settings:
             for o in get("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
             if o.strip()
         )
+        storage = get("FOG_STORAGE", "memory") or "memory"
+        if storage not in ("memory", "dynamodb"):
+            raise ValueError("FOG_STORAGE must be 'memory' or 'dynamodb'")
+        if storage == "dynamodb" and not get("FOG_DYNAMODB_TABLE"):
+            raise ValueError("FOG_DYNAMODB_TABLE is required when FOG_STORAGE=dynamodb")
         return cls(
+            storage=storage,
+            dynamodb_table=get("FOG_DYNAMODB_TABLE"),
+            aws_region=get("AWS_REGION", get("AWS_DEFAULT_REGION", "ap-south-1")) or "ap-south-1",
             data_mode=mode,
             railradar_api_key=get("RAILRADAR_API_KEY"),
             openweather_api_key=get("OPENWEATHER_API_KEY"),
             monthly_quota=int(get("RAIL_MONTHLY_QUOTA", "500")),
             quota_reserve=int(get("RAIL_QUOTA_RESERVE", "150")),
             quota_mode=get("FOG_QUOTA_MODE", "development"),
+            quota_reset_day=int(get("RAIL_QUOTA_RESET_DAY", "18")),
+            quota_seed_used=int(get("RAIL_QUOTA_SEED_USED", "6")),
+            quota_seed_period=get("RAIL_QUOTA_SEED_PERIOD", "2026-12-18"),
             cors_origins=origins,
             model_path=get("FOG_MODEL_PATH"),
             provisional_sigma_min=float(get("FOG_PROVISIONAL_SIGMA_MIN", "30")),

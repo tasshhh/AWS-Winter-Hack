@@ -1,0 +1,47 @@
+# DynamoDB state, quota and capacity
+
+One table, `fogmode-state` (see `backend/infra/data.yaml`). Provisioned 10 RCU / 10 WCU, inside the always-free 25/25.
+
+## Items
+
+| pk | sk | purpose |
+|---|---|---|
+| `CACHE#<key>` | `V` | provider response, **gzip** Binary + metadata; kept 24 h past expiry for stale fallback |
+| `LOCK#fetch:<key>` | `L` | short-lived fetch lock (`owner`, `state` held/failed, `expires_ms`) |
+| `QUOTA#<period start>` | `COUNT` | railway requests used in the billing period |
+| `TRACK#<id>` | `META` / `ALERTS` | tracking session and alert de-duplication state |
+| `ACTIVE` | `<id>` | index of live sessions for the 10-minute monitor |
+
+Expiry is always checked in code. DynamoDB TTL deletion is lazy cleanup only.
+
+## Duplicate-call protection
+
+1. In one process, concurrent callers share one task.
+2. Across Lambda instances, a conditional `PutItem` takes `LOCK#...` (succeeds only if absent or expired). The winner fetches; the others poll the cache and use its result.
+3. Crashed owner: the lock expires after 20 s and is taken over. Only the owner can release it.
+4. Failed fetch: the owner marks the lock `failed` for 15 s; waiters stop waiting immediately and use stale data (or get one clear error) instead of each spending a request on a provider that is down.
+5. A quota refusal happens before any request and leaves no cooldown.
+
+## Quota
+
+* Billing-period key: the provider period starting on the reset day (default 18th, `RAIL_QUOTA_RESET_DAY`). Period of 18 Dec 2026 runs to 17 Jan 2027; the next starts 18 Jan.
+* **The 18th is the account owner's statement; it is not verified by anything in this repository or by any recorded response** (headers only carry the remaining count). Confirm on the provider dashboard. If wrong, change `RAIL_QUOTA_RESET_DAY` (1-28) and `RAIL_QUOTA_SEED_PERIOD`.
+* Reserve before every request: one conditional `UpdateItem` (`used < limit`), so simultaneous Lambdas cannot overshoot. In `development` mode the last 150 are held back for the demo.
+* Given back only when the request never reached the provider (connection failure). Timeouts after sending, HTTP errors and 429 stay counted, as the provider counts them.
+* After each response the counter is raised (never lowered) to the provider's own count from `X-RateLimit-Remaining-Month`.
+* Seed: `RAIL_QUOTA_SEED_USED=6` for period `RAIL_QUOTA_SEED_PERIOD=2026-12-18`, applied as `max(existing, 6)`. It can never lower a higher counter and never applies to another period.
+
+## Measured sizes (recorded real responses)
+
+| item | raw JSON | gzip | stored item (all attributes) | WCU/write | RCU/read (strong / eventual) |
+|---|---|---|---|---|---|
+| 12004 | 33,273 B | 3,289 B | 3,469 B | 4 | 1 / 0.5 |
+| 12003 | 33,463 B | 3,427 B | 3,607 B | 4 | 1 / 0.5 |
+
+Uncompressed they would cost ~33 WCU per write, so a 5 WCU table could not store them at all.
+
+## Load model
+
+Only **actively tracked journeys** call the railway API; the 10–15 supported trains are not polled.
+Each tracked journey is reassessed every 10 minutes, and journeys on the same run share one cache entry (5-minute TTL). The connecting train is looked up only within 180 min of its departure.
+Worst case for 15 distinct tracked runs: 15 fetches per 10 minutes, each ~8 WCU (cache 4 + lock 2 + quota 2). That averages ~0.2 WCU/s against 10 provisioned. The railway API budget is the binding limit, not DynamoDB: 15 runs × 6/hour × hours monitored (a 6 h window is 540 requests) exceeds 500/month, so monitoring must be limited to the demo window and few sessions.

@@ -105,22 +105,28 @@ def test_failure_without_cache_raises_structured_error():
 def test_quota_reserve_blocks_in_development_not_in_demo(tmp_path):
     q = QuotaTracker(10, 3, "development", tmp_path / "q.json", Clock())
     for _ in range(7):
-        q.check()
-        q.record()
+        q.reserve()
     with pytest.raises(QuotaExhausted):
-        q.check()
+        q.reserve()
     demo = QuotaTracker(10, 3, "demo", tmp_path / "q.json", Clock())  # reloads 7 used
-    demo.check()
-    assert demo.status()["remaining"] == 3
+    demo.reserve()
+    assert demo.status()["remaining"] == 2
 
 
-def test_quota_resets_each_month_and_syncs_provider_header():
-    clock = Clock()
+def test_quota_follows_the_billing_period_not_the_calendar_month_and_syncs_provider_header():
+    clock = Clock()  # 2026-12-18
     q = QuotaTracker(500, 0, "demo", None, clock)
-    q.record(provider_remaining=400)
+    p = q.reserve()
+    q.settle(p, provider_remaining=400)
+    assert q.status()["used"] == 100 and q.status()["period_start"] == "2026-12-18"
+    q.settle(p, provider_remaining=499)  # a stale, higher "remaining" never lowers the count
     assert q.status()["used"] == 100
-    clock.now = datetime(2027, 1, 1, tzinfo=IST)
-    assert q.status()["used"] == 0 and q.remaining() == 500
+    clock.now = datetime(2027, 1, 1, tzinfo=IST)  # a new calendar month, same billing period
+    assert q.status()["used"] == 100 and q.status()["next_reset"] == "2027-01-18"
+    clock.now = datetime(2027, 1, 17, 23, 59, tzinfo=IST)
+    assert q.status()["used"] == 100
+    clock.now = datetime(2027, 1, 18, 0, 0, tzinfo=IST)
+    assert q.status()["used"] == 0 and q.remaining() == 500 and q.status()["period_start"] == "2027-01-18"
 
 
 # ---- risk policy -----------------------------------------------------------

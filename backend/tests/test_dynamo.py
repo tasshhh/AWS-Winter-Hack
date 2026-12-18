@@ -1,0 +1,480 @@
+"""DynamoDB storage tests. They run against moto (an in-process fake of AWS): no network, no AWS account, no cost."""
+import asyncio
+import os
+import tempfile
+from datetime import datetime, timedelta
+
+import boto3
+import pytest
+from moto import mock_aws
+
+from pathlib import Path
+
+import httpx
+
+from app.cache import CacheRecord, CachedFetcher
+from app.errors import ProviderUnavailable, QuotaExhausted
+from app.providers.railradar import RailRadarProvider
+from app.providers.railradar_parser import parse_live_status
+from app.config import Settings
+from app.deps import build_services
+from app.quota import QuotaTracker, period_start
+from app.risk import Notified
+from app.schemas import PredictionRequest
+from app.storage.dynamo import (
+    TABLE_SPEC, DynamoAlertStore, DynamoCacheBackend, DynamoLock, DynamoQuotaStore, DynamoTrackingStore, get_table,
+    item_size_bytes, read_units, write_units,
+)
+from app.timeutil import IST
+
+NOW = datetime(2026, 12, 18, 12, 0, tzinfo=IST)
+FIXTURES = Path(__file__).parent / "fixtures"
+REQ = {"train_number": "12004", "boarding_date": "2026-12-18", "boarding_station": "NDLS",
+       "destination_station": "CNB"}
+
+
+@pytest.fixture(autouse=True)
+def fake_aws(monkeypatch):
+    for k in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"):
+        monkeypatch.setenv(k, "testing")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "ap-south-1")
+    with mock_aws():
+        yield
+
+
+@pytest.fixture
+def table():
+    boto3.client("dynamodb", region_name="ap-south-1").create_table(TableName="fog-test", **TABLE_SPEC)
+    return get_table("fog-test", "ap-south-1")
+
+
+def test_table_spec_stays_inside_the_always_free_allowance():
+    assert TABLE_SPEC["BillingMode"] == "PROVISIONED"
+    cap = TABLE_SPEC["ProvisionedThroughput"]
+    assert cap["ReadCapacityUnits"] <= 25 and cap["WriteCapacityUnits"] <= 25  # free tier: 25 RCU / 25 WCU
+
+
+# ---- cache ---------------------------------------------------------------------------------------------
+def test_dynamo_cache_serves_fresh_expires_and_falls_back_to_stale(table):
+    clock = {"v": NOW}
+    fetcher = CachedFetcher(DynamoCacheBackend(table), lambda: clock["v"])
+    calls = []
+
+    async def fetch():
+        calls.append(1)
+        return {"delay": 12.5, "nested": [1, 2]}  # floats survive (stored as JSON text)
+
+    async def go():
+        a = await fetcher.get("run:12004:2026-12-18", 300, fetch, source="t")
+        b = await fetcher.get("run:12004:2026-12-18", 300, fetch, source="t")
+        clock["v"] = NOW + timedelta(seconds=301)
+        c = await fetcher.get("run:12004:2026-12-18", 300, fetch, source="t")
+        return a, b, c
+
+    a, b, c = asyncio.run(go())
+    assert (a.freshness, b.freshness, c.freshness) == ("fetched", "fresh", "fetched") and len(calls) == 2
+    assert b.value == {"delay": 12.5, "nested": [1, 2]}
+
+
+def test_cache_is_shared_between_two_independent_clients(table):
+    """Two Lambda instances = two fetchers over the same table: only one upstream call."""
+    first, second = CachedFetcher(DynamoCacheBackend(table), lambda: NOW), CachedFetcher(DynamoCacheBackend(table), lambda: NOW)
+    calls = []
+
+    async def fetch():
+        calls.append(1)
+        return {"v": 1}
+
+    async def go():
+        await first.get("k", 300, fetch, source="t")
+        return await second.get("k", 300, fetch, source="t")
+
+    assert asyncio.run(go()).freshness == "fresh" and len(calls) == 1
+
+
+def test_expired_cache_item_is_not_trusted_even_though_ttl_has_not_deleted_it(table):
+    clock = {"v": NOW}
+    backend = DynamoCacheBackend(table)
+    fetcher = CachedFetcher(backend, lambda: clock["v"])
+
+    async def fetch():
+        return {"v": 1}
+
+    async def go():
+        await fetcher.get("k", 60, fetch, source="t")
+        clock["v"] = NOW + timedelta(minutes=5)
+        raw = await backend.get("k")
+        return raw, await fetcher.get("k", 60, fetch, source="t")
+
+    raw, result = asyncio.run(go())
+    assert raw is not None  # still physically in the table...
+    assert result.freshness == "fetched"  # ...but the code re-fetched because it had expired
+
+
+# ---- quota ---------------------------------------------------------------------------------------------
+PERIOD = "2026-12-18"
+
+
+def tracker(table, limit=10, reserve=0, mode="demo", clock=lambda: NOW, **kw):
+    return QuotaTracker(limit, reserve, mode, None, clock, store=DynamoQuotaStore(table), **kw)
+
+
+def test_quota_counter_is_atomic_and_shared(table):
+    a, b = tracker(table), tracker(table)
+    for _ in range(3):
+        a.reserve()
+    for _ in range(4):
+        b.reserve()
+    assert a.status()["used"] == 7 and b.status()["used"] == 7 and a.status()["shared"] is True
+    assert DynamoQuotaStore(table).get_used(PERIOD) == 7
+
+
+def test_quota_exhaustion_is_enforced_atomically_across_concurrent_instances(table):
+    """20 simultaneous reservations from 20 'Lambdas' against a limit of 8: exactly 8 succeed."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def attempt(_):
+        try:
+            tracker(table, limit=8).reserve()
+            return True
+        except Exception:
+            return False
+
+    with ThreadPoolExecutor(20) as pool:
+        wins = sum(pool.map(attempt, range(20)))
+    assert wins == 8 and DynamoQuotaStore(table).get_used(PERIOD) == 8
+
+
+def test_reserve_floor_holds_back_the_demo_reserve_and_demo_mode_releases_it(table):
+    q = tracker(table, limit=5, reserve=2, mode="development")
+    for _ in range(3):
+        q.reserve()
+    with pytest.raises(Exception) as exc:
+        q.reserve()
+    assert "budget" in str(exc.value).lower()
+    tracker(table, limit=5, reserve=2, mode="demo").reserve()  # the reserve is released in demo mode
+
+
+def test_release_gives_back_one_and_never_goes_below_zero(table):
+    q = tracker(table)
+    p = q.reserve()
+    q.release(p)
+    q.release(p)  # nothing left to give back
+    assert q.status()["used"] == 0
+
+
+def test_provider_header_raises_but_never_lowers_the_count(table):
+    q = tracker(table, limit=500)
+    p = q.reserve()
+    q.settle(p, provider_remaining=400)  # the provider says 100 used
+    assert q.status()["used"] == 100
+    q.settle(p, provider_remaining=499)  # a stale header must never lower it
+    assert q.status()["used"] == 100
+
+
+def test_seed_sets_a_fresh_counter_and_never_overwrites_a_higher_one(table):
+    store = DynamoQuotaStore(table)
+    fresh = tracker(table, limit=500, seed_used=6, seed_period=PERIOD)
+    assert fresh.status()["used"] == 6
+    for _ in range(4):
+        fresh.reserve()  # 10 used
+    restarted = tracker(table, limit=500, seed_used=6, seed_period=PERIOD)  # a cold start re-applies the seed
+    assert restarted.status()["used"] == 10 and store.get_used(PERIOD) == 10
+    # ...and a concurrent first start while others already spent more
+    store.raise_to(PERIOD, 42, 0)
+    assert tracker(table, limit=500, seed_used=6, seed_period=PERIOD).status()["used"] == 42
+
+
+def test_seed_applies_only_to_its_own_billing_period(table):
+    clock = {"v": datetime(2027, 1, 18, 9, 0, tzinfo=IST)}
+    q = tracker(table, limit=500, clock=lambda: clock["v"], seed_used=6, seed_period=PERIOD)
+    assert q.status()["used"] == 0 and q.status()["period_start"] == "2027-01-18"
+
+
+def test_quota_follows_the_billing_period_in_dynamodb(table):
+    clock = {"v": NOW}
+    q = tracker(table, clock=lambda: clock["v"])
+    q.reserve()
+    clock["v"] = datetime(2027, 1, 17, 23, 59, tzinfo=IST)
+    assert q.status()["used"] == 1 and q.status()["period_start"] == PERIOD
+    clock["v"] = datetime(2027, 1, 18, 0, 0, tzinfo=IST)
+    assert q.status()["used"] == 0 and q.status()["period_start"] == "2027-01-18"
+
+
+def test_reset_day_is_configurable_and_validated(table):
+    assert period_start(datetime(2027, 1, 20, tzinfo=IST), 25).isoformat() == "2026-12-25"
+    with pytest.raises(ValueError):
+        tracker(table, reset_day=31)
+
+
+# ---- distributed fetch lock ------------------------------------------------------------------------------
+def make_fetchers(table, n, clock, **kw):
+    """n independent 'Lambda instances': separate fetchers/in-process state over the same table."""
+    return [CachedFetcher(DynamoCacheBackend(table), clock, DynamoLock(table, clock), poll_s=0.01, **kw)
+            for _ in range(n)]
+
+
+def test_simultaneous_instances_make_one_upstream_call(table):
+    fetchers, calls = make_fetchers(table, 10, lambda: NOW), []
+
+    async def fetch():
+        calls.append(1)
+        await asyncio.sleep(0.15)
+        return {"delay": 12}
+
+    async def go():
+        return await asyncio.gather(*[f.get("run:12004", 300, fetch, source="t") for f in fetchers])
+
+    results = asyncio.run(go())
+    assert len(calls) == 1 and all(r.value == {"delay": 12} for r in results)
+    assert sorted(r.freshness for r in results).count("fetched") == 1
+
+
+def test_failed_fetch_does_not_make_waiters_retry_and_falls_back_to_stale(table):
+    clock = {"v": NOW}
+    seed = CachedFetcher(DynamoCacheBackend(table), lambda: clock["v"], DynamoLock(table, lambda: clock["v"]))
+    calls = []
+
+    async def ok():
+        return {"v": "old"}
+
+    async def boom():
+        calls.append(1)
+        await asyncio.sleep(0.1)
+        raise RuntimeError("provider down")
+
+    async def go():
+        await seed.get("k", 60, ok, source="t")
+        clock["v"] = NOW + timedelta(minutes=5)  # now expired
+        fs = make_fetchers(table, 6, lambda: clock["v"])
+        return await asyncio.gather(*[f.get("k", 60, boom, source="t") for f in fs])
+
+    results = asyncio.run(go())
+    assert len(calls) == 1  # one failed upstream call, not six
+    assert all(r.freshness == "stale" and r.value == {"v": "old"} for r in results)
+
+
+def test_failed_fetch_without_stale_data_raises_for_everyone_with_one_call(table):
+    fetchers, calls = make_fetchers(table, 5, lambda: NOW), []
+
+    async def boom():
+        calls.append(1)
+        await asyncio.sleep(0.1)
+        raise RuntimeError("down")
+
+    async def go():
+        return await asyncio.gather(*[f.get("k", 60, boom, source="t") for f in fetchers], return_exceptions=True)
+
+    results = asyncio.run(go())
+    assert len(calls) == 1 and all(isinstance(r, ProviderUnavailable) for r in results)
+
+
+def test_crashed_lock_owner_is_replaced_after_expiry(table):
+    clock = {"v": NOW}
+    lock_a, lock_b = DynamoLock(table, lambda: clock["v"]), DynamoLock(table, lambda: clock["v"])
+
+    async def go():
+        assert await lock_a.acquire("k", "crashed-owner", 20) is True  # ...and then it never releases
+        assert await lock_b.acquire("k", "other", 20) is False  # still held
+        assert await lock_b.state("k") == "held"
+        clock["v"] = NOW + timedelta(seconds=21)
+        assert await lock_b.state("k") is None  # expired, although DynamoDB has not deleted the item
+        assert await lock_b.acquire("k", "other", 20) is True  # takeover
+        await lock_a.release("k", "crashed-owner")  # the stale owner waking up must not free the new owner's lock
+        assert await lock_b.state("k") == "held"
+        await lock_b.release("k", "other")
+        assert await lock_b.state("k") is None
+
+    asyncio.run(go())
+
+
+def test_fetch_after_a_crashed_owner_goes_through_once_the_lock_expires(table):
+    clock = {"v": NOW}
+    asyncio.run(DynamoLock(table, lambda: clock["v"]).acquire("fetch:k", "crashed", 20))
+    clock["v"] = NOW + timedelta(seconds=25)
+    (f,) = make_fetchers(table, 1, lambda: clock["v"])
+
+    async def fetch():
+        return {"ok": 1}
+
+    assert asyncio.run(f.get("k", 60, fetch, source="t")).freshness == "fetched"
+
+
+def test_waiter_gives_up_with_a_clear_error_if_the_owner_never_finishes(table):
+    asyncio.run(DynamoLock(table, lambda: NOW).acquire("fetch:k", "slow", 3600))
+    (f,) = make_fetchers(table, 1, lambda: NOW, wait_s=0.2)
+
+    async def fetch():
+        raise AssertionError("must not fetch while another instance holds the lock")
+
+    with pytest.raises(ProviderUnavailable):
+        asyncio.run(f.get("k", 60, fetch, source="t"))
+
+
+def test_quota_refusal_makes_no_request_and_leaves_no_failure_cooldown(table):
+    q = tracker(table, limit=1, reserve=1, mode="development")  # nothing usable
+    prov = RailRadarProvider("k", CachedFetcher(DynamoCacheBackend(table), lambda: NOW, DynamoLock(table, lambda: NOW)),
+                             q, parser=lambda *a: None,
+                             transport=httpx.MockTransport(lambda r: pytest.fail("request must not be sent")))
+    with pytest.raises(QuotaExhausted):
+        asyncio.run(prov.get_run_status("12004", NOW.date()))
+    assert q.status()["used"] == 0
+    assert asyncio.run(DynamoLock(table, lambda: NOW).state("fetch:railradar:live:12004:2026-12-18")) is None
+
+
+def test_unreachable_provider_gives_the_reservation_back_but_http_errors_stay_counted(table):
+    def unreachable(request):
+        raise httpx.ConnectError("no route")
+
+    q = tracker(table, limit=500)
+    prov = RailRadarProvider("k", CachedFetcher(DynamoCacheBackend(table), lambda: NOW, DynamoLock(table, lambda: NOW)),
+                             q, parser=lambda *a: None, transport=httpx.MockTransport(unreachable))
+    with pytest.raises(ProviderUnavailable):
+        asyncio.run(prov.get_run_status("12004", NOW.date()))
+    assert q.status()["used"] == 0  # never reached the provider
+    prov.fetcher.lock = DynamoLock(table, lambda: NOW + timedelta(minutes=1))  # skip the failure cooldown
+    prov.fetcher.clock = lambda: NOW + timedelta(minutes=1)
+    prov._transport = httpx.MockTransport(lambda r: httpx.Response(500, headers={"X-RateLimit-Remaining-Month": "480"}))
+    with pytest.raises(ProviderUnavailable):
+        asyncio.run(prov.get_run_status("12004", NOW.date()))
+    assert q.status()["used"] == 20  # the provider counted it (its header says 20 used), so we do too
+
+
+def test_concurrent_requests_cost_one_provider_request_end_to_end(table):
+    hits = []
+
+    def handler(req):
+        hits.append(1)
+        return httpx.Response(200, content=(FIXTURES / "railradar_live_12004_20261218.json").read_text("utf-8"),
+                              headers={"X-RateLimit-Remaining-Month": "493"})
+
+    day = NOW.date()
+    provs = []
+    for _ in range(8):  # eight Lambda instances
+        q = tracker(table, limit=500)
+        provs.append(RailRadarProvider(
+            "k", CachedFetcher(DynamoCacheBackend(table), lambda: NOW, DynamoLock(table, lambda: NOW), poll_s=0.01),
+            q, parser=parse_live_status, transport=httpx.MockTransport(handler)))
+
+    async def go():
+        return await asyncio.gather(*[p.get_run_status("12004", day) for p in provs])
+
+    res = asyncio.run(go())
+    assert len(hits) == 1 and all(r.value.train_number == "12004" for r in res)
+    assert DynamoQuotaStore(table).get_used(PERIOD) == 7  # 1 reserved, then raised to the provider's own count
+
+
+# ---- item sizes and capacity -----------------------------------------------------------------------------
+def test_compressed_cache_items_are_small_and_round_trip(table):
+    import json
+
+    for name in ("railradar_live_12004_20261218.json", "railradar_live_12003_inprogress_20261218.json"):
+        raw = json.loads((FIXTURES / name).read_text("utf-8"))
+        rec = CacheRecord("railradar:live:12004:2026-12-18", raw, "railradar", NOW, NOW + timedelta(seconds=300),
+                          "12004:2026-12-18")
+        item = DynamoCacheBackend.build_item(rec)
+        size = item_size_bytes(item)
+        assert size < 8 * 1024, size  # a handful of KB, including every metadata attribute
+        assert write_units(size) <= 8 and read_units(size) <= 2
+        asyncio.run(DynamoCacheBackend(table).put(rec))
+        assert asyncio.run(DynamoCacheBackend(table).get(rec.key)).value == raw  # lossless
+
+
+def test_table_capacity_covers_the_planned_peak_load():
+    """Planned peak: 15 tracked journeys every 10 minutes -> at most 15 provider fetches per 10 minutes
+    (shared cache), each costing one cache write (<= 8 WCU) plus lock/quota writes (1 WCU each)."""
+    cap = TABLE_SPEC["ProvisionedThroughput"]
+    burst = 8 + 1 + 1 + 1 + 1  # cache put + lock acquire + lock release + quota reserve + quota raise
+    assert burst <= cap["WriteCapacityUnits"] * 2  # DynamoDB bursts on 300 s of unused capacity
+    assert burst * 15 / 600 < cap["WriteCapacityUnits"]  # sustained average is a fraction of provisioned
+
+# ---- tracking ------------------------------------------------------------------------------------------
+def test_tracking_roundtrip_expiry_and_active_index(table):
+    clock = {"v": NOW}
+    store = DynamoTrackingStore(table, lambda: clock["v"])
+    rec = store.create(PredictionRequest(**REQ))
+    assert rec.session_id.startswith("trk_") and rec.request.session_id == rec.session_id
+    got = store.get(rec.session_id)
+    assert got.request.train_number == "12004" and str(got.request.boarding_date) == "2026-12-18"
+    assert [r.session_id for r in store.list_active()] == [rec.session_id]
+    clock["v"] = NOW + timedelta(hours=23)
+    assert store.get(rec.session_id) is not None  # sliding expiry: still alive after a touch...
+    clock["v"] = NOW + timedelta(hours=23) + timedelta(hours=25)
+    assert store.get(rec.session_id) is None and store.list_active() == []  # ...then expired
+    assert store.delete("trk_missing") is False
+
+
+def test_monitor_listing_does_not_extend_sessions(table):
+    clock = {"v": NOW}
+    store = DynamoTrackingStore(table, lambda: clock["v"])
+    rec = store.create(PredictionRequest(**REQ))
+    clock["v"] = NOW + timedelta(hours=20)
+    store.list_active()
+    clock["v"] = NOW + timedelta(hours=25)
+    assert store.get(rec.session_id) is None  # the monitor read at +20h did not slide the expiry
+
+
+# ---- alerts --------------------------------------------------------------------------------------------
+def test_alert_dedup_state_survives_between_independent_instances(table):
+    a, b = DynamoAlertStore(table), DynamoAlertStore(table)
+    new, _ = a.evaluate("s1", Notified("warning", None, 10.0), "m", NOW)
+    assert len(new) == 1
+    new, hist = b.evaluate("s1", Notified("warning", None, 5.0), "m", NOW)  # a different "Lambda"
+    assert new == [] and len(hist) == 1
+    new, hist = b.evaluate("s1", Notified("critical", None, -20.0), "m", NOW)
+    assert len(new) == 1 and len(hist) == 2
+    assert a.evaluate("other", Notified("warning", None, 10.0), "m", NOW)[0] != []  # per-session
+
+
+def test_alert_store_survives_a_concurrent_writer(table):
+    """A writer that bumps the version between our read and our write must not cause a duplicate alert."""
+    store = DynamoAlertStore(table)
+    store.evaluate("s1", Notified("warning", None, 10.0), "m", NOW)
+    real_get = table.get_item
+    state = {"first": True}
+
+    def racing_get(**kw):
+        out = real_get(**kw)
+        if state["first"] and kw["Key"].get("sk") == "ALERTS":
+            state["first"] = False
+            DynamoAlertStore(table).evaluate("s1", Notified("critical", None, -20.0), "m", NOW)  # concurrent writer
+        return out
+
+    table.get_item = racing_get
+    try:
+        new, hist = store.evaluate("s1", Notified("critical", None, -20.0), "m", NOW)
+    finally:
+        table.get_item = real_get
+    assert new == [] and len(hist) == 2  # the concurrent writer already alerted; we did not repeat it
+
+
+# ---- full app on DynamoDB ------------------------------------------------------------------------------
+def test_app_runs_on_dynamodb_and_state_survives_a_cold_start(table):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    settings = Settings(storage="dynamodb", dynamodb_table="fog-test", cache_dir=tempfile.mkdtemp(prefix="fog-test-"))
+    first = TestClient(create_app(build_services(settings, clock=lambda: NOW)))
+    body = {**REQ, "commitment": {"type": "personal", "date": "2026-12-18", "time": "15:30",
+                                  "buffer_minutes": 15, "priority": 5}}
+    created = first.post("/api/v1/tracking", json=body).json()
+    sid = created["session_id"]
+    assert len(created["assessment"]["alerts"]["new"]) == 1
+    # a brand-new process (cold start / another Lambda) with nothing in memory
+    second = TestClient(create_app(build_services(settings, clock=lambda: NOW)))
+    again = second.get(f"/api/v1/tracking/{sid}").json()
+    assert again["session_id"] == sid and again["assessment"]["alerts"]["new"] == []  # deduplicated across instances
+    assert second.get("/api/v1/usage").json()["railway_quota"]["shared"] is True
+    assert second.delete(f"/api/v1/tracking/{sid}").status_code == 204
+    assert first.get(f"/api/v1/tracking/{sid}").status_code == 404
+
+
+def test_dynamodb_mode_requires_a_table_name():
+    with pytest.raises(ValueError):
+        os.environ["FOG_STORAGE"] = "dynamodb"
+        os.environ.pop("FOG_DYNAMODB_TABLE", None)
+        try:
+            Settings.from_env(env_file=None)
+        finally:
+            os.environ.pop("FOG_STORAGE", None)

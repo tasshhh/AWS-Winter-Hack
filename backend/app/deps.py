@@ -46,15 +46,34 @@ def build_services(
     rail: RailProvider | None = None,
     weather: WeatherProvider | None = None,
     clock: Callable[[], datetime] = now_ist,
+    table=None,
 ) -> Services:
     registry = registry or (Registry() if settings.data_mode == "fixture" else Registry.from_files())
     cache_dir = Path(settings.cache_dir)
     if not cache_dir.is_absolute():
         cache_dir = Path(__file__).resolve().parents[1] / cache_dir
-    fetcher = CachedFetcher(MemoryCache(), clock)  # swap for a DynamoDB-backed CacheBackend later
-    quota = QuotaTracker(
-        settings.monthly_quota, settings.quota_reserve, settings.quota_mode, cache_dir / "quota.json", clock
-    )
+    seed = dict(reset_day=settings.quota_reset_day, seed_used=settings.quota_seed_used,
+                seed_period=settings.quota_seed_period)
+    if settings.storage == "dynamodb":
+        from .storage.dynamo import (
+            DynamoAlertStore, DynamoCacheBackend, DynamoLock, DynamoQuotaStore, DynamoTrackingStore, get_table,
+        )
+
+        table = table or get_table(settings.dynamodb_table, settings.aws_region)
+        fetcher = CachedFetcher(DynamoCacheBackend(table), clock, DynamoLock(table, clock))
+        quota = QuotaTracker(
+            settings.monthly_quota, settings.quota_reserve, settings.quota_mode, None, clock,
+            store=DynamoQuotaStore(table), **seed,
+        )
+        alerts = DynamoAlertStore(table, margin_step_min=settings.alert_margin_step_min)
+        tracking = DynamoTrackingStore(table, clock)
+    else:
+        fetcher = CachedFetcher(MemoryCache(), clock)
+        quota = QuotaTracker(
+            settings.monthly_quota, settings.quota_reserve, settings.quota_mode, cache_dir / "quota.json", clock, **seed,
+        )
+        alerts = AlertStore(margin_step_min=settings.alert_margin_step_min)
+        tracking = TrackingStore(clock)
     fixture = settings.data_mode == "fixture"
     if rail is None:
         rail = (
@@ -68,5 +87,5 @@ def build_services(
         weather = FixtureWeatherProvider() if fixture else UnavailableWeatherProvider()
     return Services(
         settings, registry, rail, weather, RegistryConnectionSchedule(registry),
-        AlertStore(margin_step_min=settings.alert_margin_step_min), quota, fetcher, clock, TrackingStore(clock),
+        alerts, quota, fetcher, clock, tracking,
     )
