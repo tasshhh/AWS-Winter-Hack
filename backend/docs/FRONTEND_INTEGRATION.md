@@ -248,7 +248,9 @@ delays are returned separately.
 - **`departure.departure_state`** says how firmly the connecting departure is known:
   `not_checked` (using the entered time), `pending` (a live estimate still in the future), `departed` (the railway
   **observed** the train leaving), `unconfirmed` (the estimate or the provider says it should have left, but the railway
-  has not confirmed it). For `unconfirmed` the backend returns `risk_level: "unknown"` and an `unavailable_reason`
+  has not confirmed it; this includes a provider "departed" flag with no observed departure time, even if a calculated
+  estimate is still in the future, and an entered departure time that has already passed when we have no reliable live
+  information about the train: stale, unavailable, rejected or not available). For `unconfirmed` the backend returns `risk_level: "unknown"` and an `unavailable_reason`
   ("could not be confirmed"); show that and suggest checking the train status. Never turn it into feasible or missed
   yourself. `commitment.connection_status` mirrors it (`pending` | `departed` | `unconfirmed`).
 - `live_check`: `performed`, `not_yet_due` (we only query the railway `monitoring_window_minutes` before departure, to
@@ -262,7 +264,9 @@ delays are returned separately.
 - **`already_departed: true`** (`departure_state: "departed"`, an observed departure): show that the connecting train has
   left. The outcome is `feasible` if our train arrived by the latest safe time, `infeasible` if it arrived inside the
   buffer but before the departure, and `missed` if it arrived after the train left. If our train has not arrived yet,
-  `missed` is returned only when fresh primary-train data postdating the departure still shows no arrival; otherwise
+  `missed` is returned only when the primary train was actually **observed** at a station after the connecting
+  train left and still has not reached the destination. A freshly refreshed response (`source.last_observation_at`, the provider's lastUpdatedAt) is not
+  evidence; the last confirmed observation (`current_status.last_reported_at`) must postdate the departure. Otherwise
   the outcome is `unknown` ("cannot yet tell whether your train arrived before it did"). No forecast is computed.
 - `commitment_time` is always what the passenger entered; `latest_safe_station_arrival` follows the time actually used.
 

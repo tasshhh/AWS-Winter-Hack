@@ -77,7 +77,27 @@ def _passenger_warnings(out: DepartureOut, entered: dt.datetime, problem: Option
 async def estimate_departure(
     services: Services, conn_train: str, station_text: str, entered: dt.datetime
 ) -> tuple[DepartureOut, list[str], list[str]]:
-    """Returns (departure, passenger_warnings, internal_diagnostics)."""
+    """Returns (departure, passenger_warnings, internal_diagnostics).
+
+    If we end up relying on the passenger-entered time and that time has already passed, the departure is
+    `unconfirmed`: an expired, unverified time is not evidence that the train left or is still to come, so
+    no forecast or risk alert may be built from it."""
+    out, warnings, diag = await _estimate(services, conn_train, station_text, entered)
+    if (out.used_source == "passenger_entered" and out.departure_state == "not_checked"
+            and entered < services.clock()):
+        out.departure_state = "unconfirmed"
+        out.live_estimate_note = ("The departure time you entered has passed and we have no current "
+                                  "information about the connecting train.")
+        warnings = [*warnings, "The connecting train's departure time you entered has already passed, and we "
+                               "could not get current information about it."]
+        diag.append("Passenger-entered departure is in the past with no reliable live information: "
+                    "outcome left unconfirmed.")
+    return out, warnings, diag
+
+
+async def _estimate(
+    services: Services, conn_train: str, station_text: str, entered: dt.datetime
+) -> tuple[DepartureOut, list[str], list[str]]:
     s = services.settings
     diag: list[str] = []
     reg = services.registry
@@ -164,13 +184,16 @@ async def estimate_departure(
         out.live_estimate_note = "The connecting train has already left this station."
         out.used, out.used_source = halt.dep, "live_estimate"
         return out, _passenger_warnings(out, entered, None, halt.sched_dep, prov.warning), diag
-    if halt.departed and halt.dep is not None:
-        # Marked departed by the provider without an observation: an estimate, not a confirmed departure.
+    if halt.departed:
+        # Marked departed by the provider without an OBSERVED departure time. Whatever a calculated estimate
+        # says (even one still in the future), the railway itself says the train has gone: never forecast.
         out.departure_state = "unconfirmed"
-        out.live_estimate, out.live_estimate_basis = halt.dep, "provider_estimate"
         out.live_estimate_note = "The railway indicates this train has left, but has not confirmed it."
-        out.used, out.used_source = halt.dep, "live_estimate"
-        diag.append("Provider marked the connecting train as departed without an observed departure time.")
+        if halt.dep is not None:  # shown for information only, never relied on
+            out.live_estimate, out.live_estimate_basis = halt.dep, "provider_estimate"
+            out.used, out.used_source = halt.dep, "live_estimate"
+        diag.append("Provider marked the connecting train as departed without an observed departure time "
+                    f"(provenance={halt.provenance!r}, departure={'present' if halt.dep else 'missing'}).")
         return out, _passenger_warnings(out, entered, None, halt.sched_dep, prov.warning), diag
 
     if stale:

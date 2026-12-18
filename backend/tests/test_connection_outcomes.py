@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.deps import build_services
+from app.errors import AppError
 from app.main import create_app
 from app.providers.base import HaltInfo, Provenance, RunStatus, Sourced
 from app.registry import Registry
@@ -28,15 +29,16 @@ class Rail:
         return Sourced(self.by_train[number], Provenance("live", "test", "fetched", NOW, NOW))
 
 
-def primary_status(*, as_of=None, delay=5.0, cnb_sched=at(16, 45), completed_arrival=None, last="PHD"):
+def primary_status(*, as_of=None, delay=5.0, cnb_sched=at(16, 45), completed_arrival=None, last="PHD",
+                   observed=at(16, 7)):
     """12004 heading for CNB. `completed_arrival` makes it a finished journey with that actual arrival."""
     if completed_arrival is not None:
         cnb = HaltInfo("CNB", "CNB", cnb_sched, None, completed_arrival, None, "observed", False)
         return RunStatus("12004", D, "CNB", completed_arrival, 0.0, completed_arrival + timedelta(minutes=1),
                          halts=(cnb,), arrival_delay_min=0.0, delay_basis="arrival")
     cnb = HaltInfo("CNB", "CNB", cnb_sched, None, None, None, None, False)
-    last_halt = HaltInfo(last, last, at(16, 0), at(16, 2), at(16, 5), at(16, 7), "observed", True)
-    return RunStatus("12004", D, last, at(16, 7), delay, as_of or NOW - timedelta(minutes=2),
+    last_halt = HaltInfo(last, last, at(16, 0), at(16, 2), observed - timedelta(minutes=2), observed, "observed", True)
+    return RunStatus("12004", D, last, observed, delay, as_of or NOW - timedelta(minutes=2),
                      halts=(last_halt, cnb), arrival_delay_min=delay, departure_delay_min=delay, delay_basis="departure")
 
 
@@ -46,9 +48,9 @@ def connecting_status(*, sched_dep=at(16, 30), dep=None, provenance="predicted",
                      arrival_delay_min=delay, departure_delay_min=delay, delay_basis="arrival")
 
 
-def run(primary, connecting, *, now=NOW, entered="16:30", buffer=0):
+def run(primary, connecting, *, now=NOW, entered="16:30", buffer=0, rail_cls=Rail):
     settings = Settings(data_mode="live_baseline", cache_dir=tempfile.mkdtemp(prefix="fog-test-"))
-    services = build_services(settings, rail=Rail(primary, connecting), registry=Registry.from_files(),
+    services = build_services(settings, rail=rail_cls(primary, connecting), registry=Registry.from_files(),
                               clock=lambda: now)
     c = TestClient(create_app(services), raise_server_exceptions=False)
     body = {"train_number": "12004", "origin_date": "2026-12-18", "boarding_station": "NDLS",
@@ -126,11 +128,79 @@ def test_departed_connection_with_primary_data_older_than_the_departure_is_unkno
     assert r["commitment"]["risk_level"] == "unknown"
 
 
-def test_departed_connection_with_fresh_primary_data_after_departure_is_missed():
-    r = run(primary_status(as_of=at(16, 38)), connecting_status(**DEPARTED))  # reliable, postdates 16:33, no arrival yet
+def test_departed_connection_with_a_train_observation_after_the_departure_is_missed():
+    # Our train was actually seen en route at 16:36, after the 16:33 departure, and has not reached CNB.
+    r = run(primary_status(as_of=at(16, 38), observed=at(16, 36)), connecting_status(**DEPARTED))
     com = r["commitment"]
     assert com["risk_level"] == "missed" and com["available"] is True
     assert r["alerts"]["new"][0]["level"] == "missed"
+
+
+def test_a_refreshed_response_without_a_new_train_observation_is_not_evidence_of_missed():
+    # lastUpdatedAt is 16:38 (fresh, after the 16:33 departure) but the train's last confirmed observation is
+    # 16:07: nothing proves where it was when the connecting train left.
+    r = run(primary_status(as_of=at(16, 38), observed=at(16, 7)), connecting_status(**DEPARTED))
+    com = r["commitment"]
+    assert r["stale"] is False
+    assert com["risk_level"] == "unknown" and com["available"] is False and r["alerts"]["new"] == []
+    assert "cannot yet tell" in com["unavailable_reason"]
+
+
+def test_an_observation_exactly_at_the_departure_is_not_proof_either():
+    r = run(primary_status(as_of=at(16, 38), observed=at(16, 33)), connecting_status(**DEPARTED))
+    assert r["commitment"]["risk_level"] == "unknown"
+
+
+# ---- case 2: provider says departed but gives no observed departure ------------------------------------
+@pytest.mark.parametrize("dep,provenance", [
+    (at(16, 55), "predicted"),   # a calculated estimate that is still in the future
+    (at(16, 55), None),
+    (None, None),                # no departure time at all
+])
+def test_provider_departed_without_an_observed_departure_is_always_unconfirmed(dep, provenance):
+    r = run(primary_status(), connecting_status(sched_dep=at(16, 50), dep=dep, provenance=provenance, departed=True),
+            entered="16:50", buffer=10)
+    d, com = r["commitment"]["connection"]["departure"], r["commitment"]
+    assert d["departure_state"] == "unconfirmed" and d["already_departed"] is False
+    assert com["connection_status"] == "unconfirmed" and com["risk_level"] == "unknown"
+    assert com["available"] is False and com["margin_minutes"] is None and r["alerts"]["new"] == []
+
+
+# ---- case 3: an expired passenger-entered time is not a basis for a forecast ---------------------------
+class FailingRail(Rail):
+    async def get_run_status(self, number, origin_date, replay=None):
+        if number == "12003":
+            raise AppError("down", code="provider_unavailable", status_code=503)
+        return await super().get_run_status(number, origin_date, replay)
+
+
+def assert_unconfirmed_not_forecast(r):
+    com, dep = r["commitment"], r["commitment"]["connection"]["departure"]
+    assert dep["departure_state"] == "unconfirmed" and dep["used_source"] == "passenger_entered"
+    assert com["connection_status"] == "unconfirmed" and com["risk_level"] == "unknown"
+    assert com["available"] is False and com["margin_minutes"] is None
+    assert r["alerts"]["new"] == []  # no critical (or any) alert from an expired time
+    assert any("already passed" in w for w in r["warnings"])
+
+
+def test_expired_entered_time_with_stale_live_data_is_unconfirmed():
+    # Entered 16:30, now 16:40; live data for the connecting train is 45 minutes old, so it is rejected.
+    assert_unconfirmed_not_forecast(run(primary_status(), connecting_status(as_of=NOW - timedelta(minutes=45))))
+
+
+def test_expired_entered_time_with_unavailable_live_data_is_unconfirmed():
+    r = run(primary_status(), None, rail_cls=FailingRail)
+    assert_unconfirmed_not_forecast(r)
+
+
+def test_expired_entered_time_with_a_future_dated_live_observation_is_unconfirmed():
+    assert_unconfirmed_not_forecast(run(primary_status(), connecting_status(as_of=NOW + timedelta(minutes=30))))
+
+
+def test_a_future_entered_time_with_unavailable_live_data_is_still_forecast():
+    r = run(primary_status(), None, rail_cls=FailingRail, entered="17:30", buffer=10)
+    assert r["commitment"]["connection"]["departure"]["departure_state"] == "not_checked"
+    assert r["commitment"]["risk_level"] in ("normal", "warning", "critical")
 
 
 @pytest.mark.parametrize("arrival,level", [(at(16, 20), "feasible"), (at(16, 31), "infeasible"), (at(16, 36), "missed")])

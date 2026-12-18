@@ -227,7 +227,7 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
     if req.commitment.type != "none":
         commitment_out = await _assess_commitment(
             req, services, dest.predicted_arrival, actual_arrival, completed, fallback_reason is not None,
-            warnings, diag, primary_reliable=not stale, primary_as_of=run.as_of,
+            warnings, diag, primary_reliable=not stale, primary_last_observed=run.last_reported_at,
             primary_overdue=any(p.state == "overdue" and p.station.code == dest_stop.code for p in predictions),
         )
         alerts_out = _alerts(req, services, commitment_out)
@@ -305,7 +305,7 @@ def _advice(level: str, kind: str) -> str:
 async def _assess_commitment(
     req, services, predicted: Optional[dt.datetime], actual: Optional[dt.datetime], completed: bool,
     fell_back: bool, warnings: list[str], diag: list[str], *, primary_reliable: bool,
-    primary_as_of: dt.datetime, primary_overdue: bool,
+    primary_last_observed: dt.datetime, primary_overdue: bool,
 ) -> CommitmentOut:
     c = req.commitment
     sigma = services.settings.provisional_sigma_min
@@ -373,8 +373,10 @@ async def _assess_commitment(
             else:
                 level = "infeasible"  # arrived inside the buffer, before the train's actual departure time
             out.margin_minutes = round(minutes_between(deadline, actual), 1)
-        elif not completed and primary_reliable and not primary_overdue and primary_as_of >= entered:
-            # Fresh data that postdates the departure and still shows no arrival: it arrived after the train left.
+        elif not completed and primary_reliable and not primary_overdue and primary_last_observed > entered:
+            # Our train was actually OBSERVED (not merely re-fetched: the provider's lastUpdatedAt proves
+            # nothing) at a station after the connecting train left, and has still not reached the
+            # destination, so it must have arrived after the departure.
             level = "missed"
         else:
             out.unavailable_reason = ("The connecting train has left, but we cannot yet tell whether your train "
