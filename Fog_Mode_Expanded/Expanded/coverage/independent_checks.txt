@@ -1,0 +1,4 @@
+Independent triangular matrix count: 6330203 pairs in 65174 whole journeys. Split boundaries, unique endpoint counts and trigger weights agree.
+Measured denominators: 2338 winter trains and 184133 scheduled ordered station pairs.
+Statuses: {'outside winter snapshot': 1040, 'all scheduled pairs seen': 883, 'partial': 789, 'no matched pair': 372, 'fewer than two in-scope intermediate stops': 294}
+Distinct trigger keys 675372 of which 669215 outside quarantine

@@ -1,0 +1,1162 @@
+train,winter_observed,dec26_observed,dec26_gtfs,active_railgrid,winter_timetable,file_available,original,NR,NCR,Delhi_NCR,intermediate,structural,days,origin,terminal,rows,journeys,triggers,destinations,stale,boundary_quarantine,test_pairs,training_pairs,validation_pairs,runs_boundary_quarantine,runs_test,runs_train,runs_validation,status,timetable_pairs,matched_training_pairs,matched_validation_and_training,roster_check
+01053,0,0,0,2,True,False,False,0.0,2.0,0.0,2.0,True,9.0,DVL,DNR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+01080,0,0,0,4,True,False,False,1.0,3.0,0.0,4.0,True,2.0,GKP,CSMT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,6,0,0,no matched pair
+01416,0,0,0,4,True,False,False,1.0,2.0,0.0,3.0,True,1.0,GKP,PUNE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+01920,0,0,0,0,True,False,False,0.0,3.0,2.0,3.0,True,1.0,ASV,AGC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+02398,0,0,0,4,True,False,False,1.0,2.0,1.0,2.0,True,1.0,ANVT,GAYA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+03214,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,1.0,HDP,DNR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+03223,0,0,0,2,True,False,False,10.0,0.0,0.0,9.0,True,4.0,RGD,HW,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,36,0,0,no matched pair
+03224,0,0,0,0,True,False,False,10.0,0.0,0.0,9.0,True,4.0,HW,RGD,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,36,0,0,no matched pair
+03255,0,0,0,0,True,True,False,1.0,2.0,1.0,2.0,True,1.0,PNBE,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+03256,0,0,0,0,True,False,False,1.0,2.0,1.0,2.0,True,2.0,ANVT,PNBE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+03258,0,0,0,3,True,False,False,1.0,2.0,1.0,2.0,True,1.0,ANVT,DNR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+03261,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,4.0,DNR,YPR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+03262,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,5.0,YPR,DNR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+03640,0,1,0,5,True,True,False,1.0,2.0,1.0,2.0,True,1.0,DLI,GAYA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+03678,0,0,0,0,True,False,False,2.0,0.0,0.0,2.0,True,1.0,GKP,DHN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+03679,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,9.0,DHN,CBE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+03680,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,9.0,CBE,DHN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+04015,0,0,0,0,True,False,False,8.0,0.0,3.0,7.0,True,1.0,SMI,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+04055,9,0,0,0,True,False,False,2.0,2.0,1.0,3.0,True,9.0,BUI,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+04056,9,0,0,0,True,False,False,2.0,2.0,1.0,3.0,True,9.0,ANVT,BUI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+04126,0,0,0,9,True,True,False,0.0,8.0,2.0,8.0,True,5.0,BDTS,SFG,95,5,35,35,0,0,0,105,0,0,0,5,0,training_pair_candidate,28,21,0,partial
+04137,0,0,0,11,True,True,False,1.0,12.0,0.0,12.0,True,8.0,GWL,BJU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+04138,0,0,0,11,True,True,False,1.0,12.0,0.0,12.0,True,9.0,BJU,GWL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+04152,0,0,0,1,True,True,False,0.0,6.0,0.0,5.0,True,4.0,LTT,CNB,65,5,20,20,0,0,6,24,0,0,1,4,0,training_pair_candidate,10,6,0,partial
+04155,0,3,0,7,True,True,False,0.0,7.0,0.0,6.0,True,5.0,SFG,UDN,75,5,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,15,0,0,no matched pair
+04156,0,4,0,7,True,True,False,0.0,7.0,0.0,6.0,True,5.0,UDN,SFG,80,5,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,15,0,0,no matched pair
+04313,0,0,0,5,True,False,False,5.0,0.0,0.0,4.0,True,1.0,MFP,YNRK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,6,0,0,no matched pair
+04449,0,0,0,0,True,False,False,3.0,2.0,2.0,4.0,True,1.0,DBG,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,6,0,0,no matched pair
+04451,0,0,0,0,True,False,False,4.0,5.0,2.0,8.0,True,21.0,HWH,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,28,0,0,no matched pair
+04452,0,0,0,0,True,False,False,4.0,5.0,2.0,8.0,True,19.0,NDLS,HWH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,28,0,0,no matched pair
+04453,0,0,0,1,True,False,False,4.0,4.0,2.0,7.0,True,2.0,MNE,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+04455,0,0,0,0,True,False,False,14.0,0.0,3.0,13.0,True,2.0,DHN,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,78,0,0,no matched pair
+04457,0,0,0,0,True,False,False,2.0,2.0,2.0,3.0,True,1.0,BGP,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+04607,0,0,0,0,True,False,False,13.0,0.0,0.0,12.0,True,1.0,CPR,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,66,0,0,no matched pair
+04611,0,0,0,0,True,False,False,7.0,0.0,0.0,5.0,True,2.0,MOGA,JUC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,10,0,0,no matched pair
+04612,0,0,0,14,True,False,False,12.0,0.0,0.0,10.0,True,2.0,BEAS,MOGA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,45,0,0,no matched pair
+04651,14,1,0,9,True,False,False,8.0,0.0,1.0,7.0,True,26.0,JYG,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+04652,22,0,0,9,True,False,False,8.0,0.0,1.0,7.0,True,26.0,ASR,JYG,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+04653,7,0,0,0,True,False,False,3.0,0.0,0.0,2.0,True,9.0,NJP,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+04654,6,0,0,0,True,False,False,3.0,0.0,0.0,2.0,True,9.0,ASR,NJP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+04687,30,0,0,11,True,True,False,6.0,0.0,0.0,4.0,True,2.0,BAHL,BDGM,279,43,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,6,0,0,no matched pair
+04824,0,1,0,9,True,False,False,3.0,5.0,3.0,9.0,True,1.0,MAU,JU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,36,0,0,no matched pair
+05053,0,0,0,5,True,True,False,0.0,3.0,1.0,4.0,True,4.0,GKP,BDTS,115,5,1,1,0,0,0,0,0,0,0,0,0,no_accepted_pair,6,0,0,no matched pair
+05054,0,0,0,4,True,True,False,0.0,3.0,1.0,4.0,True,4.0,BDTS,GKP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+05057,0,0,0,0,True,True,False,4.0,0.0,2.0,3.0,True,4.0,GKP,DLI,55,5,2,2,0,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+05058,0,0,0,2,True,True,False,4.0,0.0,2.0,3.0,True,4.0,DLI,GKP,55,5,3,3,0,0,0,0,3,0,0,0,1,no_training_pairs,3,0,0,no matched pair
+05073,3,0,0,5,True,True,False,0.0,4.0,0.0,4.0,True,1.0,SBC,LKU,42,1,4,4,0,0,6,0,0,0,1,0,0,no_training_pairs,6,0,0,no matched pair
+05211,0,0,0,4,True,False,False,1.0,4.0,1.0,6.0,True,4.0,BJU,SGAC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,15,0,0,no matched pair
+05212,0,0,0,4,True,False,False,1.0,4.0,1.0,6.0,True,4.0,SGAC,BJU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,15,0,0,no matched pair
+05289,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,1.0,MFP,HDP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+05290,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,1.0,HDP,MFP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+05559,0,0,0,0,True,False,False,2.0,3.0,0.0,5.0,True,4.0,RXL,UDN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,10,0,0,no matched pair
+05560,0,0,0,0,True,False,False,2.0,3.0,0.0,5.0,True,4.0,UDN,RXL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,10,0,0,no matched pair
+05561,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,5.0,RXL,VTA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+05562,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,5.0,VTA,RXL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+05575,0,0,0,6,True,True,False,6.0,0.0,3.0,5.0,True,2.0,SHC,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+05576,0,0,0,6,True,True,False,6.0,0.0,3.0,5.0,True,3.0,ANVT,SHC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+05579,0,0,0,6,True,True,False,6.0,0.0,3.0,5.0,True,9.0,PRNC,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+05580,0,1,0,6,True,True,False,6.0,0.0,3.0,5.0,True,9.0,ANVT,PRNC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+06530,0,0,0,3,True,False,False,1.0,5.0,0.0,6.0,True,4.0,GTNR,SMVB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,15,0,0,no matched pair
+06563,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,4.0,YPR,DHN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+06564,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,5.0,DHN,YPR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+07024,0,0,0,4,True,False,False,1.0,3.0,1.0,3.0,True,1.0,NZM,CHZ,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+07075,4,0,0,5,True,True,False,1.0,4.0,0.0,5.0,True,9.0,HYB,GKP,92,4,19,19,0,0,30,0,6,0,3,0,1,no_training_pairs,10,0,0,no matched pair
+07076,0,0,0,5,True,True,False,1.0,4.0,0.0,5.0,True,8.0,GKP,HYB,69,3,15,15,0,0,20,0,10,0,2,0,1,no_training_pairs,10,0,0,no matched pair
+07357,0,0,0,3,True,False,False,0.0,3.0,0.0,3.0,True,4.0,UBL,RXL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+07358,0,0,0,3,True,False,False,0.0,3.0,0.0,3.0,True,5.0,RXL,UBL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+07363,3,0,0,0,True,True,False,9.0,4.0,4.0,12.0,True,9.0,UBL,YNRK,99,3,36,36,0,0,132,0,66,0,2,0,1,no_training_pairs,66,0,0,no matched pair
+07364,3,0,0,0,True,True,False,9.0,4.0,4.0,12.0,True,9.0,YNRK,UBL,99,3,35,35,0,0,132,0,55,0,2,0,1,no_training_pairs,66,0,0,no matched pair
+07420,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,1.0,BXR,CHZ,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+09031,0,0,0,6,True,True,False,0.0,2.0,0.0,2.0,True,4.0,UDN,JYG,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+09032,0,0,0,6,True,True,False,0.0,2.0,0.0,2.0,True,5.0,JYG,UDN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+09039,0,0,0,2,True,False,False,0.0,3.0,0.0,3.0,True,4.0,UDN,DHN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+09040,0,0,0,2,True,False,False,0.0,3.0,0.0,3.0,True,4.0,DHN,UDN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+09043,0,0,0,0,True,False,False,2.0,3.0,0.0,5.0,True,4.0,BDTS,BNY,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,10,0,0,no matched pair
+09044,0,0,0,0,True,False,False,2.0,3.0,0.0,5.0,True,5.0,BNY,BDTS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,10,0,0,no matched pair
+09045,0,0,0,2,True,True,False,0.0,2.0,0.0,2.0,True,4.0,UDN,PNBE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+09046,0,0,0,2,True,True,False,0.0,2.0,0.0,2.0,True,4.0,PNBE,UDN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+09065,0,0,0,4,True,True,False,2.0,1.0,0.0,3.0,True,9.0,ST,CPR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+09066,0,0,0,4,True,True,False,2.0,1.0,0.0,3.0,True,9.0,CPR,ST,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+09075,0,0,0,0,True,False,False,0.0,1.0,1.0,2.0,True,5.0,MMCT,KGM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+09076,0,0,0,0,True,False,False,0.0,1.0,1.0,2.0,True,5.0,KGM,MMCT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+09098,0,0,0,6,True,True,False,4.0,1.0,2.0,4.0,True,1.0,LDH,BDTS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+09112,0,2,0,7,True,True,False,2.0,5.0,1.0,8.0,True,1.0,GKP,BRC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,28,0,0,no matched pair
+09117,0,0,0,0,True,False,False,0.0,8.0,0.0,7.0,True,4.0,UDN,SFG,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+09118,0,0,0,0,True,False,False,0.0,8.0,0.0,7.0,True,4.0,SFG,UDN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+09189,0,0,0,2,True,True,False,0.0,6.0,0.0,6.0,True,4.0,MMCT,KIR,116,4,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,15,0,0,no matched pair
+09190,0,0,0,2,True,True,False,0.0,6.0,0.0,6.0,True,5.0,KIR,MMCT,145,5,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,15,0,0,no matched pair
+09195,0,2,0,9,True,True,False,0.0,4.0,1.0,5.0,True,5.0,BRC,MAU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+09196,0,2,0,9,True,True,False,0.0,4.0,1.0,5.0,True,5.0,MAU,BRC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+09465,9,2,0,7,True,True,False,3.0,2.0,0.0,5.0,True,9.0,ADI,DBG,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+09466,0,1,0,5,True,True,False,3.0,2.0,0.0,5.0,True,9.0,DBG,ADI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+09635,37,0,0,0,True,False,False,0.0,0.0,8.0,7.0,True,62.0,JP,RE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+09636,31,0,0,0,True,False,False,0.0,0.0,8.0,7.0,True,62.0,RE,JP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+09819,0,0,0,0,True,False,False,0.0,3.0,0.0,3.0,True,1.0,SGAC,DNR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+09820,0,0,0,0,True,False,False,0.0,3.0,0.0,3.0,True,1.0,DNR,SGAC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+11037,0,2,3,3,True,True,False,1.0,2.0,0.0,3.0,True,9.0,PUNE,BNY,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+11055,0,7,0,7,True,True,False,6.0,1.0,0.0,7.0,True,35.0,LTT,GD,95,4,20,20,1,0,15,27,0,0,1,3,0,training_pair_candidate,21,15,0,partial
+11056,0,8,0,7,True,True,False,6.0,1.0,0.0,7.0,True,35.0,GD,LTT,783,34,204,204,0,0,135,255,120,0,9,17,8,training_pair_candidate,21,15,15,partial
+11057,0,13,0,44,True,True,False,31.0,14.0,12.0,44.0,True,62.0,CSMT,ASR,4829,60,2147,2150,4,856,10587,18796,8942,2,17,27,14,training_pair_candidate,946,741,741,partial
+11059,0,6,0,7,True,True,False,6.0,1.0,0.0,7.0,True,27.0,LTT,CPR,702,26,145,145,0,0,90,180,96,0,6,12,6,training_pair_candidate,21,15,15,partial
+11060,0,5,0,7,True,True,False,6.0,1.0,0.0,7.0,True,27.0,CPR,LTT,729,27,160,160,0,0,104,186,105,0,7,13,7,training_pair_candidate,21,15,15,partial
+11071,0,13,0,11,True,True,False,7.0,3.0,0.0,10.0,True,62.0,LTT,BUI,205,4,38,40,2,0,68,0,110,0,2,0,2,no_training_pairs,45,0,0,no matched pair
+11077,0,13,0,41,True,True,False,28.0,14.0,12.0,41.0,True,62.0,PUNE,JAT,3762,57,2193,2211,18,1560,12117,19381,8645,2,16,26,13,training_pair_candidate,820,780,780,partial
+11078,0,13,42,42,True,True,False,28.0,14.0,11.0,41.0,True,62.0,JAT,PUNE,3958,60,1936,1945,11,0,13074,13134,8600,0,17,25,12,training_pair_candidate,820,528,528,partial
+11123,44,7,14,15,True,True,True,3.0,11.0,0.0,13.0,True,62.0,GWL,BJU,2024,44,332,332,0,0,935,103,561,0,12,20,10,training_pair_candidate,78,6,6,partial
+11124,42,10,14,14,True,True,True,3.0,11.0,0.0,13.0,True,62.0,BJU,GWL,1891,43,308,308,0,0,858,86,492,0,11,20,11,training_pair_candidate,78,6,6,partial
+11273,0,13,12,12,True,True,False,0.0,12.0,0.0,11.0,True,62.0,ET,PCOI,2907,51,459,459,3,0,324,1080,432,0,9,30,12,training_pair_candidate,55,36,36,partial
+11801,0,13,46,46,True,True,False,0.0,46.0,0.0,44.0,True,62.0,GWL,PRYJ,1426,31,1302,1302,0,0,0,25830,861,0,0,30,1,training_pair_candidate,946,861,861,partial
+11807,0,11,14,22,True,True,False,0.0,14.0,0.0,12.0,True,62.0,VGLJ,AGC,868,62,634,634,0,0,720,1505,705,0,16,31,15,training_pair_candidate,66,55,55,partial
+11841,0,13,26,26,True,True,False,11.0,15.0,11.0,24.0,True,62.0,KURJ,KKDE,1586,61,1372,1376,4,506,3762,7403,3289,2,16,30,13,training_pair_candidate,276,253,253,partial
+11901,0,11,0,26,True,True,False,0.0,24.0,0.0,22.0,True,62.0,VGLJ,AGC,625,25,526,526,0,0,3342,0,1930,0,16,0,9,no_training_pairs,231,0,0,no matched pair
+11902,0,11,0,26,True,True,False,0.0,24.0,0.0,22.0,True,62.0,AGC,VGLJ,625,25,550,550,0,0,3465,0,2310,0,15,0,10,no_training_pairs,231,0,0,no matched pair
+11903,26,13,9,9,True,True,False,0.0,9.0,0.0,7.0,True,62.0,VGLJ,ETW,260,26,182,182,0,0,336,0,210,0,16,0,10,no_training_pairs,21,0,0,no matched pair
+11904,25,13,9,9,True,True,False,0.0,9.0,0.0,7.0,True,62.0,ETW,VGLJ,250,25,169,169,0,0,307,0,189,0,16,0,9,no_training_pairs,21,0,0,no matched pair
+12056,0,13,10,10,True,True,False,10.0,0.0,5.0,8.0,True,62.0,DDN,NDLS,682,62,434,434,0,0,336,651,315,0,16,31,15,training_pair_candidate,28,21,21,partial
+12057,0,13,18,18,True,True,False,18.0,0.0,5.0,16.0,True,62.0,NDLS,DLPC,1098,61,908,908,0,0,1666,3195,1456,0,16,31,14,training_pair_candidate,120,105,105,partial
+12058,0,13,18,18,True,True,False,18.0,0.0,5.0,16.0,True,62.0,DLPC,NDLS,1178,62,866,867,1,0,1476,2783,1385,0,16,31,15,training_pair_candidate,120,105,105,partial
+12065,0,9,0,5,True,True,False,3.0,0.0,5.0,4.0,True,45.0,AII,DEE,495,45,135,135,0,0,36,69,30,0,12,23,10,training_pair_candidate,6,3,3,partial
+12143,0,2,7,6,True,True,False,4.0,3.0,0.0,6.0,True,8.0,LTT,SLN,120,8,38,38,1,0,20,36,16,0,2,4,2,training_pair_candidate,15,10,10,partial
+12144,0,2,0,6,True,True,False,4.0,3.0,0.0,6.0,True,9.0,SLN,LTT,135,9,40,40,0,0,20,40,20,0,2,4,2,training_pair_candidate,15,10,10,partial
+12149,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,3.0,PUNE,SOU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+12150,0,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,3.0,SOU,PUNE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+12162,9,2,5,5,True,True,False,0.0,5.0,0.0,4.0,True,9.0,AGC,LTT,180,9,20,20,0,0,12,3,7,0,2,3,2,training_pair_candidate,6,1,1,partial
+12167,0,13,3,3,True,True,False,1.0,2.0,0.0,3.0,True,62.0,LTT,BSBS,976,61,117,117,1,0,14,29,15,0,14,29,15,training_pair_candidate,3,1,1,partial
+12172,14,4,7,7,True,True,False,5.0,2.0,2.0,6.0,True,18.0,HW,LTT,252,18,84,84,0,0,74,48,51,0,5,8,4,training_pair_candidate,15,6,6,partial
+12177,0,2,22,22,True,True,False,0.0,22.0,0.0,21.0,True,9.0,HWH,MTJ,324,9,180,180,0,0,570,760,380,0,3,4,2,training_pair_candidate,210,190,190,partial
+12179,0,9,13,13,True,True,False,1.0,12.0,0.0,12.0,True,62.0,LJN,AF,675,45,487,487,0,55,605,1181,565,1,11,22,11,training_pair_candidate,66,55,55,partial
+12183,0,6,9,8,True,True,False,5.0,4.0,0.0,8.0,True,26.0,BPL,MBDP,338,26,178,178,1,0,147,273,108,0,7,13,6,training_pair_candidate,28,21,21,partial
+12184,0,5,9,8,True,True,False,5.0,4.0,0.0,8.0,True,27.0,MBDP,BPL,351,27,188,189,1,21,147,269,126,1,7,13,6,training_pair_candidate,28,21,21,partial
+12196,0,13,7,7,True,True,False,0.0,6.0,3.0,6.0,True,62.0,AII,AF,974,61,265,269,8,0,124,265,120,0,14,29,12,training_pair_candidate,15,10,10,partial
+12207,0,1,0,10,True,True,False,10.0,0.0,0.0,9.0,True,9.0,KGM,JAT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,36,0,0,no matched pair
+12208,0,0,10,10,True,True,False,10.0,0.0,0.0,9.0,True,8.0,JAT,KGM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,36,0,0,no matched pair
+12209,0,1,4,4,True,True,False,3.0,1.0,0.0,3.0,True,9.0,CNB,KGM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+12210,0,0,4,4,True,True,False,3.0,1.0,0.0,3.0,True,9.0,KGM,CNB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+12215,0,7,0,6,True,True,False,3.0,0.0,6.0,5.0,True,36.0,DEE,BDTS,300,12,60,60,0,0,90,0,30,0,9,0,3,no_training_pairs,10,0,0,no matched pair
+12225,59,13,14,14,True,True,True,10.0,3.0,2.0,12.0,True,62.0,AMH,DLI,1200,60,711,711,0,66,1056,1843,924,1,16,29,14,training_pair_candidate,66,55,55,partial
+12226,62,13,14,14,True,True,True,10.0,3.0,2.0,12.0,True,62.0,DLI,AMH,1218,61,714,717,3,132,1023,1800,921,2,16,29,14,training_pair_candidate,66,55,55,partial
+12230,62,13,10,10,True,True,True,10.0,0.0,3.0,8.0,True,62.0,NDLS,LKO,682,62,429,429,0,42,336,609,294,2,16,29,14,training_pair_candidate,28,21,21,partial
+12237,0,13,0,14,True,True,False,16.0,0.0,0.0,14.0,True,62.0,BSB,JAT,1054,62,773,773,0,156,1246,2142,1059,2,16,28,14,training_pair_candidate,91,78,78,partial
+12238,0,13,16,14,True,True,False,16.0,0.0,0.0,14.0,True,62.0,JAT,BSB,1056,62,794,795,2,156,1181,2306,1066,2,16,30,14,training_pair_candidate,91,78,78,partial
+12279,0,13,12,8,True,True,False,3.0,9.0,3.0,10.0,True,62.0,VGLJ,NDLS,806,62,395,395,0,0,288,543,237,0,16,31,15,training_pair_candidate,45,21,21,partial
+12280,40,13,12,8,True,True,True,3.0,9.0,3.0,10.0,True,62.0,NDLS,VGLJ,754,58,392,392,0,0,268,575,315,0,14,28,15,training_pair_candidate,45,21,21,partial
+12311,0,0,0,0,True,False,False,13.0,12.0,9.0,24.0,True,62.0,HWH,KLK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,276,0,0,no matched pair
+12312,0,0,0,0,True,False,False,14.0,12.0,10.0,25.0,True,62.0,KLK,HWH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,300,0,0,no matched pair
+12319,9,2,8,8,True,True,False,0.0,8.0,0.0,7.0,True,9.0,KOAA,GWL,171,9,53,53,0,0,25,60,45,0,2,4,3,training_pair_candidate,21,15,15,partial
+12320,9,2,8,8,True,True,False,0.0,8.0,0.0,7.0,True,9.0,GWL,KOAA,171,9,54,54,0,15,30,60,30,1,2,4,2,training_pair_candidate,21,15,15,partial
+12325,0,2,12,11,True,True,False,10.0,0.0,0.0,9.0,True,9.0,KOAA,NLDM,180,9,68,68,1,28,56,87,56,1,2,4,2,training_pair_candidate,36,28,28,partial
+12326,9,2,12,12,True,True,True,10.0,0.0,0.0,9.0,True,9.0,NLDM,KOAA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,36,0,0,no matched pair
+12327,0,0,0,0,True,False,False,8.0,0.0,0.0,7.0,True,18.0,HWH,DDN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+12328,0,0,0,0,True,False,False,8.0,0.0,0.0,7.0,True,18.0,DDN,HWH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+12331,0,0,0,0,True,False,False,17.0,0.0,0.0,16.0,True,27.0,HWH,JAT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,120,0,0,no matched pair
+12332,0,0,0,0,True,False,False,17.0,0.0,0.0,16.0,True,26.0,JAT,HWH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,120,0,0,no matched pair
+12333,0,0,0,0,True,False,False,2.0,0.0,0.0,2.0,True,62.0,HWH,PRRB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+12334,0,0,0,0,True,False,False,2.0,0.0,0.0,2.0,True,62.0,PRRB,HWH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+12355,0,4,0,14,True,True,False,15.0,0.0,0.0,14.0,True,18.0,PNBE,JAT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,91,0,0,no matched pair
+12356,0,4,15,14,True,True,False,15.0,0.0,0.0,14.0,True,17.0,JAT,PNBE,357,17,221,221,0,78,310,624,312,1,4,8,4,training_pair_candidate,91,78,78,partial
+12357,9,2,0,11,True,True,True,10.0,0.0,0.0,9.0,True,18.0,KOAA,ASR,38,2,20,20,0,0,45,0,45,0,1,0,1,no_training_pairs,36,0,0,no matched pair
+12358,10,2,12,11,True,True,True,10.0,0.0,0.0,9.0,True,18.0,ASR,KOAA,57,3,30,30,0,45,90,0,0,1,2,0,0,no_training_pairs,36,0,0,no matched pair
+12369,0,0,0,0,True,False,False,9.0,0.0,0.0,8.0,True,44.0,HWH,DDN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,28,0,0,no matched pair
+12370,0,0,0,0,True,False,False,9.0,0.0,0.0,8.0,True,44.0,DDN,HWH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,28,0,0,no matched pair
+12391,0,13,11,10,True,True,False,11.0,0.0,2.0,10.0,True,62.0,RGD,NDLS,2135,61,517,521,13,72,489,976,454,2,14,30,14,training_pair_candidate,45,36,36,partial
+12392,0,13,11,10,True,True,False,11.0,0.0,2.0,10.0,True,62.0,NDLS,RGD,1906,56,456,456,42,11,485,838,425,1,14,25,13,training_pair_candidate,45,36,36,partial
+12412,62,13,10,10,True,True,True,10.0,0.0,0.0,8.0,True,62.0,ASR,CDG,620,62,434,434,0,0,336,651,315,0,16,31,15,training_pair_candidate,28,21,21,partial
+12415,62,13,6,6,True,True,True,3.0,1.0,5.0,5.0,True,62.0,INDB,NDLS,1403,61,244,244,0,0,96,180,90,0,16,30,15,training_pair_candidate,10,6,6,partial
+12421,9,2,14,14,True,True,True,11.0,3.0,3.0,13.0,True,9.0,NED,ASR,234,9,61,61,0,0,56,68,66,0,2,4,3,training_pair_candidate,78,28,28,partial
+12427,0,13,0,10,True,True,False,2.0,8.0,2.0,9.0,True,62.0,REWA,ANVT,806,62,489,491,2,56,448,797,392,2,16,30,14,training_pair_candidate,36,28,28,partial
+12439,0,2,14,14,True,True,False,10.0,4.0,3.0,14.0,True,8.0,NED,SGNR,240,8,72,72,0,0,72,144,72,0,2,4,2,training_pair_candidate,91,36,36,partial
+12440,9,2,14,14,True,True,False,10.0,4.0,3.0,14.0,True,9.0,SGNR,NED,270,9,78,78,0,0,100,128,72,0,3,4,2,training_pair_candidate,91,36,36,partial
+12443,0,2,4,4,True,True,False,2.0,2.0,2.0,3.0,True,9.0,HLZ,ANVT,126,9,18,18,0,0,3,4,2,0,3,4,2,training_pair_candidate,3,1,1,partial
+12458,0,13,0,6,True,True,False,3.0,0.0,6.0,5.0,True,62.0,BKN,DEE,930,62,248,248,0,0,102,180,90,0,17,30,15,training_pair_candidate,10,6,6,partial
+12464,9,2,0,3,True,True,False,2.0,0.0,3.0,2.0,True,9.0,JU,DEE,72,9,9,9,0,0,0,0,0,0,0,0,0,no_accepted_pair,1,0,0,no matched pair
+12482,62,13,16,16,True,True,True,16.0,0.0,7.0,15.0,True,62.0,SGNR,DLI,1093,62,857,857,0,0,1456,2821,1277,0,16,31,15,training_pair_candidate,105,91,91,partial
+12485,17,3,17,17,True,True,True,13.0,4.0,3.0,17.0,True,18.0,NED,SGNR,540,18,213,213,0,0,281,637,253,0,5,9,4,training_pair_candidate,136,120,66,partial
+12486,18,4,17,17,True,True,False,13.0,4.0,3.0,17.0,True,18.0,SGNR,NED,540,18,220,220,0,0,330,648,264,0,5,9,4,training_pair_candidate,136,120,66,partial
+12487,0,13,7,7,True,True,False,2.0,5.0,2.0,6.0,True,62.0,JBN,ANVT,1289,61,293,293,0,0,166,264,137,0,17,29,15,training_pair_candidate,15,10,10,partial
+12498,0,13,14,14,True,True,False,14.0,0.0,5.0,12.0,True,62.0,ASR,NDLS,900,60,650,650,0,0,880,1568,766,0,16,29,15,training_pair_candidate,66,55,55,partial
+12506,0,10,7,7,True,True,False,1.0,6.0,1.0,6.0,True,62.0,ANVT,KYQ,32,1,4,4,2,0,0,6,0,0,0,1,0,training_pair_candidate,15,6,0,partial
+12519,8,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,8.0,LTT,AGTL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+12520,9,0,0,0,True,False,False,0.0,2.0,0.0,2.0,True,9.0,AGTL,LTT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+12523,0,0,0,0,True,False,False,4.0,0.0,2.0,3.0,True,18.0,NJP,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+12524,0,0,0,0,True,False,False,4.0,0.0,2.0,3.0,True,17.0,ANVT,NJP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+12534,0,13,5,5,True,True,False,1.0,4.0,0.0,5.0,True,62.0,CSMT,LJN,114,6,29,29,0,0,55,0,0,0,6,0,0,no_training_pairs,10,0,0,no matched pair
+12550,9,2,10,10,True,True,False,7.0,3.0,1.0,9.0,True,9.0,MCTM,DURG,189,9,62,62,0,0,42,84,57,0,2,4,3,training_pair_candidate,36,21,21,partial
+12553,0,0,0,0,True,False,False,3.0,4.0,2.0,6.0,True,6.0,LLP,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,15,0,0,no matched pair
+12554,0,0,0,0,True,False,False,3.0,4.0,2.0,6.0,True,6.0,NDLS,LLP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,15,0,0,no matched pair
+12583,0,8,4,4,True,True,False,4.0,0.0,2.0,3.0,True,35.0,LJN,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+12584,0,8,4,4,True,True,False,4.0,0.0,2.0,3.0,True,35.0,ANVT,LJN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+12595,0,5,3,3,True,True,False,2.0,1.0,1.0,2.0,True,27.0,GKP,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+12596,0,6,3,3,True,True,False,2.0,1.0,1.0,2.0,True,27.0,ANVT,GKP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+12615,0,12,10,9,True,True,False,3.0,7.0,3.0,9.0,True,62.0,MAS,NDLS,2440,61,468,472,7,56,449,730,363,2,17,29,13,training_pair_candidate,36,28,28,partial
+12621,62,13,5,5,True,True,True,2.0,3.0,2.0,4.0,True,62.0,MAS,NDLS,868,62,186,186,0,0,54,87,45,0,18,29,15,training_pair_candidate,6,3,3,partial
+12627,62,13,6,6,True,True,True,2.0,4.0,2.0,5.0,True,62.0,SBC,NDLS,2196,61,226,226,0,0,99,165,68,0,17,28,13,training_pair_candidate,10,6,6,partial
+12723,62,13,7,7,True,True,True,3.0,4.0,3.0,6.0,True,62.0,HYB,NDLS,1178,62,301,301,0,0,160,296,141,0,16,30,15,training_pair_candidate,15,10,10,partial
+12751,0,2,14,13,True,True,False,10.0,4.0,1.0,13.0,True,9.0,NED,JAT,243,9,85,85,0,0,126,162,73,0,3,4,2,training_pair_candidate,78,45,45,partial
+12752,0,2,14,13,True,True,False,10.0,4.0,1.0,13.0,True,8.0,JAT,NED,216,8,64,64,0,0,81,108,72,0,2,3,2,training_pair_candidate,78,36,36,partial
+12754,0,2,3,3,True,True,False,1.0,2.0,1.0,2.0,True,9.0,NZM,NED,108,9,8,8,0,0,2,0,2,0,2,0,2,no_training_pairs,1,0,0,no matched pair
+12801,0,13,7,7,True,True,False,2.0,5.0,2.0,6.0,True,62.0,PURI,ANVT,2018,61,285,288,9,10,136,252,140,1,16,27,15,training_pair_candidate,15,10,10,partial
+12873,0,5,6,6,True,True,False,1.0,4.0,1.0,4.0,True,27.0,HTE,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+12874,0,6,6,6,True,True,False,1.0,4.0,1.0,4.0,True,27.0,ANVT,HTE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+12875,26,6,17,17,True,True,True,11.0,6.0,2.0,16.0,True,26.0,PURI,ANVT,1146,26,357,357,0,0,735,1220,419,0,7,13,6,training_pair_candidate,120,105,105,partial
+12915,62,13,0,8,True,True,False,4.0,0.0,8.0,7.0,True,62.0,SBIB,DLI,1220,61,353,353,0,0,240,394,225,0,16,29,15,training_pair_candidate,21,15,15,partial
+12985,62,13,3,4,True,True,False,3.0,0.0,4.0,3.0,True,62.0,JP,DEE,434,62,124,124,1,0,16,31,15,0,16,31,15,training_pair_candidate,3,1,1,partial
+13005,0,13,37,35,True,True,False,37.0,0.0,0.0,36.0,True,62.0,HWH,ASR,3657,59,1989,1992,7,1190,8676,15305,7915,2,15,28,14,training_pair_candidate,630,595,595,partial
+13006,0,13,36,35,True,True,False,36.0,0.0,0.0,35.0,True,62.0,ASR,HWH,3294,54,1806,1810,33,995,7751,14753,5979,2,14,27,11,training_pair_candidate,595,561,561,partial
+13009,54,13,41,41,True,True,True,41.0,0.0,0.0,40.0,True,62.0,HWH,YNRK,4381,60,2176,2184,8,1406,10317,18979,8966,2,16,27,14,training_pair_candidate,780,703,703,partial
+13010,60,13,42,42,True,True,True,42.0,0.0,0.0,41.0,True,62.0,YNRK,HWH,3825,51,1913,1920,7,1560,10841,15450,9154,2,14,22,12,training_pair_candidate,820,780,780,partial
+13151,0,13,0,52,True,True,False,53.0,0.0,0.0,52.0,True,62.0,KOAA,JAT,5307,61,2996,3004,12,2550,20425,34189,16152,2,17,28,14,training_pair_candidate,1326,1275,1275,partial
+13152,0,13,53,54,True,True,False,54.0,0.0,0.0,53.0,True,62.0,JAT,KOAA,5236,60,2991,2999,27,5304,19599,36223,14432,4,15,29,11,training_pair_candidate,1378,1326,1326,partial
+13167,9,2,10,10,True,True,False,6.0,4.0,0.0,9.0,True,9.0,KOAA,AGC,207,9,64,66,3,0,54,112,56,0,3,4,2,training_pair_candidate,36,28,28,partial
+13168,9,2,10,10,True,True,True,6.0,4.0,0.0,9.0,True,9.0,AGC,KOAA,207,9,70,70,0,0,84,95,56,0,3,4,2,training_pair_candidate,36,28,28,partial
+13237,26,6,14,14,True,True,True,8.0,4.0,2.0,14.0,True,26.0,PNBE,KOTA,744,24,278,278,0,0,546,790,312,0,7,11,4,training_pair_candidate,91,78,78,partial
+13238,26,6,14,14,True,True,True,8.0,4.0,2.0,14.0,True,26.0,KOTA,PNBE,772,25,297,298,1,78,457,846,378,1,7,11,5,training_pair_candidate,91,78,78,partial
+13239,0,7,13,12,True,True,False,5.0,5.0,2.0,12.0,True,36.0,PNBE,KOTA,910,35,385,385,0,110,495,880,440,2,9,16,8,training_pair_candidate,66,55,55,partial
+13240,0,7,13,12,True,True,False,5.0,5.0,2.0,12.0,True,36.0,KOTA,PNBE,883,34,340,340,7,55,330,870,440,1,6,16,8,training_pair_candidate,66,55,55,partial
+13257,0,13,0,7,True,True,False,6.0,0.0,1.0,5.0,True,62.0,DNR,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+13258,0,13,0,7,True,True,False,6.0,0.0,1.0,5.0,True,62.0,ANVT,DNR,10,1,4,5,1,0,8,0,0,0,1,0,0,no_training_pairs,10,0,0,no matched pair
+13307,0,13,0,58,True,True,False,58.0,0.0,0.0,57.0,True,62.0,DHN,FZR,4392,61,3395,3395,0,3080,25685,44034,20020,2,17,29,13,training_pair_candidate,1596,1540,1540,partial
+13308,0,13,55,55,True,True,False,55.0,0.0,0.0,54.0,True,62.0,FZR,DHN,4140,60,3175,3177,5,2756,19291,41174,19292,2,14,30,14,training_pair_candidate,1431,1378,1378,partial
+13309,0,13,22,22,True,True,False,0.0,22.0,0.0,21.0,True,62.0,CPU,PRYJ,1426,62,1082,1084,2,0,2135,4844,1985,0,16,31,15,training_pair_candidate,210,171,167,partial
+13310,0,13,22,22,True,True,False,0.0,22.0,0.0,21.0,True,62.0,PRYJ,CPU,1373,61,1159,1168,9,0,2606,5682,2287,0,16,31,14,training_pair_candidate,210,190,190,partial
+13435,8,2,5,5,True,True,False,5.0,0.0,0.0,5.0,True,9.0,MLDT,GTNR,234,9,36,36,0,0,18,24,12,0,3,4,2,training_pair_candidate,10,6,6,partial
+13436,9,2,5,5,True,True,False,5.0,0.0,0.0,5.0,True,9.0,GTNR,MLDT,234,9,36,36,0,0,18,24,12,0,3,4,2,training_pair_candidate,10,6,6,partial
+13509,8,2,4,4,True,True,False,4.0,0.0,0.0,4.0,True,9.0,ASN,GD,184,8,24,24,0,0,6,12,6,0,2,4,2,training_pair_candidate,6,3,3,partial
+13510,8,2,4,4,True,True,False,4.0,0.0,0.0,4.0,True,9.0,GD,ASN,184,8,24,24,0,0,6,12,6,0,2,4,2,training_pair_candidate,6,3,3,partial
+13553,8,13,4,4,True,True,False,4.0,0.0,0.0,3.0,True,62.0,ASN,BSB,5185,61,61,61,22,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+14004,0,0,10,10,True,True,False,10.0,0.0,2.0,9.0,True,17.0,NDLS,MLDT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,36,0,0,no matched pair
+14005,30,13,9,9,True,True,False,3.0,6.0,3.0,8.0,True,62.0,SMI,ANVT,2522,60,396,399,5,28,264,603,232,2,16,30,12,training_pair_candidate,28,21,21,partial
+14007,0,4,20,19,True,True,False,20.0,0.0,4.0,19.0,True,18.0,RXL,ANVT,629,17,288,288,0,136,528,1088,544,1,4,8,4,training_pair_candidate,171,136,136,partial
+14008,0,4,20,19,True,True,False,20.0,0.0,4.0,19.0,True,18.0,ANVT,RXL,702,18,298,298,1,153,504,1224,612,1,4,8,4,training_pair_candidate,171,153,153,partial
+14009,0,6,5,5,True,True,False,5.0,0.0,3.0,4.0,True,26.0,BMKI,ANVT,450,25,74,74,0,0,21,34,18,0,7,12,6,training_pair_candidate,6,3,3,partial
+14013,0,4,15,15,True,True,False,15.0,0.0,4.0,13.0,True,17.0,SLN,ANVT,255,17,187,187,0,0,220,495,220,0,4,9,4,training_pair_candidate,78,55,55,partial
+14014,0,3,15,14,True,True,False,15.0,0.0,4.0,13.0,True,18.0,ANVT,SLN,288,18,212,212,0,0,292,594,264,0,5,9,4,training_pair_candidate,78,66,66,partial
+14015,0,4,19,18,True,True,False,19.0,0.0,4.0,18.0,True,17.0,RXL,ANVT,629,17,271,271,0,120,480,945,480,1,4,8,4,training_pair_candidate,153,120,120,partial
+14016,0,4,19,18,True,True,False,19.0,0.0,4.0,18.0,True,17.0,ANVT,RXL,624,16,271,271,4,0,664,952,544,0,5,7,4,training_pair_candidate,153,136,136,partial
+14017,9,2,21,21,True,True,True,21.0,0.0,4.0,20.0,True,9.0,RXL,ANVT,296,8,143,143,0,0,459,459,289,0,3,3,2,training_pair_candidate,190,153,153,partial
+14018,9,2,21,21,True,True,True,21.0,0.0,4.0,20.0,True,9.0,ANVT,RXL,342,9,171,171,0,171,342,684,342,1,2,4,2,training_pair_candidate,190,171,171,partial
+14024,51,11,14,14,True,True,True,14.0,0.0,10.0,12.0,True,54.0,KKDE,DLI,763,53,528,528,0,0,630,1206,530,0,14,27,12,training_pair_candidate,66,45,45,partial
+14029,0,13,41,34,True,True,False,26.0,0.0,32.0,40.0,True,62.0,SGNR,DLI,4087,61,2230,2234,8,0,10450,19338,9928,0,16,30,15,training_pair_candidate,780,703,703,partial
+14035,27,5,17,17,True,True,True,17.0,0.0,6.0,15.0,True,27.0,DEE,PTK,486,27,378,378,0,91,637,1183,546,1,7,13,6,training_pair_candidate,105,91,91,partial
+14036,27,6,18,18,True,True,True,18.0,0.0,7.0,16.0,True,27.0,PTK,DEE,486,27,351,351,0,0,624,1014,468,0,8,13,6,training_pair_candidate,120,78,78,partial
+14041,0,0,0,0,True,False,False,19.0,0.0,6.0,17.0,True,62.0,DLI,DDN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,136,0,0,no matched pair
+14042,0,0,0,0,True,False,False,19.0,0.0,6.0,17.0,True,62.0,DDN,DLI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,136,0,0,no matched pair
+14053,61,13,0,26,True,True,True,25.0,0.0,9.0,23.0,True,62.0,DLI,DLPC,1612,62,1363,1363,0,462,3675,6930,3234,2,16,30,14,training_pair_candidate,253,231,231,partial
+14054,62,13,0,23,True,True,True,23.0,0.0,7.0,21.0,True,62.0,DLPC,DLI,1467,62,1227,1227,0,380,2983,5549,2622,2,16,30,14,training_pair_candidate,210,190,190,partial
+14085,62,0,0,16,True,False,False,9.0,0.0,16.0,15.0,True,62.0,TKJ,SSA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,105,0,0,no matched pair
+14086,55,0,0,16,True,False,False,9.0,0.0,16.0,15.0,True,62.0,SSA,TKJ,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,105,0,0,no matched pair
+14088,62,13,0,6,True,True,False,3.0,0.0,6.0,5.0,True,62.0,JSM,DLI,1577,61,192,192,1,0,56,145,60,0,15,27,11,training_pair_candidate,10,6,6,partial
+14089,62,13,11,11,True,True,False,11.0,0.0,3.0,9.0,True,62.0,ANVT,KTW,732,61,480,480,0,56,423,794,392,2,16,29,14,training_pair_candidate,36,28,28,partial
+14101,60,13,14,14,True,True,True,13.0,1.0,0.0,12.0,True,62.0,PYGS,CNB,885,59,621,625,4,0,760,1547,681,0,16,30,13,training_pair_candidate,66,55,55,partial
+14102,61,13,14,14,True,True,True,13.0,1.0,0.0,12.0,True,62.0,CNB,PYGS,915,61,549,549,0,0,540,1116,540,0,15,31,15,training_pair_candidate,66,36,36,partial
+14109,61,0,12,12,True,True,False,0.0,12.0,0.0,10.0,True,62.0,CKTD,CNB,732,61,549,549,0,0,576,1080,540,0,16,30,15,training_pair_candidate,45,36,36,partial
+14115,0,12,15,15,True,True,False,0.0,15.0,0.0,14.0,True,62.0,DADN,PRYJ,1416,59,740,741,2,78,993,2160,1062,1,14,29,15,training_pair_candidate,91,78,78,partial
+14117,0,13,24,24,True,True,False,8.0,12.0,12.0,22.0,True,62.0,PRYJ,BNW,2006,59,1230,1232,2,420,3110,5791,2902,2,15,28,14,training_pair_candidate,231,210,210,partial
+14118,0,13,24,24,True,True,False,8.0,12.0,12.0,22.0,True,62.0,BNW,PRYJ,2069,61,1215,1216,2,420,2585,6051,2920,2,15,29,14,training_pair_candidate,231,210,210,partial
+14123,0,13,15,24,True,True,False,15.0,1.0,0.0,14.0,True,62.0,MBDP,CNB,992,62,613,614,3,0,711,1361,666,0,16,31,15,training_pair_candidate,91,45,45,partial
+14124,0,13,15,24,True,True,False,15.0,1.0,0.0,14.0,True,62.0,CNB,MBDP,960,60,527,527,1,0,505,1043,532,0,15,30,15,training_pair_candidate,91,36,36,partial
+14151,8,2,8,8,True,True,False,1.0,7.0,1.0,6.0,True,8.0,CNB,ANVT,120,8,40,40,0,0,20,40,20,0,2,4,2,training_pair_candidate,15,10,10,partial
+14152,8,2,8,8,True,True,False,1.0,7.0,1.0,6.0,True,8.0,ANVT,CNB,112,8,40,40,0,0,20,40,20,0,2,4,2,training_pair_candidate,15,10,10,partial
+14201,0,13,13,12,True,True,False,13.0,0.0,0.0,11.0,True,62.0,JNU,RBL,868,62,612,612,0,0,711,1368,639,0,16,31,15,training_pair_candidate,55,45,45,partial
+14202,0,13,13,12,True,True,False,13.0,0.0,0.0,11.0,True,62.0,RBL,JNU,854,61,548,548,0,0,576,1108,504,0,16,31,14,training_pair_candidate,55,36,36,partial
+14207,0,13,18,17,True,True,False,18.0,0.0,4.0,16.0,True,62.0,MBDP,DLI,1178,62,923,923,0,210,1680,3067,1470,2,16,30,14,training_pair_candidate,120,105,105,partial
+14208,0,13,18,19,True,True,False,18.0,0.0,4.0,16.0,True,62.0,DLI,MBDP,1159,61,894,897,4,210,1575,2924,1470,2,15,30,14,training_pair_candidate,120,105,105,partial
+14209,62,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,PYGS,LKO,743,62,491,491,0,0,428,861,413,0,16,31,15,training_pair_candidate,36,28,28,partial
+14210,62,13,11,10,True,True,False,11.0,0.0,0.0,9.0,True,62.0,LKO,PYGS,744,62,433,433,0,0,336,645,315,0,16,31,15,training_pair_candidate,36,21,21,partial
+14211,0,13,0,18,True,True,False,11.0,7.0,12.0,16.0,True,62.0,AGC,NDLS,1044,58,682,682,2,0,1002,1772,903,0,16,28,14,training_pair_candidate,120,66,66,partial
+14212,0,13,18,18,True,True,False,11.0,7.0,12.0,16.0,True,62.0,NDLS,AGC,1044,55,730,738,13,0,1224,2126,1265,0,15,25,14,training_pair_candidate,120,105,105,partial
+14213,0,0,0,10,True,True,False,10.0,0.0,0.0,9.0,True,62.0,BSB,BRK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,36,0,0,no matched pair
+14214,1,1,0,10,True,True,False,10.0,0.0,0.0,9.0,True,62.0,BRK,BSB,16,1,8,8,0,0,0,28,0,0,0,1,0,training_pair_candidate,36,28,0,partial
+14215,62,13,12,12,True,True,True,12.0,0.0,0.0,10.0,True,62.0,PYGS,LKO,806,62,554,555,1,0,560,1097,540,0,16,31,15,training_pair_candidate,45,36,36,partial
+14216,61,13,12,12,True,True,True,12.0,0.0,0.0,10.0,True,62.0,LKO,PYGS,779,60,414,415,1,0,287,630,315,0,15,30,15,training_pair_candidate,45,21,21,partial
+14217,0,13,41,41,True,True,False,29.0,12.0,9.0,39.0,True,62.0,PYGS,CDG,2562,61,2206,2212,11,1406,10328,18674,9803,2,15,29,14,training_pair_candidate,741,703,703,partial
+14218,0,13,41,41,True,True,False,29.0,12.0,10.0,39.0,True,62.0,CDG,PYGS,2562,61,2119,2124,5,1260,9424,16918,8819,2,16,29,14,training_pair_candidate,741,630,630,partial
+14234,62,13,14,14,True,True,True,14.0,0.0,0.0,13.0,True,62.0,MUR,PYGS,960,60,657,657,0,0,770,1686,815,0,14,31,15,training_pair_candidate,78,55,55,partial
+14235,61,13,30,30,True,True,True,30.0,0.0,0.0,28.0,True,62.0,BSB,BE,1844,60,1478,1479,1,0,4666,8943,4500,0,16,29,14,training_pair_candidate,378,325,325,partial
+14236,0,13,27,27,True,True,False,27.0,0.0,0.0,25.0,True,62.0,BE,BSB,1708,61,1454,1457,3,399,4416,8004,3841,2,16,29,14,training_pair_candidate,300,276,276,partial
+14241,0,13,0,31,True,True,False,30.0,0.0,6.0,28.0,True,62.0,PYGS,SRE,93,3,59,63,4,0,169,257,171,0,1,1,1,training_pair_candidate,378,257,143,partial
+14242,0,13,0,30,True,True,False,29.0,0.0,6.0,27.0,True,62.0,SRE,PYGS,1859,62,1600,1603,3,650,5080,9613,4534,2,16,30,14,training_pair_candidate,351,325,325,partial
+14304,60,13,18,20,True,True,True,18.0,0.0,13.0,16.0,True,62.0,HW,DLI,1178,62,916,916,0,0,1680,3241,1471,0,16,31,15,training_pair_candidate,120,105,105,partial
+14305,0,13,35,35,True,True,False,35.0,0.0,21.0,33.0,True,62.0,DLI,HW,2196,61,1887,1889,4,0,7510,14258,6890,0,16,30,15,training_pair_candidate,528,496,496,partial
+14306,0,13,35,35,True,True,False,35.0,0.0,21.0,33.0,True,62.0,HW,DLI,2160,60,1849,1850,3,0,7037,13836,7192,0,15,29,15,training_pair_candidate,528,496,496,partial
+14312,0,6,0,21,True,True,False,16.0,0.0,15.0,20.0,True,27.0,BHUJ,BE,1274,26,456,460,5,0,990,1908,1023,0,6,13,7,training_pair_candidate,190,171,171,partial
+14314,8,2,13,13,True,True,False,6.0,7.0,1.0,12.0,True,9.0,BE,LTT,252,9,101,101,0,0,198,201,121,0,3,4,2,training_pair_candidate,66,55,55,partial
+14315,0,0,0,16,True,False,False,16.0,0.0,9.0,14.0,True,62.0,BE,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,91,0,0,no matched pair
+14316,0,0,0,16,True,False,False,16.0,0.0,9.0,14.0,True,62.0,NDLS,BE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,91,0,0,no matched pair
+14322,0,7,0,21,True,True,False,16.0,0.0,15.0,20.0,True,35.0,BHUJ,BE,1631,34,558,566,10,0,1656,2144,959,0,10,16,7,training_pair_candidate,190,171,171,partial
+14323,50,0,0,0,True,False,False,6.0,0.0,6.0,4.0,True,62.0,NDLS,ROK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,6,0,0,no matched pair
+14324,0,0,0,0,True,False,False,6.0,0.0,6.0,4.0,True,62.0,ROK,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,6,0,0,no matched pair
+14332,61,12,30,30,True,True,True,30.0,0.0,16.0,28.0,True,62.0,KLK,DLI,1922,62,1654,1654,0,0,5615,10854,4942,0,16,31,15,training_pair_candidate,378,351,351,partial
+14503,0,0,0,9,True,True,False,9.0,0.0,0.0,7.0,True,18.0,KLK,SVDK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,21,0,0,no matched pair
+14504,0,0,9,9,True,True,False,9.0,0.0,0.0,7.0,True,18.0,SVDK,KLK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,21,0,0,no matched pair
+14505,0,0,12,12,True,True,False,12.0,0.0,0.0,10.0,True,62.0,ASR,NLDM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,45,0,0,no matched pair
+14506,0,0,12,12,True,True,False,12.0,0.0,0.0,10.0,True,62.0,NLDM,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,45,0,0,no matched pair
+14508,0,13,28,28,True,True,False,28.0,0.0,10.0,26.0,True,62.0,FKA,DLI,1653,57,1403,1403,0,0,3252,8989,4333,0,11,31,15,training_pair_candidate,325,300,300,partial
+14509,2,13,8,8,True,True,False,8.0,0.0,0.0,6.0,True,62.0,DUI,BTI,16,2,9,9,0,0,0,15,0,0,0,2,0,training_pair_candidate,15,10,0,partial
+14510,2,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,BTI,UMB,38,2,23,23,0,0,0,133,0,0,0,2,0,training_pair_candidate,136,105,0,partial
+14522,62,13,16,16,True,True,True,16.0,0.0,9.0,14.0,True,62.0,UMB,DLI,1037,61,786,786,0,0,1236,2307,1137,0,16,30,15,training_pair_candidate,91,78,78,partial
+14523,0,0,0,12,True,True,False,13.0,0.0,0.0,12.0,True,18.0,BJU,UMB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+14524,0,0,0,12,True,True,False,13.0,0.0,0.0,12.0,True,18.0,UMB,BJU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+14526,47,13,14,14,True,True,True,14.0,0.0,0.0,13.0,True,62.0,SGNR,UMB,736,46,547,548,1,0,66,1940,990,0,1,30,15,training_pair_candidate,78,66,66,partial
+14541,0,0,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,CDG,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+14542,0,1,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,ASR,CDG,7,1,4,4,0,0,0,6,0,0,0,1,0,training_pair_candidate,10,6,0,partial
+14545,0,13,22,22,True,True,False,22.0,0.0,17.0,20.0,True,62.0,DLI,SRE,1380,60,1108,1118,13,0,2376,5022,2547,0,14,30,15,training_pair_candidate,190,171,171,partial
+14546,0,13,22,22,True,True,False,22.0,0.0,17.0,20.0,True,62.0,SRE,DLI,1403,61,1139,1141,4,0,2439,5109,2547,0,15,31,15,training_pair_candidate,190,171,171,partial
+14602,62,13,9,9,True,True,True,9.0,0.0,0.0,8.0,True,62.0,HMH,FZR,806,62,434,434,0,0,336,651,315,0,16,31,15,training_pair_candidate,28,21,21,partial
+14606,0,0,17,16,True,True,False,16.0,0.0,0.0,14.0,True,8.0,JAT,YNRK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,91,0,0,no matched pair
+14610,0,13,21,21,True,True,False,22.0,0.0,0.0,20.0,True,62.0,SVDK,YNRK,1364,62,1114,1114,0,306,2448,4573,2125,2,16,30,14,training_pair_candidate,190,153,153,partial
+14611,0,2,0,12,True,True,False,13.0,0.0,0.0,12.0,True,9.0,GCT,SVDK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+14612,0,2,0,12,True,True,False,13.0,0.0,0.0,12.0,True,9.0,SVDK,GCT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+14613,0,13,8,8,True,True,False,8.0,0.0,0.0,6.0,True,62.0,SASN,FZR,261,29,48,48,0,0,12,5,7,0,7,3,3,training_pair_candidate,15,3,3,partial
+14614,0,13,8,8,True,True,False,8.0,0.0,0.0,6.0,True,62.0,FZR,SASN,504,56,113,113,0,0,23,32,18,0,11,19,10,training_pair_candidate,15,3,3,partial
+14615,0,0,15,15,True,True,False,15.0,0.0,0.0,14.0,True,9.0,LKU,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,91,0,0,no matched pair
+14616,0,0,15,15,True,True,False,15.0,0.0,0.0,14.0,True,9.0,ASR,LKU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,91,0,0,no matched pair
+14618,0,0,19,18,True,True,False,18.0,0.0,0.0,17.0,True,62.0,ASR,PRNC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,136,0,0,no matched pair
+14630,0,0,12,12,True,True,False,12.0,0.0,0.0,10.0,True,62.0,FZR,CDG,793,61,294,294,0,0,144,293,132,0,16,31,14,training_pair_candidate,45,10,10,partial
+14631,58,13,24,24,True,True,True,24.0,0.0,0.0,22.0,True,62.0,DDN,ASR,1392,58,1189,1192,3,419,3150,5335,2920,2,15,26,14,training_pair_candidate,231,210,210,partial
+14632,57,13,27,27,True,True,True,27.0,0.0,0.0,25.0,True,62.0,ASR,DDN,1594,59,1342,1342,0,506,3893,6731,3498,2,16,27,14,training_pair_candidate,300,253,253,partial
+14634,62,13,7,7,True,True,True,7.0,0.0,0.0,5.0,True,62.0,PTK,ASR,496,62,244,244,0,0,92,179,90,0,16,30,15,training_pair_candidate,10,6,6,partial
+14649,0,6,0,31,True,True,False,32.0,0.0,0.0,31.0,True,26.0,JYG,ASR,1343,24,696,702,6,0,2896,4535,2446,0,7,11,6,training_pair_candidate,465,435,435,partial
+14650,19,5,31,31,True,True,True,31.0,0.0,0.0,30.0,True,27.0,ASR,JYG,1431,27,705,705,0,406,2436,4250,2225,1,6,13,6,training_pair_candidate,435,406,406,partial
+14653,0,13,19,15,True,True,False,19.0,0.0,0.0,18.0,True,62.0,HSR,ASR,40,2,32,32,0,0,0,240,0,0,0,2,0,training_pair_candidate,153,120,0,partial
+14654,0,13,16,11,True,True,False,16.0,0.0,0.0,15.0,True,62.0,ASR,HSR,54,3,28,28,0,0,0,182,0,0,0,2,0,training_pair_candidate,105,91,0,partial
+14680,0,13,17,17,True,True,False,17.0,0.0,5.0,15.0,True,62.0,ASR,DLI,1116,62,868,868,0,0,1456,2821,1365,0,16,31,15,training_pair_candidate,105,91,91,partial
+14681,0,13,0,23,True,True,False,22.0,0.0,7.0,20.0,True,62.0,DLI,JUC,1426,62,718,718,0,66,931,1987,873,1,16,31,14,training_pair_candidate,190,66,66,partial
+14682,0,13,22,22,True,True,False,22.0,0.0,7.0,20.0,True,62.0,JUC,DLI,1426,62,796,796,0,0,1212,2389,1146,0,16,31,15,training_pair_candidate,190,171,78,partial
+14705,43,13,10,10,True,True,False,0.0,0.0,10.0,9.0,True,62.0,BNW,DKBJ,1464,61,268,268,0,0,576,0,488,0,16,0,14,no_training_pairs,36,0,0,no matched pair
+14713,18,4,0,7,True,True,False,3.0,0.0,7.0,6.0,True,18.0,SIKR,DEE,234,18,88,88,0,0,42,90,40,0,5,9,4,training_pair_candidate,15,10,10,partial
+14725,0,13,37,36,True,True,False,0.0,15.0,32.0,35.0,True,62.0,BNW,MTJ,2294,62,2006,2010,8,0,8078,15735,7668,0,16,31,15,training_pair_candidate,595,528,528,partial
+14726,0,13,35,34,True,True,False,0.0,15.0,30.0,33.0,True,62.0,MTJ,BNW,2170,62,1942,1942,1,0,7685,14909,7040,0,16,31,15,training_pair_candidate,528,496,496,partial
+14727,0,13,34,32,True,True,False,22.0,0.0,34.0,33.0,True,62.0,SGNR,TKJ,3420,60,1554,1554,8,0,5173,9626,4550,0,16,30,14,training_pair_candidate,528,325,325,partial
+14729,35,13,36,36,True,True,True,19.0,0.0,17.0,34.0,True,62.0,RE,FKA,3720,62,1999,2001,2,0,8285,15482,7633,0,16,31,15,training_pair_candidate,561,528,528,partial
+14730,12,13,0,36,True,True,False,19.0,0.0,17.0,34.0,True,62.0,FKA,RE,3661,61,1888,1901,13,0,7388,14530,6468,0,16,31,14,training_pair_candidate,561,496,496,partial
+14732,0,13,11,11,True,True,False,8.0,0.0,10.0,9.0,True,62.0,BTI,DLI,1273,62,420,420,0,0,265,651,315,0,16,31,15,training_pair_candidate,36,21,21,partial
+14735,51,13,42,42,True,True,True,42.0,0.0,0.0,41.0,True,62.0,SGNR,UMB,2623,61,1205,1209,4,0,1312,12196,1324,0,15,31,15,training_pair_candidate,820,741,91,partial
+14737,49,13,26,26,True,True,True,20.0,0.0,26.0,24.0,True,62.0,BNW,TKJ,1647,61,1079,1085,6,0,2198,4529,2295,0,15,31,15,training_pair_candidate,276,153,153,partial
+14738,40,13,26,26,True,True,True,20.0,0.0,26.0,24.0,True,62.0,TKJ,BNW,1586,61,1065,1080,15,0,2584,4273,2257,0,16,29,15,training_pair_candidate,276,231,206,partial
+14795,61,13,15,15,True,True,True,13.0,0.0,9.0,13.0,True,62.0,BNW,KLK,930,62,744,744,0,0,1056,2046,990,0,16,31,15,training_pair_candidate,78,66,66,partial
+14803,0,13,21,20,True,True,False,20.0,0.0,0.0,19.0,True,62.0,BGKT,JAT,2318,61,1017,1022,6,272,2157,3939,1682,2,16,30,13,training_pair_candidate,171,136,136,partial
+14804,56,13,21,21,True,True,True,20.0,0.0,0.0,19.0,True,62.0,JAT,BGKT,2251,61,1025,1025,0,289,2140,3968,1784,2,16,29,14,training_pair_candidate,171,153,153,partial
+14823,0,13,15,15,True,True,False,0.0,0.0,15.0,14.0,True,62.0,JU,RE,3456,54,519,520,8,0,545,2334,234,0,7,30,3,training_pair_candidate,91,78,78,partial
+14853,0,5,23,23,True,True,False,12.0,10.0,3.0,23.0,True,27.0,BCY,JU,960,24,504,504,15,210,1533,2480,882,1,7,12,4,training_pair_candidate,253,231,231,partial
+14854,0,5,23,23,True,True,False,12.0,10.0,3.0,23.0,True,27.0,JU,BCY,1066,26,546,546,0,210,1470,2520,1260,1,7,12,6,training_pair_candidate,253,210,210,partial
+14863,0,6,19,18,True,True,False,8.0,10.0,3.0,19.0,True,26.0,BCY,JU,900,25,375,378,15,0,735,1406,867,0,6,11,6,training_pair_candidate,171,153,153,partial
+14864,0,6,19,18,True,True,False,8.0,10.0,3.0,19.0,True,26.0,JU,BCY,925,25,408,411,3,0,880,1599,666,0,7,12,6,training_pair_candidate,171,136,136,partial
+14866,0,2,20,20,True,True,False,9.0,10.0,3.0,20.0,True,9.0,JU,BCY,342,9,165,169,4,171,342,593,342,1,2,4,2,training_pair_candidate,190,171,171,partial
+15004,0,13,10,9,True,True,False,1.0,9.0,0.0,9.0,True,62.0,GKP,CPA,1860,62,490,490,0,0,434,840,420,0,17,30,15,training_pair_candidate,36,28,28,partial
+15025,8,4,8,8,True,True,False,6.0,2.0,2.0,7.0,True,17.0,MAU,ANVT,89,8,39,39,0,0,20,34,20,0,2,4,2,training_pair_candidate,21,10,10,partial
+15026,8,3,8,8,True,True,False,6.0,2.0,2.0,7.0,True,18.0,ANVT,MAU,108,9,51,51,0,0,25,65,30,0,2,5,2,training_pair_candidate,21,15,15,partial
+15053,56,13,6,6,True,True,False,5.0,0.0,0.0,5.0,True,62.0,CPR,LJN,720,48,240,240,0,10,130,300,40,1,13,30,4,training_pair_candidate,10,6,6,partial
+15054,62,13,6,6,True,True,False,5.0,0.0,0.0,5.0,True,62.0,LJN,CPR,845,60,295,295,0,0,140,300,150,0,14,30,15,training_pair_candidate,10,6,6,partial
+15056,27,5,4,4,True,True,False,0.0,4.0,0.0,3.0,True,27.0,RMR,AF,648,27,54,54,0,0,8,13,6,0,8,13,6,training_pair_candidate,3,1,1,partial
+15057,0,2,4,4,True,True,False,4.0,0.0,2.0,3.0,True,9.0,GKP,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+15058,0,2,4,4,True,True,False,4.0,0.0,2.0,3.0,True,9.0,ANVT,GKP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+15059,0,4,5,5,True,True,False,5.0,0.0,3.0,4.0,True,18.0,LKU,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+15060,0,4,5,7,True,True,False,5.0,0.0,3.0,4.0,True,18.0,ANVT,LKU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+15073,0,6,0,31,True,True,False,20.0,10.0,0.0,30.0,True,27.0,SGRL,TPU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,435,0,0,no matched pair
+15074,0,5,0,31,True,True,False,20.0,10.0,0.0,30.0,True,27.0,TPU,SGRL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,435,0,0,no matched pair
+15075,0,7,0,30,True,True,False,19.0,10.0,0.0,29.0,True,35.0,SKTN,TPU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,406,0,0,no matched pair
+15076,0,8,0,30,True,True,False,19.0,10.0,0.0,29.0,True,35.0,TPU,SKTN,672,16,447,448,1,378,1123,3022,1512,1,3,8,4,training_pair_candidate,406,378,378,partial
+15083,0,13,11,11,True,True,False,9.0,2.0,0.0,11.0,True,62.0,CPR,FBD,2245,62,558,558,2,0,612,1080,540,0,17,30,15,training_pair_candidate,55,36,36,partial
+15084,0,13,11,11,True,True,False,9.0,2.0,0.0,11.0,True,62.0,FBD,CPR,2188,62,557,557,0,58,576,1080,504,2,16,30,14,training_pair_candidate,55,36,36,partial
+15107,0,11,11,10,True,True,False,11.0,0.0,0.0,10.0,True,54.0,BSBS,LKO,650,50,450,450,0,0,468,900,432,0,13,25,12,training_pair_candidate,45,36,36,partial
+15108,0,11,11,10,True,True,False,11.0,0.0,0.0,10.0,True,54.0,LKO,BSBS,676,52,465,466,1,0,484,900,468,0,14,25,13,training_pair_candidate,45,36,36,partial
+15109,27,5,4,4,True,True,False,1.0,3.0,0.0,3.0,True,27.0,CPR,MTJ,675,27,51,51,3,0,7,12,6,0,7,12,6,training_pair_candidate,3,1,1,partial
+15110,27,5,4,4,True,True,False,1.0,3.0,0.0,3.0,True,27.0,MTJ,CPR,675,27,54,54,0,0,7,13,7,0,7,13,7,training_pair_candidate,3,1,1,partial
+15115,9,2,15,15,True,True,True,15.0,0.0,4.0,14.0,True,9.0,CPR,DLI,207,9,107,107,0,0,198,253,132,0,3,4,2,training_pair_candidate,91,66,66,partial
+15116,7,2,15,15,True,True,True,15.0,0.0,4.0,14.0,True,8.0,DLI,CPR,161,7,91,91,0,0,78,312,156,0,1,4,2,training_pair_candidate,91,78,78,partial
+15119,0,13,0,41,True,True,False,44.0,0.0,0.0,43.0,True,62.0,BSBS,DDN,1530,34,1353,1354,1,780,7020,12235,6240,1,9,16,8,training_pair_candidate,903,780,780,partial
+15120,0,13,0,44,True,True,False,46.0,0.0,0.0,45.0,True,62.0,DDN,BSBS,1644,34,767,767,1,1806,6013,3612,4515,2,7,4,5,training_pair_candidate,990,903,903,partial
+15127,0,13,0,30,True,True,False,31.0,0.0,5.0,30.0,True,62.0,BSBS,NDLS,33,1,28,28,0,0,0,378,0,0,0,1,0,training_pair_candidate,435,378,0,partial
+15128,0,13,0,33,True,True,False,34.0,0.0,5.0,33.0,True,62.0,NDLS,BSBS,1470,42,1270,1281,12,496,5456,8238,4631,1,11,20,10,training_pair_candidate,528,435,435,partial
+15181,0,2,8,8,True,True,False,6.0,2.0,0.0,8.0,True,9.0,MAU,LTT,207,9,62,62,0,0,63,78,42,0,3,4,2,training_pair_candidate,28,21,21,partial
+15182,0,1,8,8,True,True,False,6.0,2.0,0.0,8.0,True,9.0,LTT,MAU,184,8,56,56,0,0,42,84,42,0,2,4,2,training_pair_candidate,28,21,21,partial
+15273,29,13,16,16,True,True,True,15.0,0.0,6.0,14.0,True,62.0,RXL,ANVT,2761,60,779,779,0,156,1248,2172,1092,2,16,28,14,training_pair_candidate,91,78,78,partial
+15279,17,4,6,6,True,True,True,6.0,0.0,2.0,5.0,True,17.0,SHC,ANVT,409,17,68,68,0,0,30,48,24,0,5,8,4,training_pair_candidate,10,6,6,partial
+15484,0,10,21,21,True,True,False,3.0,16.0,4.0,18.0,True,62.0,DLI,APDJ,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,153,0,0,no matched pair
+15529,0,2,5,5,True,True,False,5.0,0.0,3.0,4.0,True,9.0,SHC,ANVT,235,9,27,27,0,0,6,12,9,0,2,4,3,training_pair_candidate,6,3,3,partial
+15567,18,4,5,5,True,True,True,5.0,0.0,2.0,4.0,True,18.0,BMKI,ANVT,324,18,54,54,0,0,15,27,12,0,5,9,4,training_pair_candidate,6,3,3,partial
+15621,0,0,5,5,True,True,False,5.0,0.0,3.0,4.0,True,9.0,KYQ,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+15622,0,0,5,5,True,True,False,5.0,0.0,3.0,4.0,True,9.0,ANVT,KYQ,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+15623,9,2,0,14,True,True,True,10.0,0.0,8.0,14.0,True,9.0,JU,KYQ,405,9,116,116,0,0,156,378,156,0,2,5,2,training_pair_candidate,91,78,78,partial
+15624,0,2,0,14,True,True,False,10.0,0.0,8.0,14.0,True,9.0,KYQ,JU,414,9,117,117,0,0,234,312,156,0,3,4,2,training_pair_candidate,91,78,78,partial
+15655,8,2,11,11,True,True,False,11.0,0.0,0.0,10.0,True,8.0,KYQ,SVDK,324,8,76,76,0,0,90,144,90,0,2,4,2,training_pair_candidate,45,36,36,partial
+15658,0,13,8,8,True,True,False,2.0,6.0,2.0,7.0,True,62.0,KYQ,DLI,47,1,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,21,0,0,no matched pair
+15715,0,6,14,14,True,True,False,11.0,0.0,7.0,14.0,True,26.0,KNE,AII,315,9,109,110,1,0,474,0,156,0,7,0,2,no_training_pairs,91,0,0,no matched pair
+15716,0,5,14,14,True,True,False,11.0,0.0,7.0,14.0,True,27.0,AII,KNE,315,9,106,106,3,53,377,0,156,1,6,0,2,no_training_pairs,91,0,0,no matched pair
+15733,0,5,41,39,True,True,False,32.0,9.0,11.0,40.0,True,27.0,BLGT,BTI,2184,26,987,987,0,0,4882,9136,4218,0,7,13,6,training_pair_candidate,780,703,703,partial
+15734,0,5,39,37,True,True,False,30.0,9.0,9.0,38.0,True,27.0,BTI,BLGT,2050,25,893,897,7,630,4282,6930,3780,1,7,11,6,training_pair_candidate,703,630,630,partial
+15743,0,8,36,36,True,True,False,27.0,9.0,9.0,35.0,True,35.0,BLGT,BTI,2607,33,1067,1067,1,1122,4482,7744,3927,2,9,15,7,training_pair_candidate,595,561,561,partial
+15744,28,8,34,34,True,True,True,25.0,9.0,7.0,33.0,True,35.0,BTI,BLGT,2730,35,1087,1091,4,404,4387,7905,3876,1,10,16,8,training_pair_candidate,528,496,496,partial
+15903,0,0,6,6,True,True,False,6.0,0.0,0.0,5.0,True,18.0,DBRG,CDG,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+15904,0,1,6,6,True,True,False,6.0,0.0,0.0,5.0,True,17.0,CDG,DBRG,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+15909,0,11,27,28,True,True,False,27.0,0.0,11.0,27.0,True,62.0,DBRG,LGH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,351,0,0,no matched pair
+15910,0,11,26,26,True,True,False,26.0,0.0,10.0,26.0,True,62.0,LGH,DBRG,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,325,0,0,no matched pair
+15933,0,2,14,13,True,True,False,13.0,0.0,0.0,12.0,True,9.0,NTSK,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+15934,9,2,14,13,True,True,True,13.0,0.0,0.0,12.0,True,9.0,ASR,NTSK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+16031,14,6,0,33,True,True,True,28.0,5.0,11.0,32.0,True,26.0,MAS,SVDK,1110,15,423,431,8,465,2782,258,2589,1,7,1,6,training_pair_candidate,496,258,258,partial
+16032,9,6,33,33,True,True,True,29.0,5.0,11.0,33.0,True,27.0,SVDK,MAS,1940,26,747,747,0,0,3968,4030,2740,0,8,12,6,training_pair_candidate,528,378,378,partial
+16317,0,2,29,29,True,True,False,25.0,4.0,8.0,28.0,True,9.0,CAPE,SVDK,67,1,27,27,0,0,351,0,0,0,1,0,0,no_training_pairs,378,0,0,no matched pair
+16318,9,1,32,32,True,True,True,29.0,4.0,11.0,32.0,True,9.0,SVDK,CAPE,639,9,124,124,0,0,930,0,930,0,2,0,2,no_training_pairs,496,0,0,no matched pair
+16367,0,2,3,3,True,True,False,1.0,2.0,0.0,3.0,True,9.0,CAPE,BSBS,342,9,11,11,0,0,0,2,0,0,0,2,0,training_pair_candidate,3,1,0,partial
+16787,9,1,0,29,True,True,True,25.0,4.0,8.0,28.0,True,9.0,TEN,SVDK,540,9,243,243,0,351,702,1404,702,1,2,4,2,training_pair_candidate,378,351,351,partial
+16788,0,2,32,32,True,True,False,29.0,4.0,11.0,32.0,True,9.0,SVDK,TEN,576,9,232,232,0,465,930,1404,465,1,2,4,1,training_pair_candidate,496,351,351,partial
+17323,0,2,4,4,True,True,False,1.0,3.0,0.0,4.0,True,9.0,UBL,BSBS,234,9,27,27,1,0,9,12,6,0,3,4,2,training_pair_candidate,6,3,3,partial
+18101,0,6,0,43,True,True,False,25.0,16.0,6.0,40.0,True,26.0,TATA,JAT,1560,26,1002,1009,7,780,5420,8799,4050,1,7,12,6,training_pair_candidate,780,741,741,partial
+18103,0,3,16,16,True,True,False,16.0,0.0,0.0,15.0,True,18.0,TATA,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,105,0,0,no matched pair
+18104,0,4,16,16,True,True,False,16.0,0.0,0.0,15.0,True,18.0,ASR,TATA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,105,0,0,no matched pair
+18309,0,4,0,41,True,True,False,25.0,16.0,6.0,40.0,True,36.0,SBP,JAT,2414,34,1207,1225,18,741,6981,8540,5687,1,10,15,8,training_pair_candidate,780,741,741,partial
+18478,0,13,26,26,True,True,False,15.0,11.0,7.0,25.0,True,62.0,YNRK,PURI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,300,0,0,no matched pair
+18523,0,1,2,2,True,True,False,2.0,0.0,0.0,2.0,True,17.0,VSKP,BSBS,782,17,0,0,1,0,0,0,0,0,0,0,0,no_accepted_pair,1,0,0,no matched pair
+18611,0,9,2,2,True,True,False,2.0,0.0,0.0,2.0,True,45.0,RNC,BSBS,1247,43,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,1,0,0,no matched pair
+19019,0,13,13,13,True,True,False,9.0,2.0,7.0,12.0,True,62.0,BDTS,HW,4679,61,671,671,0,110,825,1650,770,2,15,30,14,training_pair_candidate,66,55,55,partial
+19027,0,2,6,6,True,True,False,7.0,0.0,0.0,6.0,True,9.0,BDTS,JAT,315,9,35,35,0,0,15,24,12,0,3,4,2,training_pair_candidate,15,6,6,partial
+19045,0,9,10,10,True,True,False,4.0,6.0,0.0,10.0,True,44.0,ST,THE,1758,44,386,386,0,0,432,711,395,0,12,20,11,training_pair_candidate,45,36,36,partial
+19046,0,10,10,10,True,True,False,4.0,6.0,0.0,10.0,True,44.0,THE,ST,1565,39,324,324,2,0,396,642,234,0,11,19,7,training_pair_candidate,45,36,36,partial
+19053,9,2,10,10,True,True,False,4.0,6.0,0.0,10.0,True,9.0,ST,MFP,270,9,80,80,0,0,108,136,72,0,3,4,2,training_pair_candidate,45,36,36,partial
+19054,0,2,10,10,True,True,False,4.0,6.0,0.0,10.0,True,8.0,MFP,ST,240,8,72,72,0,0,72,144,72,0,2,4,2,training_pair_candidate,45,36,36,partial
+19107,0,2,9,8,True,True,False,9.0,0.0,0.0,8.0,True,8.0,BVC,MCTM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,28,0,0,no matched pair
+19108,0,1,0,9,True,True,False,9.0,0.0,0.0,8.0,True,9.0,MCTM,BVC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,28,0,0,no matched pair
+19109,0,13,17,17,True,True,False,0.0,7.0,12.0,16.0,True,62.0,KOTA,DEEG,2880,60,706,727,33,133,985,2006,893,2,15,30,13,training_pair_candidate,120,91,91,partial
+19165,26,6,23,24,True,True,True,12.0,11.0,0.0,23.0,True,26.0,ADI,DBG,1650,25,504,509,5,0,1387,2610,1153,0,7,12,6,training_pair_candidate,253,231,231,partial
+19166,27,5,23,23,True,True,True,12.0,11.0,0.0,23.0,True,27.0,DBG,ADI,1782,27,570,571,1,231,1452,2757,1386,1,7,13,6,training_pair_candidate,253,231,231,partial
+19167,36,7,25,26,True,True,True,14.0,11.0,0.0,25.0,True,36.0,ADI,BCY,1944,36,783,794,11,253,2343,4015,1846,1,10,17,8,training_pair_candidate,300,253,253,partial
+19168,35,8,25,25,True,True,True,14.0,11.0,0.0,25.0,True,35.0,BCY,ADI,1728,32,744,744,0,276,2162,3757,2139,1,8,15,8,training_pair_candidate,300,276,276,partial
+19223,0,13,0,26,True,True,False,24.0,0.0,0.0,23.0,True,62.0,SBIB,JAT,3286,62,305,305,0,0,170,290,150,0,17,29,15,training_pair_candidate,253,10,10,partial
+19224,62,13,0,26,True,True,True,25.0,0.0,0.0,24.0,True,62.0,JAT,SBIB,3355,61,359,359,0,0,210,454,215,0,15,31,15,training_pair_candidate,276,15,15,partial
+19271,0,3,9,9,True,True,False,9.0,0.0,0.0,8.0,True,18.0,BVC,HW,574,15,46,46,3,0,7,45,5,0,3,9,3,training_pair_candidate,28,21,3,partial
+19272,0,4,9,9,True,True,False,9.0,0.0,0.0,8.0,True,18.0,HW,BVC,612,16,44,44,2,0,9,24,10,0,3,8,4,training_pair_candidate,28,3,3,partial
+19313,0,3,9,8,True,True,False,5.0,4.0,0.0,9.0,True,18.0,INDB,PNBE,342,18,142,142,0,28,112,238,112,1,4,9,4,training_pair_candidate,36,28,28,partial
+19314,0,4,9,8,True,True,False,5.0,4.0,0.0,9.0,True,18.0,PNBE,INDB,342,18,142,142,0,21,140,217,112,1,5,8,4,training_pair_candidate,36,28,28,partial
+19401,9,1,6,6,True,True,False,2.0,3.0,1.0,5.0,True,9.0,SBIB,LKO,243,9,36,36,0,0,12,30,12,0,2,5,2,training_pair_candidate,10,6,6,partial
+19402,9,2,6,6,True,True,False,2.0,3.0,1.0,5.0,True,9.0,LKO,SBIB,243,9,35,35,0,0,12,27,12,0,2,5,2,training_pair_candidate,10,6,6,partial
+19409,0,4,6,6,True,True,False,2.0,3.0,1.0,6.0,True,2.0,SBIB,THE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,15,0,0,no matched pair
+19410,0,3,6,5,True,True,False,2.0,3.0,1.0,6.0,True,3.0,THE,SBIB,541,18,89,89,4,0,50,89,36,0,5,9,4,training_pair_candidate,15,10,10,partial
+19411,0,13,22,22,True,True,False,18.0,0.0,10.0,21.0,True,62.0,GNC,DLPC,2701,61,1208,1208,0,380,3040,5337,2660,2,16,29,14,training_pair_candidate,210,190,190,partial
+19415,5,2,0,17,True,True,False,11.0,0.0,6.0,16.0,True,8.0,SBIB,SVDK,280,8,88,88,0,0,110,220,110,0,2,4,2,training_pair_candidate,120,55,55,partial
+19416,9,2,17,17,True,True,False,11.0,0.0,6.0,16.0,True,9.0,SVDK,SBIB,315,9,106,106,0,0,132,309,132,0,2,5,2,training_pair_candidate,120,66,66,partial
+19609,26,5,17,17,True,True,True,14.0,0.0,9.0,16.0,True,27.0,UDZ,YNRK,989,26,356,356,0,91,533,1093,546,1,6,13,6,training_pair_candidate,120,91,91,partial
+19611,0,0,0,19,True,True,False,13.0,0.0,6.0,18.0,True,18.0,AII,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,153,0,0,no matched pair
+19614,0,0,15,15,True,True,False,9.0,0.0,6.0,14.0,True,17.0,ASR,AII,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,91,0,0,no matched pair
+19615,9,1,7,7,True,True,False,3.0,3.0,1.0,7.0,True,9.0,UDZ,KYQ,414,9,46,46,1,0,30,60,21,0,2,4,2,training_pair_candidate,21,15,15,partial
+19616,0,2,7,7,True,True,False,3.0,3.0,1.0,7.0,True,9.0,KYQ,UDZ,409,9,54,54,0,0,45,60,30,0,3,4,2,training_pair_candidate,21,15,15,partial
+19617,60,13,0,9,True,True,False,0.0,0.0,9.0,8.0,True,62.0,MDJN,RE,1984,62,431,434,6,0,336,638,315,0,16,31,15,training_pair_candidate,28,21,21,partial
+19619,61,13,9,9,True,True,False,0.0,0.0,9.0,8.0,True,62.0,FL,RE,1708,61,423,425,12,0,303,651,311,0,15,31,15,training_pair_candidate,28,21,21,partial
+19620,61,13,9,9,True,True,False,0.0,0.0,9.0,8.0,True,62.0,RE,FL,1652,59,231,231,1,0,392,0,413,0,14,0,15,no_training_pairs,28,0,0,no matched pair
+19621,0,13,9,9,True,True,False,0.0,0.0,9.0,8.0,True,62.0,FL,RE,1210,48,343,343,14,0,42,651,364,0,2,31,15,training_pair_candidate,28,21,21,partial
+19665,0,13,20,20,True,True,False,0.0,19.0,3.0,19.0,True,62.0,KURJ,UDZ,2188,62,657,658,2,0,2718,344,1614,0,16,28,15,training_pair_candidate,171,15,15,partial
+19666,0,13,20,20,True,True,False,0.0,19.0,3.0,19.0,True,62.0,UDZ,KURJ,2186,62,707,708,1,0,2777,450,1752,0,17,30,14,training_pair_candidate,171,15,15,partial
+19669,0,2,7,6,True,True,False,4.0,2.0,1.0,7.0,True,9.0,UDZ,PPTA,207,9,51,51,0,15,30,60,18,1,2,4,2,training_pair_candidate,21,15,15,partial
+19670,0,2,7,6,True,True,False,4.0,2.0,1.0,7.0,True,9.0,PPTA,UDZ,184,8,48,48,0,0,45,45,30,0,3,3,2,training_pair_candidate,21,15,15,partial
+19715,26,6,6,6,True,True,False,0.0,5.0,3.0,6.0,True,26.0,JP,GTNR,572,26,128,129,3,0,70,124,60,0,7,13,6,training_pair_candidate,15,10,10,partial
+19716,27,5,6,6,True,True,False,0.0,5.0,3.0,6.0,True,27.0,GTNR,JP,594,27,134,135,4,10,70,130,55,1,7,13,6,training_pair_candidate,15,10,10,partial
+19817,41,13,15,15,True,True,False,0.0,14.0,7.0,14.0,True,62.0,RTM,AF,3965,61,671,671,1,0,935,1650,770,0,17,30,14,training_pair_candidate,91,55,55,partial
+20104,62,13,4,4,True,True,False,0.0,4.0,0.0,4.0,True,6.0,AMH,LTT,1021,60,180,180,0,0,46,87,48,0,16,29,15,training_pair_candidate,6,3,3,partial
+20155,62,13,5,5,True,True,False,2.0,1.0,4.0,4.0,True,62.0,DADN,NDLS,1036,61,178,178,4,0,45,88,43,0,15,30,15,training_pair_candidate,6,3,3,partial
+20401,0,13,12,11,True,True,False,9.0,0.0,0.0,7.0,True,62.0,BSB,LKO,9,1,6,6,0,0,0,15,0,0,0,1,0,training_pair_candidate,21,15,0,partial
+20402,0,13,12,11,True,True,False,9.0,0.0,0.0,7.0,True,62.0,LKO,BSB,48,4,10,13,3,0,0,12,5,0,0,2,1,training_pair_candidate,21,10,4,partial
+20410,0,13,9,9,True,True,False,9.0,0.0,6.0,7.0,True,62.0,BTI,DEC,550,61,361,361,0,0,225,456,213,0,15,31,15,training_pair_candidate,21,15,15,partial
+20433,0,13,28,28,True,True,False,24.0,5.0,8.0,27.0,True,62.0,SFG,SVDK,1860,62,792,794,2,156,1203,2275,1047,2,16,30,14,training_pair_candidate,351,78,78,partial
+20434,0,13,28,28,True,True,False,23.0,5.0,8.0,26.0,True,62.0,SVDK,SFG,1770,61,837,837,0,0,1430,2607,1339,0,16,30,15,training_pair_candidate,325,91,91,partial
+20474,62,13,0,7,True,True,False,4.0,0.0,7.0,6.0,True,62.0,UDZ,DEE,1500,60,295,295,1,0,150,290,150,0,15,29,15,training_pair_candidate,15,10,10,partial
+20487,0,3,6,7,True,True,False,3.0,0.0,7.0,6.0,True,18.0,BME,DEE,378,18,90,90,0,0,50,90,40,0,5,9,4,training_pair_candidate,15,10,10,partial
+20489,44,10,10,10,True,True,False,0.0,8.0,7.0,9.0,True,44.0,BME,MTJ,1364,44,352,352,0,0,336,588,308,0,12,21,11,training_pair_candidate,36,28,28,partial
+20494,18,3,12,12,True,True,False,9.0,3.0,5.0,11.0,True,18.0,CDG,MDU,576,18,149,149,0,0,275,196,166,0,5,7,4,training_pair_candidate,55,28,28,partial
+20503,0,9,0,5,True,True,False,5.0,0.0,1.0,4.0,True,44.0,DBRG,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+20504,0,9,5,5,True,True,False,5.0,0.0,1.0,4.0,True,45.0,NDLS,DBRG,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+20505,0,3,5,5,True,True,False,5.0,0.0,1.0,4.0,True,18.0,DBRG,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+20506,0,4,0,5,True,True,False,5.0,0.0,1.0,4.0,True,17.0,NDLS,DBRG,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+20913,9,2,6,6,True,True,False,3.0,0.0,6.0,5.0,True,9.0,RJT,DEE,225,9,36,36,0,0,18,24,12,0,3,4,2,training_pair_candidate,10,6,6,partial
+20921,0,2,4,4,True,True,False,0.0,3.0,1.0,4.0,True,9.0,BDTS,LJN,207,9,27,27,1,0,9,12,6,0,3,4,2,training_pair_candidate,6,3,3,partial
+20922,0,2,4,4,True,True,False,0.0,3.0,1.0,4.0,True,8.0,LJN,BDTS,184,8,21,21,1,0,6,9,6,0,2,3,2,training_pair_candidate,6,3,3,partial
+20929,0,2,3,3,True,True,False,1.0,2.0,0.0,3.0,True,9.0,UDN,BSBS,144,9,18,18,0,0,3,4,2,0,3,4,2,training_pair_candidate,3,1,1,partial
+20939,0,2,11,10,True,True,False,9.0,0.0,5.0,10.0,True,9.0,SBIB,SLN,180,9,77,77,0,0,64,159,72,0,2,5,2,training_pair_candidate,45,36,36,partial
+20940,0,2,11,10,True,True,False,9.0,0.0,5.0,10.0,True,9.0,SLN,SBIB,180,9,75,75,0,36,72,136,38,1,2,4,2,training_pair_candidate,45,36,28,partial
+20957,26,6,6,5,True,True,False,1.0,1.0,2.0,2.0,True,26.0,INDB,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+20963,0,2,11,11,True,True,False,10.0,0.0,5.0,11.0,True,9.0,SBIB,BSB,189,9,81,81,0,0,108,144,72,0,3,4,2,training_pair_candidate,55,36,36,partial
+20964,0,2,12,11,True,True,False,10.0,0.0,5.0,11.0,True,9.0,BSB,SBIB,198,9,88,88,3,0,135,171,80,0,3,4,2,training_pair_candidate,55,45,45,partial
+20983,18,4,4,5,True,True,False,3.0,0.0,5.0,4.0,True,18.0,BHUJ,DEE,360,18,54,54,0,0,15,27,12,0,5,9,4,training_pair_candidate,6,3,3,partial
+20985,2,2,14,14,True,True,False,12.0,1.0,6.0,14.0,True,9.0,KOTA,MCTM,189,9,78,79,1,36,72,122,72,1,2,4,2,training_pair_candidate,91,36,36,partial
+20986,9,2,0,14,True,True,False,12.0,1.0,6.0,14.0,True,9.0,MCTM,KOTA,189,9,89,89,0,0,135,171,90,0,3,4,2,training_pair_candidate,91,45,45,partial
+22103,0,1,8,8,True,True,False,6.0,2.0,0.0,7.0,True,9.0,LTT,AYC,144,8,48,48,0,0,15,75,30,0,1,5,2,training_pair_candidate,21,15,15,partial
+22104,0,2,8,8,True,True,False,6.0,2.0,0.0,7.0,True,9.0,AYC,LTT,144,8,48,48,0,0,30,60,30,0,2,4,2,training_pair_candidate,21,15,15,partial
+22129,0,4,15,15,True,True,False,4.0,11.0,0.0,14.0,True,17.0,LTT,AYC,527,17,186,186,0,0,364,308,309,0,4,9,4,training_pair_candidate,91,36,36,partial
+22130,0,3,15,15,True,True,False,4.0,11.0,0.0,14.0,True,18.0,AYC,LTT,540,18,193,193,3,36,338,308,309,1,4,9,4,training_pair_candidate,91,36,36,partial
+22163,61,13,7,7,True,True,False,0.0,7.0,0.0,6.0,True,62.0,BPL,KURJ,744,62,305,305,0,0,160,300,150,0,16,30,15,training_pair_candidate,15,10,10,partial
+22177,62,13,0,7,True,True,False,2.0,5.0,0.0,6.0,True,62.0,CSMT,BSB,1922,62,308,309,4,20,160,291,140,2,16,30,14,training_pair_candidate,15,10,10,partial
+22197,0,0,6,6,True,True,False,0.0,6.0,0.0,5.0,True,8.0,KOAA,VGLJ,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+22198,0,0,6,6,True,True,False,0.0,6.0,0.0,5.0,True,9.0,VGLJ,KOAA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+22401,0,5,0,8,True,True,False,8.0,0.0,2.0,6.0,True,27.0,DEE,MCTM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,15,0,0,no matched pair
+22402,0,6,8,8,True,True,False,8.0,0.0,2.0,6.0,True,26.0,MCTM,DEE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,15,0,0,no matched pair
+22408,9,4,5,5,True,True,False,1.0,4.0,1.0,4.0,True,9.0,NZM,ABKP,145,9,29,30,1,0,12,11,12,0,2,5,2,training_pair_candidate,6,3,3,partial
+22409,8,2,4,4,True,True,False,2.0,2.0,2.0,3.0,True,8.0,GAYA,ANVT,81,8,16,16,0,0,2,4,2,0,2,4,2,training_pair_candidate,3,1,1,partial
+22411,18,4,3,3,True,True,False,2.0,1.0,1.0,2.0,True,18.0,NHLN,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+22417,0,6,9,8,True,True,False,9.0,0.0,2.0,7.0,True,27.0,BSB,NDLS,270,27,160,160,0,0,111,195,90,0,8,13,6,training_pair_candidate,21,15,15,partial
+22418,0,5,9,8,True,True,False,9.0,0.0,2.0,7.0,True,27.0,NDLS,BSB,270,27,161,161,0,15,105,190,90,1,7,13,6,training_pair_candidate,21,15,15,partial
+22419,35,7,9,10,True,True,False,9.0,0.0,2.0,8.0,True,35.0,GCT,ANVT,422,35,244,244,0,21,189,351,168,1,9,17,8,training_pair_candidate,28,21,21,partial
+22422,0,13,0,8,True,True,False,4.0,0.0,8.0,7.0,True,62.0,JU,DEE,1363,62,364,364,0,0,223,445,225,0,16,31,15,training_pair_candidate,21,15,15,partial
+22430,0,11,17,17,True,True,False,17.0,0.0,5.0,15.0,True,53.0,PTK,DLI,954,53,736,736,0,0,1183,2457,1119,0,13,27,13,training_pair_candidate,105,91,91,partial
+22431,0,4,18,18,True,True,False,11.0,7.0,5.0,16.0,True,18.0,SFG,MCTM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,120,0,0,no matched pair
+22432,0,4,18,18,True,True,False,11.0,7.0,5.0,16.0,True,17.0,MCTM,SFG,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,120,0,0,no matched pair
+22433,17,4,8,8,True,True,False,6.0,2.0,2.0,7.0,True,18.0,GCT,ANVT,198,18,108,108,0,0,75,135,60,0,5,9,4,training_pair_candidate,21,15,15,partial
+22439,0,11,0,7,True,True,False,6.0,0.0,1.0,4.0,True,53.0,NDLS,SVDK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+22440,0,11,0,7,True,True,False,6.0,0.0,1.0,4.0,True,53.0,SVDK,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+22443,0,2,4,4,True,True,False,0.0,3.0,1.0,3.0,True,9.0,CNB,BDTS,207,9,16,16,1,0,2,3,3,0,2,3,3,training_pair_candidate,3,1,1,partial
+22444,9,2,4,4,True,True,False,0.0,3.0,1.0,3.0,True,9.0,BDTS,CNB,207,9,18,18,0,0,3,4,2,0,3,4,2,training_pair_candidate,3,1,1,partial
+22456,0,4,10,10,True,True,False,6.0,4.0,3.0,9.0,True,17.0,KLK,SNSI,289,17,124,124,0,36,144,110,123,1,4,8,4,training_pair_candidate,36,15,15,partial
+22464,0,4,0,3,True,True,False,2.0,0.0,3.0,2.0,True,18.0,BKN,DEE,198,18,18,18,0,0,0,0,0,0,0,0,0,no_accepted_pair,1,0,0,no matched pair
+22467,9,0,0,0,True,False,False,1.0,4.0,0.0,4.0,True,9.0,BSB,GNC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,6,0,0,no matched pair
+22468,9,0,0,0,True,False,False,1.0,4.0,0.0,4.0,True,9.0,GNC,BSB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,6,0,0,no matched pair
+22471,0,13,0,6,True,True,False,3.0,0.0,6.0,5.0,True,31.0,LGH,DEE,915,61,231,231,2,0,72,180,87,0,12,31,15,training_pair_candidate,10,6,6,partial
+22479,0,10,17,17,True,True,False,17.0,0.0,6.0,15.0,True,44.0,NDLS,LNK,749,42,466,466,0,0,84,1653,930,0,10,21,11,training_pair_candidate,105,91,91,partial
+22480,43,10,17,17,True,True,False,17.0,0.0,6.0,15.0,True,44.0,LNK,NDLS,561,33,399,399,1,45,0,1464,733,1,0,22,10,training_pair_candidate,105,91,78,partial
+22481,52,13,6,7,True,True,False,4.0,0.0,7.0,6.0,True,62.0,JU,DEE,1302,62,310,310,3,0,170,300,150,0,17,30,15,training_pair_candidate,15,10,10,partial
+22486,16,3,15,15,True,True,False,14.0,0.0,6.0,12.0,True,18.0,MOGA,NDLS,255,17,180,180,0,0,97,562,264,0,4,9,4,training_pair_candidate,66,55,55,partial
+22613,0,2,5,5,True,True,False,4.0,1.0,0.0,4.0,True,8.0,RMM,AYC,216,8,19,19,0,0,6,4,4,0,2,4,2,training_pair_candidate,6,1,1,partial
+22614,0,2,5,5,True,True,False,4.0,1.0,0.0,4.0,True,9.0,AYC,RMM,241,9,27,27,0,3,6,12,6,1,2,4,2,training_pair_candidate,6,3,3,partial
+22653,0,2,3,3,True,True,False,1.0,1.0,2.0,2.0,True,9.0,TVC,NZM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,1,0,0,no matched pair
+22659,0,2,9,9,True,True,False,9.0,0.0,4.0,8.0,True,9.0,TVCN,YNRK,270,9,62,62,1,0,57,84,42,0,3,4,2,training_pair_candidate,28,21,21,partial
+22685,0,4,6,6,True,True,False,6.0,1.0,4.0,6.0,True,18.0,YPR,CDG,360,18,87,87,0,0,56,73,40,0,6,8,4,training_pair_candidate,15,10,10,partial
+22686,0,4,6,6,True,True,False,6.0,1.0,4.0,6.0,True,18.0,CDG,YPR,360,18,90,90,0,0,50,90,40,0,5,9,4,training_pair_candidate,15,10,10,partial
+22705,0,2,0,6,True,True,False,5.0,1.0,1.0,5.0,True,9.0,TPTY,JAT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+22706,0,2,6,6,True,True,False,5.0,1.0,1.0,5.0,True,9.0,JAT,TPTY,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+22857,0,0,4,4,True,True,False,1.0,3.0,1.0,3.0,True,9.0,SRC,ANVT,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+22858,0,1,4,4,True,True,False,1.0,3.0,1.0,3.0,True,9.0,ANVT,SRC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+22941,0,1,12,12,True,True,False,11.0,1.0,4.0,11.0,True,9.0,INDB,MCTM,180,9,37,37,0,0,9,65,5,0,2,4,2,training_pair_candidate,55,31,5,partial
+22942,9,2,0,12,True,True,False,11.0,1.0,4.0,11.0,True,9.0,MCTM,INDB,180,9,34,34,0,0,6,31,21,0,2,4,2,training_pair_candidate,55,15,10,partial
+22949,0,2,4,5,True,True,False,3.0,0.0,5.0,4.0,True,9.0,BDTS,DEE,216,8,19,19,0,0,3,6,9,0,1,2,3,training_pair_candidate,6,3,3,partial
+22995,0,0,0,0,True,False,False,7.0,0.0,10.0,9.0,True,62.0,DLI,JU,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,36,0,0,no matched pair
+22996,0,0,0,0,True,False,False,5.0,0.0,8.0,7.0,True,62.0,JU,DLI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,21,0,0,no matched pair
+24203,0,13,15,13,True,True,False,15.0,0.0,0.0,13.0,True,62.0,BSB,LKO,992,62,664,666,4,0,813,1651,825,0,16,31,15,training_pair_candidate,78,55,55,partial
+24204,0,13,15,14,True,True,False,15.0,0.0,0.0,13.0,True,62.0,LKO,BSB,992,62,682,682,0,0,880,1705,825,0,16,31,15,training_pair_candidate,78,55,55,partial
+26401,53,11,0,6,True,True,False,4.0,0.0,0.0,2.0,True,53.0,SVDK,SINA,261,53,11,11,0,0,0,0,0,0,0,0,0,no_accepted_pair,1,0,0,no matched pair
+26402,53,11,0,6,True,True,False,4.0,0.0,0.0,2.0,True,53.0,SINA,SVDK,318,53,53,53,0,0,0,0,0,0,0,0,0,no_accepted_pair,1,0,0,no matched pair
+26405,0,11,0,6,True,True,False,6.0,0.0,0.0,4.0,True,53.0,ASR,SVDK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+26406,0,11,0,6,True,True,False,6.0,0.0,0.0,4.0,True,53.0,SVDK,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,6,0,0,no matched pair
+51813,23,0,0,38,True,False,False,12.0,26.0,0.0,36.0,True,62.0,VGLJ,LKO,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,630,0,0,no matched pair
+51814,0,0,0,39,True,False,False,13.0,26.0,0.0,37.0,True,62.0,LKO,VGLJ,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,666,0,0,no matched pair
+51863,53,13,2,0,True,False,False,0.0,5.0,0.0,3.0,True,54.0,SSKI,KNH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+51864,54,13,2,0,True,False,False,0.0,5.0,0.0,3.0,True,54.0,KNH,SSKI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+51867,54,13,2,0,True,False,False,0.0,5.0,0.0,3.0,True,54.0,SSKI,KNH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+51868,54,13,2,0,True,False,False,0.0,5.0,0.0,3.0,True,54.0,KNH,SSKI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+51902,0,13,9,9,True,True,False,0.0,8.0,0.0,6.0,True,62.0,ETAH,AF,558,62,307,309,2,0,160,299,150,0,16,30,15,training_pair_candidate,15,6,6,partial
+51903,62,13,11,11,True,True,False,0.0,11.0,0.0,9.0,True,62.0,TDL,ETAH,682,62,396,405,9,0,241,585,276,0,16,31,15,training_pair_candidate,36,21,21,partial
+51904,61,13,11,11,True,True,False,0.0,11.0,0.0,9.0,True,62.0,ETAH,TDL,682,62,335,343,9,0,170,430,238,0,15,29,14,training_pair_candidate,36,21,21,partial
+51905,58,13,20,20,True,True,False,0.0,20.0,0.0,19.0,True,62.0,FBD,TDL,1302,62,1022,1026,4,0,2108,3968,1955,0,16,30,15,training_pair_candidate,171,136,136,partial
+51906,35,13,20,20,True,True,False,0.0,20.0,0.0,19.0,True,62.0,TDL,FBD,1302,62,978,978,0,0,1904,3569,1755,0,16,31,15,training_pair_candidate,171,120,120,partial
+51907,0,0,8,8,True,False,False,0.0,7.0,4.0,6.0,True,54.0,IDH,BTE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,15,0,0,no matched pair
+51908,0,0,8,8,True,True,False,0.0,7.0,4.0,6.0,True,54.0,BTE,IDH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,15,0,0,no matched pair
+51909,0,0,8,8,True,False,False,0.0,7.0,4.0,6.0,True,54.0,IDH,BTE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,15,0,0,no matched pair
+51910,0,0,8,8,True,False,False,0.0,7.0,4.0,6.0,True,54.0,BTE,IDH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,15,0,0,no matched pair
+51971,0,13,17,17,True,True,False,0.0,15.0,11.0,14.0,True,62.0,MTJ,AWR,1037,61,779,783,6,0,1201,2261,1156,0,16,30,15,training_pair_candidate,91,66,66,partial
+51972,0,13,17,17,True,True,False,0.0,15.0,11.0,14.0,True,62.0,AWR,MTJ,1054,62,806,806,0,0,1248,2418,1170,0,16,31,15,training_pair_candidate,91,66,66,partial
+51974,7,13,21,21,True,True,False,0.0,15.0,16.0,20.0,True,62.0,JP,MTJ,2294,62,1114,1114,0,0,2415,4743,2295,0,16,31,15,training_pair_candidate,190,153,153,partial
+52445,9,0,0,0,True,False,False,18.0,0.0,0.0,16.0,True,62.0,KLK,SML,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,120,0,0,no matched pair
+52446,10,0,0,0,True,True,False,18.0,0.0,0.0,16.0,True,62.0,SML,KLK,6,1,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,120,0,0,no matched pair
+52452,62,0,8,8,True,True,False,5.0,0.0,0.0,3.0,True,62.0,SML,KLK,275,32,134,135,1,0,153,0,121,0,16,0,12,no_training_pairs,3,0,0,no matched pair
+52453,61,13,13,12,True,True,False,12.0,0.0,0.0,10.0,True,62.0,KLK,SML,773,62,461,462,1,0,448,649,399,0,16,31,15,training_pair_candidate,45,21,21,partial
+52455,62,13,8,7,True,True,False,4.0,0.0,0.0,2.0,True,62.0,KLK,SML,232,29,144,145,1,0,157,0,130,0,16,0,13,no_training_pairs,1,0,0,no matched pair
+52456,61,13,8,7,True,True,False,4.0,0.0,0.0,2.0,True,62.0,SML,KLK,252,28,148,148,0,0,180,0,153,0,15,0,13,no_training_pairs,1,0,0,no matched pair
+52457,61,0,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,KLK,SML,1098,61,701,708,7,0,961,1836,1041,0,15,31,15,training_pair_candidate,120,78,78,partial
+52460,0,0,7,7,True,True,False,5.0,0.0,0.0,3.0,True,62.0,SML,KLK,240,30,125,125,0,0,102,0,117,0,13,0,15,no_training_pairs,3,0,0,no matched pair
+52461,13,0,17,17,True,False,False,17.0,0.0,0.0,15.0,True,62.0,PTK,JMKR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,105,0,0,no matched pair
+52462,10,0,27,27,True,True,False,17.0,0.0,0.0,15.0,True,62.0,JMKR,PTK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,105,0,0,no matched pair
+52464,14,13,14,14,True,True,False,27.0,0.0,0.0,25.0,True,62.0,BJPL,PTK,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,300,0,0,no matched pair
+52465,50,13,30,30,True,True,False,27.0,0.0,0.0,25.0,True,62.0,NUPR,BJPL,52,2,0,1,3,0,0,0,0,0,0,0,0,no_accepted_pair,300,0,0,no matched pair
+52466,32,0,27,27,True,False,False,27.0,0.0,0.0,25.0,True,62.0,BJPL,NUPR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,300,0,0,no matched pair
+52467,14,13,30,30,True,True,False,27.0,0.0,0.0,25.0,True,62.0,NUPR,BJPL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,300,0,0,no matched pair
+52471,14,0,27,27,True,True,False,16.0,0.0,0.0,14.0,True,62.0,JMKR,JDNX,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,91,0,0,no matched pair
+52474,13,13,30,30,True,True,False,27.0,0.0,0.0,25.0,True,62.0,BJPL,NUPR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,300,0,0,no matched pair
+52475,0,0,27,27,True,False,False,27.0,0.0,0.0,25.0,True,62.0,NUPR,BJPL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,300,0,0,no matched pair
+52476,0,0,27,27,True,True,False,27.0,0.0,0.0,25.0,True,62.0,BJPL,NUPR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,300,0,0,no matched pair
+54005,51,13,23,23,True,True,False,17.0,0.0,23.0,21.0,True,62.0,DLI,BNW,1422,62,1029,1031,3,0,1822,4297,2043,0,16,31,15,training_pair_candidate,210,171,170,partial
+54006,0,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,JIND,ROK,1586,61,1235,1254,20,0,3139,6205,2758,0,15,31,15,training_pair_candidate,276,253,253,partial
+54007,28,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,ROK,JIND,1612,62,0,0,13,0,0,0,0,0,0,0,0,no_accepted_pair,276,0,0,no matched pair
+54008,57,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,JIND,ROK,1612,62,1354,1367,13,0,3568,7121,3586,0,16,31,15,training_pair_candidate,276,253,253,partial
+54009,58,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,ROK,JIND,1586,61,0,0,11,0,0,0,0,0,0,0,0,no_accepted_pair,276,0,0,no matched pair
+54010,59,13,5,5,True,True,False,5.0,0.0,5.0,3.0,True,62.0,NRW,JIND,18,3,3,3,0,0,0,0,1,0,0,0,1,no_training_pairs,3,0,0,no matched pair
+54011,60,13,9,9,True,True,False,9.0,0.0,2.0,8.0,True,62.0,ROK,HNS,620,62,262,271,12,0,88,242,149,0,14,30,14,training_pair_candidate,28,15,15,partial
+54012,56,13,9,9,True,True,False,9.0,0.0,2.0,8.0,True,62.0,HNS,ROK,520,52,137,144,9,0,24,49,82,0,8,14,14,training_pair_candidate,28,10,10,partial
+54013,52,12,7,7,True,True,False,1.0,0.0,7.0,5.0,True,62.0,ROK,BNW,399,57,162,164,2,0,31,82,40,0,11,30,14,training_pair_candidate,10,3,3,partial
+54014,56,13,7,7,True,True,False,1.0,0.0,7.0,5.0,True,62.0,BNW,ROK,395,57,213,217,5,0,66,153,77,0,11,30,15,training_pair_candidate,10,6,6,partial
+54015,28,13,7,7,True,True,False,1.0,0.0,7.0,5.0,True,62.0,ROK,BNW,392,56,156,158,2,0,23,82,39,0,9,31,15,training_pair_candidate,10,3,3,partial
+54016,57,12,7,7,True,True,False,1.0,0.0,7.0,5.0,True,62.0,BNW,ROK,399,57,204,208,5,0,50,136,80,0,11,30,15,training_pair_candidate,10,6,6,partial
+54018,57,12,7,7,True,True,False,1.0,0.0,7.0,5.0,True,62.0,BNW,ROK,399,57,203,209,7,0,54,138,72,0,10,30,14,training_pair_candidate,10,6,6,partial
+54019,60,13,8,8,True,True,False,7.0,0.0,8.0,6.0,True,62.0,RE,ROK,496,62,241,242,1,0,84,186,81,0,16,31,15,training_pair_candidate,15,6,6,partial
+54020,60,13,8,8,True,True,False,7.0,0.0,8.0,6.0,True,62.0,ROK,RE,496,62,237,238,6,0,89,168,81,0,16,31,15,training_pair_candidate,15,6,6,partial
+54023,57,13,10,10,True,True,False,10.0,0.0,10.0,8.0,True,62.0,ROK,JIND,620,62,348,353,5,0,216,384,206,0,16,31,15,training_pair_candidate,28,15,15,partial
+54024,57,13,26,26,True,True,False,25.0,0.0,25.0,23.0,True,62.0,JIND,DLI,1549,62,1146,1154,10,0,2509,5286,2318,0,16,31,15,training_pair_candidate,253,190,190,partial
+54025,61,13,6,6,True,True,False,6.0,0.0,6.0,4.0,True,62.0,ROK,PNP,372,62,183,183,0,0,48,88,45,0,16,30,15,training_pair_candidate,6,3,3,partial
+54031,0,0,26,26,True,True,False,25.0,0.0,25.0,23.0,True,62.0,DLI,JIND,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,253,0,0,no matched pair
+54032,59,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,JIND,DLI,1612,62,1082,1090,8,0,2436,4353,2470,0,16,31,15,training_pair_candidate,276,190,190,partial
+54033,58,13,25,25,True,True,False,29.0,0.0,29.0,27.0,True,62.0,DLI,NRW,1425,57,1096,1107,12,0,2687,4679,2897,0,13,29,15,training_pair_candidate,351,231,231,partial
+54034,0,0,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,JIND,DLI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,276,0,0,no matched pair
+54035,59,13,36,36,True,True,False,36.0,0.0,33.0,34.0,True,62.0,DLI,JHL,2160,60,1702,1730,28,435,7075,10554,5914,1,16,29,14,training_pair_candidate,561,496,496,partial
+54036,58,13,32,32,True,True,False,36.0,0.0,33.0,34.0,True,62.0,JHL,DLI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,561,0,0,no matched pair
+54037,62,13,18,18,True,True,False,18.0,0.0,7.0,16.0,True,62.0,KKDE,JIND,1178,62,893,901,8,0,1508,3130,1426,0,16,31,15,training_pair_candidate,120,105,105,partial
+54038,1,13,18,18,True,True,False,18.0,0.0,7.0,16.0,True,62.0,JIND,KKDE,1116,62,744,749,5,0,1048,2283,872,0,16,31,15,training_pair_candidate,120,91,91,partial
+54040,62,13,19,19,True,True,False,19.0,0.0,8.0,17.0,True,62.0,JIND,KKDE,1178,62,899,901,6,0,1580,3028,1479,0,16,31,15,training_pair_candidate,136,105,105,partial
+54041,62,13,18,18,True,True,False,18.0,0.0,7.0,16.0,True,62.0,KKDE,JIND,1178,62,923,923,2,0,1652,3185,1575,0,16,31,15,training_pair_candidate,120,105,105,partial
+54044,32,13,24,24,True,True,False,24.0,0.0,8.0,23.0,True,62.0,HSR,JIND,2542,62,670,670,0,0,3549,0,3359,0,16,0,15,no_training_pairs,253,0,0,no matched pair
+54047,51,13,11,11,True,True,False,11.0,0.0,5.0,9.0,True,62.0,KKDE,JIND,624,52,249,253,4,21,167,315,107,1,10,24,12,training_pair_candidate,36,28,27,partial
+54048,57,13,18,18,True,True,False,18.0,0.0,7.0,16.0,True,62.0,JIND,KKDE,1116,62,815,821,6,0,1218,2596,1200,0,16,31,15,training_pair_candidate,120,91,91,partial
+54049,40,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,ROK,JIND,1612,62,0,0,22,0,0,0,0,0,0,0,0,no_accepted_pair,276,0,0,no matched pair
+54050,59,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,JIND,ROK,1612,62,1332,1352,20,0,3522,6852,3404,0,16,31,15,training_pair_candidate,276,253,253,partial
+54051,0,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,LDH,FZR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+54052,0,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FZR,LDH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+54053,0,13,18,29,True,True,False,18.0,0.0,0.0,16.0,True,62.0,JHL,LDH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,120,0,0,no matched pair
+54054,0,13,18,29,True,True,False,18.0,0.0,0.0,16.0,True,62.0,LDH,JHL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,120,0,0,no matched pair
+54057,0,0,24,24,True,True,False,24.0,0.0,24.0,22.0,True,62.0,DLI,SMQL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,231,0,0,no matched pair
+54058,0,0,24,24,True,True,False,24.0,0.0,24.0,22.0,True,62.0,SMQL,DLI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,231,0,0,no matched pair
+54075,0,13,30,30,True,True,False,30.0,0.0,9.0,28.0,True,62.0,BE,DLI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,378,0,0,no matched pair
+54076,0,13,36,36,True,True,False,36.0,0.0,11.0,34.0,True,62.0,DLI,BE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,561,0,0,no matched pair
+54085,0,13,24,25,True,True,False,17.0,0.0,24.0,23.0,True,62.0,DLI,STD,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,253,0,0,no matched pair
+54086,0,13,24,25,True,True,False,17.0,0.0,24.0,23.0,True,62.0,STD,DLI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,253,0,0,no matched pair
+54101,49,13,36,36,True,True,False,34.0,2.0,0.0,34.0,True,62.0,PYGS,CPA,2196,61,1723,1736,15,0,6059,11686,5984,0,16,30,15,training_pair_candidate,561,435,435,partial
+54102,48,13,36,36,True,True,False,34.0,2.0,0.0,34.0,True,62.0,CPA,PYGS,2244,61,1805,1805,0,0,6190,13494,6165,0,15,31,15,training_pair_candidate,561,465,465,partial
+54153,49,13,27,27,True,True,False,26.0,1.0,0.0,25.0,True,62.0,RBL,CNB,1620,60,1233,1245,12,0,2489,6776,2882,0,14,31,15,training_pair_candidate,300,253,253,partial
+54154,12,12,27,27,True,True,False,26.0,1.0,0.0,25.0,True,62.0,CNB,RBL,1735,62,1433,1441,11,0,4164,8335,3772,0,16,31,14,training_pair_candidate,300,276,276,partial
+54213,31,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,PYGS,JNU,1159,61,399,401,4,0,1249,0,1261,0,15,0,15,no_training_pairs,136,0,0,no matched pair
+54214,46,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,JNU,PYGS,1226,62,883,885,2,0,1412,3117,1344,0,16,31,15,training_pair_candidate,136,105,105,partial
+54221,61,13,10,10,True,True,False,10.0,0.0,0.0,8.0,True,62.0,RBL,RRS,480,48,158,162,5,0,62,121,54,0,8,24,8,training_pair_candidate,28,15,15,partial
+54222,60,13,10,10,True,True,False,10.0,0.0,0.0,8.0,True,62.0,RRS,RBL,570,57,173,180,8,0,61,103,48,0,14,24,11,training_pair_candidate,28,15,10,partial
+54223,45,13,10,10,True,True,False,10.0,0.0,0.0,8.0,True,62.0,RBL,RRS,600,60,243,251,8,0,77,235,89,0,13,31,14,training_pair_candidate,28,15,15,partial
+54224,60,13,10,10,True,False,False,10.0,0.0,0.0,8.0,True,62.0,RRS,RBL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,28,0,0,no matched pair
+54225,62,13,5,5,True,True,False,5.0,0.0,0.0,3.0,True,62.0,UCR,RBL,336,56,83,84,1,0,3,17,7,0,3,17,7,training_pair_candidate,3,1,1,partial
+54226,62,13,5,5,True,False,False,5.0,0.0,0.0,3.0,True,62.0,RBL,UCR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,3,0,0,no matched pair
+54253,60,13,0,28,True,True,False,33.0,0.0,0.0,31.0,True,62.0,PYGS,LKO,2046,62,1494,1503,12,529,4154,8880,3939,2,16,30,14,training_pair_candidate,465,300,300,partial
+54254,46,13,33,28,True,True,False,33.0,0.0,0.0,31.0,True,62.0,LKO,PYGS,2060,62,1414,1415,1,0,3878,7774,3773,0,16,31,15,training_pair_candidate,465,253,253,partial
+54263,7,13,21,21,True,True,False,21.0,0.0,0.0,19.0,True,62.0,BSB,SLN,1302,62,526,526,0,0,2160,0,2040,0,16,0,15,no_training_pairs,171,0,0,no matched pair
+54264,62,13,21,21,True,True,False,21.0,0.0,0.0,19.0,True,62.0,SLN,BSB,1302,62,1047,1050,3,0,2164,4184,1992,0,16,31,15,training_pair_candidate,171,136,136,partial
+54291,3,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,BSB,MBDP,1116,62,843,846,3,0,1297,2694,1351,0,16,31,15,training_pair_candidate,120,91,91,partial
+54292,62,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,MBDP,BSB,1116,62,842,849,8,0,1430,2704,1213,0,16,31,15,training_pair_candidate,120,91,91,partial
+54307,38,13,24,24,True,True,False,24.0,0.0,14.0,22.0,True,62.0,MB,DLI,1550,62,1233,1237,5,380,2969,5680,2641,2,16,30,14,training_pair_candidate,231,190,190,partial
+54308,0,13,23,23,True,True,False,23.0,0.0,13.0,21.0,True,62.0,DLI,MB,1380,60,1112,1113,2,0,2646,4708,2404,0,16,29,15,training_pair_candidate,210,171,171,partial
+54310,0,13,34,34,True,True,False,17.0,0.0,34.0,33.0,True,62.0,HSR,DLI,2852,62,1855,1863,18,0,6535,13905,6807,0,16,31,15,training_pair_candidate,528,465,465,partial
+54316,56,13,17,17,True,True,False,0.0,0.0,17.0,16.0,True,62.0,HSR,RE,1736,62,909,910,4,0,1653,3120,1535,0,16,31,15,training_pair_candidate,120,105,105,partial
+54321,55,12,11,11,True,True,False,11.0,0.0,0.0,10.0,True,62.0,BLM,STP,793,61,302,310,8,0,191,336,193,0,14,28,15,training_pair_candidate,45,28,28,partial
+54322,59,13,11,11,True,True,False,11.0,0.0,0.0,10.0,True,62.0,STP,BLM,741,57,272,281,9,0,191,316,124,0,15,26,10,training_pair_candidate,45,21,21,partial
+54325,25,13,30,30,True,True,False,29.0,1.0,0.0,28.0,True,62.0,SPC,CNB,1830,61,1463,1483,20,0,4560,8192,4250,0,16,30,15,training_pair_candidate,378,325,325,partial
+54326,27,13,30,30,True,True,False,29.0,1.0,0.0,28.0,True,62.0,CNB,SPC,1830,61,1471,1491,22,0,4777,9015,3948,0,16,30,14,training_pair_candidate,378,351,351,partial
+54327,0,0,12,12,True,True,False,12.0,0.0,0.0,10.0,True,62.0,SPC,SPN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,45,0,0,no matched pair
+54328,0,1,12,12,True,True,False,12.0,0.0,0.0,10.0,True,62.0,SPN,SPC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,45,0,0,no matched pair
+54329,0,0,15,15,True,True,False,15.0,0.0,0.0,13.0,True,62.0,BLM,SPN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,78,0,0,no matched pair
+54330,0,1,15,15,True,True,False,15.0,0.0,0.0,13.0,True,62.0,SPN,BLM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,78,0,0,no matched pair
+54331,0,0,10,10,True,True,False,10.0,0.0,0.0,8.0,True,17.0,LKO,BLM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,28,0,0,no matched pair
+54332,0,0,10,10,True,True,False,10.0,0.0,0.0,8.0,True,18.0,BLM,LKO,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,28,0,0,no matched pair
+54335,0,0,20,20,True,True,False,19.0,1.0,0.0,18.0,True,62.0,BLM,CNB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,153,0,0,no matched pair
+54336,0,0,20,20,True,True,False,19.0,1.0,0.0,18.0,True,62.0,CNB,BLM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,153,0,0,no matched pair
+54337,0,0,22,22,True,True,False,22.0,0.0,0.0,20.0,True,45.0,LKO,SPN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,190,0,0,no matched pair
+54338,0,0,22,22,True,True,False,22.0,0.0,0.0,20.0,True,44.0,SPN,LKO,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,190,0,0,no matched pair
+54341,56,12,21,21,True,True,False,21.0,0.0,0.0,19.0,True,62.0,SRE,DDN,1197,57,939,941,2,0,2108,3287,2008,0,16,26,15,training_pair_candidate,171,136,136,partial
+54342,0,12,21,21,True,True,False,21.0,0.0,0.0,19.0,True,62.0,DDN,SRE,1197,57,921,932,11,0,1888,3340,1889,0,16,26,15,training_pair_candidate,171,153,153,partial
+54351,28,13,27,27,True,True,False,24.0,3.0,3.0,25.0,True,62.0,ALJN,BE,1674,62,1424,1424,0,0,4048,7799,3795,0,16,31,15,training_pair_candidate,300,253,253,partial
+54352,58,13,27,27,True,True,False,24.0,3.0,3.0,25.0,True,62.0,BE,ALJN,1674,62,1422,1422,1,0,4004,7843,3751,0,16,31,15,training_pair_candidate,300,253,253,partial
+54353,53,13,22,22,True,True,False,19.0,3.0,3.0,20.0,True,62.0,ALJN,BE,1364,62,1101,1107,6,0,2448,4598,2295,0,16,31,15,training_pair_candidate,190,153,153,partial
+54354,48,13,27,27,True,True,False,24.0,3.0,3.0,25.0,True,62.0,BE,ALJN,1647,61,1395,1398,4,0,4026,7465,3772,0,16,30,15,training_pair_candidate,300,253,253,partial
+54375,60,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,PYGS,JNU,1178,62,828,828,0,0,1272,2714,1225,0,16,31,15,training_pair_candidate,136,91,91,partial
+54376,48,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,JNU,PYGS,1205,61,879,882,3,0,1423,3135,1360,0,16,30,15,training_pair_candidate,136,105,105,partial
+54381,32,0,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,GJL,NBD,1054,62,720,733,13,0,1046,1910,915,0,16,31,15,training_pair_candidate,105,78,78,partial
+54382,38,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,NBD,GJL,1116,62,840,848,8,0,1388,2623,1297,0,16,31,15,training_pair_candidate,120,104,91,partial
+54383,60,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,GJL,NBD,1116,62,820,831,11,0,1309,2524,1228,0,16,31,15,training_pair_candidate,120,91,91,partial
+54384,41,0,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,NBD,GJL,1054,62,782,785,5,0,1197,2255,1128,0,16,31,15,training_pair_candidate,105,91,78,partial
+54391,0,13,32,32,True,True,False,29.0,3.0,3.0,30.0,True,62.0,ALJN,GJL,1984,62,1701,1704,3,0,5940,11168,5557,0,16,31,15,training_pair_candidate,435,378,378,partial
+54392,20,13,32,32,True,True,False,29.0,3.0,3.0,30.0,True,62.0,GJL,ALJN,1952,61,1596,1613,17,0,4940,10482,5008,0,15,31,15,training_pair_candidate,435,378,378,partial
+54395,42,13,23,23,True,True,False,23.0,0.0,0.0,21.0,True,62.0,MB,NBD,1426,62,1098,1114,16,307,2310,4691,1997,2,16,30,14,training_pair_candidate,210,171,171,partial
+54396,5,13,23,23,True,True,False,23.0,0.0,0.0,21.0,True,62.0,NBD,MB,1426,62,1105,1117,14,0,2383,4761,2298,0,16,31,15,training_pair_candidate,210,171,171,partial
+54401,56,13,13,13,True,True,False,12.0,1.0,13.0,11.0,True,62.0,KRJ,MTC,806,62,505,505,0,0,469,918,440,0,16,31,15,training_pair_candidate,55,36,36,partial
+54402,58,13,13,13,True,True,False,12.0,1.0,13.0,11.0,True,62.0,MTC,KRJ,868,62,515,528,13,0,490,948,497,0,16,31,15,training_pair_candidate,55,45,45,partial
+54405,1,13,13,13,True,True,False,12.0,1.0,13.0,11.0,True,62.0,KRJ,MTC,806,62,489,495,10,0,389,941,420,0,16,31,15,training_pair_candidate,55,36,36,partial
+54406,62,13,13,13,True,True,False,12.0,1.0,13.0,11.0,True,62.0,MTC,KRJ,854,61,598,604,6,0,663,1349,637,0,16,30,15,training_pair_candidate,55,45,45,partial
+54411,58,13,37,37,True,True,False,36.0,0.0,37.0,35.0,True,62.0,RE,MUT,2294,62,2019,2028,9,0,8395,15832,7805,0,16,31,15,training_pair_candidate,595,528,528,partial
+54413,59,13,18,18,True,True,False,17.0,0.0,18.0,16.0,True,62.0,DLI,RE,1116,62,847,848,1,0,1350,2716,1300,0,16,31,15,training_pair_candidate,120,91,91,partial
+54414,59,13,18,18,True,True,False,17.0,0.0,18.0,16.0,True,62.0,RE,DLI,1178,62,825,827,2,0,1258,2649,1272,0,16,31,15,training_pair_candidate,120,91,91,partial
+54417,58,13,18,18,True,True,False,17.0,0.0,18.0,16.0,True,62.0,DLI,RE,1116,62,820,822,2,0,1377,2447,1287,0,16,31,15,training_pair_candidate,120,91,91,partial
+54420,60,13,18,18,True,True,False,17.0,0.0,18.0,16.0,True,62.0,RE,DLI,1178,62,840,841,2,0,1414,2706,1234,0,16,31,14,training_pair_candidate,120,91,91,partial
+54421,60,13,18,18,True,True,False,17.0,0.0,18.0,16.0,True,62.0,DLI,RE,1116,62,849,852,3,0,1405,2674,1311,0,16,31,15,training_pair_candidate,120,91,91,partial
+54424,58,13,10,10,True,True,False,7.0,0.0,10.0,9.0,True,62.0,HSR,NDLS,806,62,431,431,0,0,321,651,315,0,16,31,15,training_pair_candidate,36,21,21,partial
+54463,11,13,38,38,True,True,False,38.0,0.0,0.0,36.0,True,62.0,CH,RKSH,2356,62,1854,1864,10,0,7061,13391,6546,0,16,31,15,training_pair_candidate,630,561,561,partial
+54464,36,13,36,36,True,True,False,36.0,0.0,0.0,34.0,True,62.0,RKSH,CH,2233,62,1951,1952,1,0,7754,14638,7378,0,16,31,15,training_pair_candidate,561,496,496,partial
+54473,0,13,33,33,True,True,False,33.0,0.0,28.0,31.0,True,62.0,DLI,SRE,2013,61,1568,1587,20,351,5004,9898,4418,1,15,31,14,training_pair_candidate,465,406,406,partial
+54474,27,13,28,28,True,True,False,28.0,0.0,26.0,26.0,True,62.0,SRE,DLI,1736,62,1292,1292,0,0,3359,6450,3031,0,16,31,15,training_pair_candidate,325,210,210,partial
+54481,59,13,5,5,True,True,False,5.0,0.0,0.0,3.0,True,62.0,HW,RKSH,270,54,53,53,0,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+54482,59,13,5,5,True,True,False,5.0,0.0,0.0,3.0,True,62.0,RKSH,HW,140,28,22,22,0,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+54483,58,13,5,5,True,True,False,5.0,0.0,0.0,3.0,True,62.0,HW,RKSH,260,52,41,41,0,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+54484,58,13,5,5,True,True,False,5.0,0.0,0.0,3.0,True,62.0,RKSH,HW,255,51,46,46,1,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+54531,61,13,8,8,True,True,False,8.0,0.0,0.0,6.0,True,62.0,UMB,KLK,488,61,299,300,1,0,142,295,143,0,15,31,15,training_pair_candidate,15,10,10,partial
+54532,61,13,8,8,True,True,False,8.0,0.0,0.0,6.0,True,62.0,KLK,UMB,496,62,229,229,0,0,79,162,84,0,15,30,15,training_pair_candidate,15,6,6,partial
+54551,0,13,25,25,True,True,False,25.0,0.0,0.0,23.0,True,62.0,UMB,BTI,50,2,42,42,0,0,0,420,0,0,0,2,0,training_pair_candidate,253,210,0,partial
+54552,0,13,25,25,True,True,False,25.0,0.0,0.0,23.0,True,62.0,BTI,UMB,50,2,39,39,0,0,0,361,0,0,0,2,0,training_pair_candidate,253,190,0,partial
+54553,2,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,UMB,DUI,28,2,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,66,0,0,no matched pair
+54557,0,11,7,7,True,True,False,7.0,0.0,0.0,5.0,True,54.0,UMB,PTA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+54558,0,11,7,7,True,True,False,7.0,0.0,0.0,5.0,True,54.0,PTA,UMB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+54559,51,13,15,15,True,True,False,15.0,0.0,0.0,13.0,True,62.0,BTI,FKA,930,62,604,613,12,0,672,1356,705,0,16,31,15,training_pair_candidate,78,55,55,partial
+54560,58,13,15,15,True,True,False,15.0,0.0,0.0,13.0,True,62.0,FKA,BTI,930,62,570,585,16,0,572,1194,692,0,16,31,15,training_pair_candidate,78,55,55,partial
+54561,56,13,0,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,BTI,FZR,806,62,583,588,5,0,617,1240,618,0,16,31,15,training_pair_candidate,55,45,45,partial
+54562,61,13,0,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,FZR,BTI,806,62,559,567,8,0,610,1100,594,0,16,30,15,training_pair_candidate,55,45,45,partial
+54563,62,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,BTI,FZR,806,62,614,616,2,0,693,1385,665,0,16,31,15,training_pair_candidate,55,45,45,partial
+54564,43,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,FZR,BTI,806,62,585,593,10,0,604,1240,650,0,16,31,15,training_pair_candidate,55,45,45,partial
+54571,12,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,LDH,FZR,1178,62,910,912,2,0,1561,3157,1525,0,16,31,15,training_pair_candidate,136,105,105,partial
+54572,32,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,FZR,LDH,1178,62,849,868,21,0,1344,2712,1385,0,16,31,15,training_pair_candidate,136,105,105,partial
+54575,31,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,LDH,LNK,770,55,329,360,33,0,260,609,222,0,14,23,11,training_pair_candidate,66,45,45,partial
+54576,7,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,LNK,LDH,196,14,27,28,1,0,0,19,1,0,0,5,1,training_pair_candidate,66,6,1,partial
+54603,0,1,18,18,True,True,False,18.0,0.0,1.0,17.0,True,62.0,HSR,LDH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,136,0,0,no matched pair
+54604,0,0,20,20,True,True,False,18.0,0.0,3.0,19.0,True,62.0,LDH,CUR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,171,0,0,no matched pair
+54605,0,0,29,29,True,True,False,27.0,0.0,3.0,28.0,True,62.0,CUR,LDH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,378,0,0,no matched pair
+54606,0,1,17,17,True,True,False,17.0,0.0,1.0,16.0,True,62.0,LDH,HSR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,120,0,0,no matched pair
+54611,22,13,16,16,True,True,False,16.0,0.0,0.0,14.0,True,62.0,ASR,PTK,992,62,0,0,4,0,0,0,0,0,0,0,0,no_accepted_pair,91,0,0,no matched pair
+54612,26,13,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,PTK,ASR,1037,61,504,526,24,0,432,1480,260,0,14,31,13,training_pair_candidate,105,78,63,partial
+54613,50,13,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,ASR,PTK,1054,62,726,727,3,0,974,1990,936,0,16,31,15,training_pair_candidate,105,66,66,partial
+54614,20,13,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,PTK,ASR,1054,62,0,0,9,0,0,0,0,0,0,0,0,no_accepted_pair,105,0,0,no matched pair
+54615,1,13,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,ASR,PTK,1054,62,736,737,3,0,1034,2012,962,0,16,31,15,training_pair_candidate,105,66,66,partial
+54616,13,13,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,PTK,ASR,1054,62,663,668,5,0,754,1739,824,0,16,31,15,training_pair_candidate,105,78,78,partial
+54621,56,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,JUC,PTK,1116,62,841,845,4,0,1351,2654,1300,0,16,31,15,training_pair_candidate,120,91,91,partial
+54622,6,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,PTK,JUC,1178,62,790,796,7,0,1162,2302,1252,0,16,31,15,training_pair_candidate,120,105,105,partial
+54625,62,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,NSS,JUC,396,36,75,78,3,0,32,45,4,0,5,9,2,training_pair_candidate,36,15,4,partial
+54626,60,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,JUC,NSS,539,49,157,161,4,0,69,109,87,0,10,16,9,training_pair_candidate,36,15,15,partial
+54631,0,13,22,22,True,True,False,19.0,0.0,4.0,20.0,True,62.0,BNW,DUI,50,2,18,18,0,0,0,71,0,0,0,2,0,training_pair_candidate,190,36,0,partial
+54632,0,13,19,19,True,True,False,19.0,0.0,1.0,18.0,True,62.0,DUI,SSA,54,2,19,19,0,0,0,81,0,0,0,2,0,training_pair_candidate,153,45,0,partial
+54633,0,13,27,27,True,True,False,27.0,0.0,1.0,26.0,True,62.0,SSA,LDH,72,2,48,48,0,0,0,552,0,0,0,2,0,training_pair_candidate,325,276,0,partial
+54634,0,13,30,30,True,True,False,27.0,0.0,4.0,28.0,True,62.0,LDH,BNW,66,2,27,27,0,0,0,325,0,0,0,1,0,training_pair_candidate,378,325,0,partial
+54635,0,13,14,14,True,True,False,14.0,0.0,1.0,13.0,True,62.0,HSR,LDH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,78,0,0,no matched pair
+54636,0,13,15,15,True,True,False,15.0,0.0,1.0,14.0,True,62.0,LDH,HSR,32,2,22,22,0,0,0,110,0,0,0,2,0,training_pair_candidate,91,55,0,partial
+54637,60,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,HSX,JUC,420,60,143,144,2,0,32,53,26,0,14,23,13,training_pair_candidate,10,3,3,partial
+54638,59,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,JUC,HSX,427,61,151,153,3,0,26,64,24,0,13,30,11,training_pair_candidate,10,3,3,partial
+54641,33,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,BTI,FZR,806,62,613,615,3,0,718,1351,675,0,16,31,15,training_pair_candidate,55,45,45,partial
+54642,58,13,12,12,True,True,False,12.0,0.0,0.0,10.0,True,62.0,FZR,BTI,744,62,550,554,4,0,553,1078,540,0,16,31,15,training_pair_candidate,45,36,36,partial
+54643,51,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,JUC,FZR,1116,62,899,901,3,0,1523,3115,1519,0,16,31,15,training_pair_candidate,120,105,105,partial
+54644,59,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,FZR,JUC,1116,62,834,838,4,0,1404,2647,1166,0,16,31,15,training_pair_candidate,120,91,91,partial
+54646,48,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,FZR,LDH,1178,62,359,369,14,0,1083,0,953,0,16,0,15,no_training_pairs,136,0,0,no matched pair
+54702,58,13,9,9,True,True,False,9.0,0.0,0.0,8.0,True,62.0,LGH,ABS,2418,62,352,353,17,0,225,407,203,0,16,31,15,training_pair_candidate,28,15,15,partial
+54753,46,13,17,17,True,True,False,17.0,0.0,0.0,16.0,True,62.0,BTI,SGNR,1156,62,865,873,9,0,1420,2825,1417,0,16,31,15,training_pair_candidate,120,105,105,partial
+54754,42,13,17,17,True,True,False,17.0,0.0,0.0,16.0,True,62.0,SGNR,BTI,1116,62,796,810,15,0,1261,2464,1073,0,16,31,15,training_pair_candidate,120,91,91,partial
+54755,49,13,17,17,True,True,False,17.0,0.0,0.0,16.0,True,62.0,BTI,SGNR,1150,62,868,876,10,0,1509,2782,1458,0,16,31,15,training_pair_candidate,120,105,105,partial
+54756,14,13,17,17,True,True,False,17.0,0.0,0.0,16.0,True,62.0,SGNR,BTI,1116,62,838,843,5,0,1367,2591,1300,0,16,31,15,training_pair_candidate,120,91,91,partial
+54765,0,0,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,DUI,BTI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,55,0,0,no matched pair
+54766,0,0,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,BTI,DUI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,55,0,0,no matched pair
+54781,8,13,14,14,True,True,False,1.0,0.0,13.0,12.0,True,62.0,BTI,RE,2318,61,608,608,1,90,666,1340,630,2,15,30,14,training_pair_candidate,66,45,45,partial
+54785,58,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FZR,FKA,840,60,432,449,17,0,468,962,207,0,16,29,10,training_pair_candidate,66,45,45,partial
+54786,5,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FKA,FZR,868,62,545,559,14,0,537,1103,553,0,16,31,15,training_pair_candidate,66,45,45,partial
+54787,61,13,13,13,True,True,False,0.0,0.0,13.0,11.0,True,62.0,BNW,RE,793,61,494,504,10,0,493,895,403,0,16,30,15,training_pair_candidate,55,36,36,partial
+54788,61,13,10,10,True,True,False,0.0,0.0,10.0,8.0,True,62.0,RE,BNW,610,61,371,371,0,0,232,555,240,0,13,29,14,training_pair_candidate,28,21,21,partial
+54790,0,13,15,15,True,True,False,0.0,0.0,15.0,14.0,True,62.0,BKN,RE,2655,59,689,702,21,0,838,2175,940,0,13,30,14,training_pair_candidate,91,78,78,partial
+54803,0,13,13,13,True,True,False,0.0,0.0,13.0,12.0,True,62.0,SIKR,RE,1375,55,597,598,1,0,495,1702,766,0,9,31,15,training_pair_candidate,66,55,55,partial
+55059,58,13,12,12,True,True,False,12.0,0.0,0.0,11.0,True,62.0,STP,SPN,868,62,463,465,3,0,390,800,357,0,16,30,15,training_pair_candidate,55,28,28,partial
+55060,59,13,12,12,True,True,False,12.0,0.0,0.0,11.0,True,62.0,SPN,STP,930,62,557,565,8,0,633,1149,479,0,16,31,15,training_pair_candidate,55,45,45,partial
+55141,0,13,17,17,True,True,False,17.0,0.0,0.0,16.0,True,62.0,BSBS,MBDP,1116,62,859,861,2,0,1406,2759,1364,0,16,31,15,training_pair_candidate,120,91,91,partial
+55142,0,13,17,17,True,True,False,17.0,0.0,0.0,16.0,True,62.0,MBDP,BSBS,1062,59,769,776,8,0,1202,2271,1266,0,15,29,15,training_pair_candidate,120,91,91,partial
+55302,58,13,5,5,True,True,False,5.0,0.0,0.0,4.0,True,62.0,LKU,MB,682,62,123,123,0,0,16,30,15,0,16,30,15,training_pair_candidate,6,1,1,partial
+55331,53,13,6,6,True,True,False,0.0,5.0,0.0,4.0,True,62.0,KSJ,AH,1109,62,150,154,6,0,37,62,25,0,15,26,13,training_pair_candidate,6,3,3,partial
+55333,62,13,10,10,True,True,False,0.0,10.0,0.0,9.0,True,62.0,KSJ,AF,1403,61,416,419,4,0,278,639,315,0,14,31,15,training_pair_candidate,36,21,21,partial
+55337,62,13,10,10,True,True,False,0.0,9.0,4.0,9.0,True,62.0,KSJ,BTE,1403,61,394,399,5,17,288,577,218,1,16,30,14,training_pair_candidate,36,21,21,partial
+55342,48,13,16,16,True,True,False,0.0,16.0,0.0,15.0,True,62.0,KSJ,SKB,2046,62,800,802,4,0,1236,2404,1123,0,16,31,15,training_pair_candidate,105,78,78,partial
+55345,0,13,13,13,True,True,False,11.0,2.0,0.0,13.0,True,62.0,LJN,KSJ,3410,62,707,707,2,0,937,1914,964,0,15,30,15,training_pair_candidate,78,66,66,partial
+55346,5,13,13,13,True,True,False,11.0,2.0,0.0,13.0,True,62.0,KSJ,LJN,3355,61,597,598,5,45,719,1264,627,1,16,29,15,training_pair_candidate,78,45,45,partial
+59631,60,13,17,17,True,True,False,0.0,0.0,17.0,16.0,True,62.0,HSR,RE,1281,61,843,846,5,0,1421,2690,1301,0,16,30,15,training_pair_candidate,120,91,91,partial
+59813,3,13,17,17,True,True,False,0.0,15.0,8.0,16.0,True,62.0,KOTA,JAB,2790,62,791,794,5,0,1170,2395,1170,0,15,31,15,training_pair_candidate,120,78,78,partial
+63229,0,12,3,3,True,True,False,3.0,0.0,0.0,3.0,True,62.0,ARA,BSBS,1414,60,33,33,1,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+63233,0,12,3,3,True,True,False,3.0,0.0,0.0,2.0,True,62.0,PNBE,BSB,2480,62,0,0,15,0,0,0,0,0,0,0,0,no_accepted_pair,1,0,0,no matched pair
+63237,0,13,20,20,True,True,False,0.0,20.0,0.0,19.0,True,62.0,DDU,SFG,693,33,541,544,4,0,0,3903,272,0,0,31,2,training_pair_candidate,171,136,136,partial
+63238,0,13,20,20,True,True,False,0.0,20.0,0.0,19.0,True,62.0,SFG,DDU,1281,61,1038,1042,4,0,2432,3885,2068,0,16,30,15,training_pair_candidate,171,136,133,partial
+63557,60,12,3,3,True,True,False,3.0,0.0,0.0,2.0,True,62.0,BRKA,BSB,4030,62,0,0,9,0,0,0,0,0,0,0,0,no_accepted_pair,1,0,0,no matched pair
+64001,59,13,18,18,True,True,False,18.0,0.0,18.0,16.0,True,62.0,DLI,PNP,1098,61,791,805,16,0,1289,2413,1156,0,16,30,14,training_pair_candidate,120,91,91,partial
+64002,59,13,18,18,True,True,False,18.0,0.0,18.0,16.0,True,62.0,PNP,DLI,1116,62,616,629,14,0,796,1375,802,0,16,31,15,training_pair_candidate,120,66,66,partial
+64012,58,13,16,16,True,True,False,16.0,0.0,16.0,14.0,True,62.0,SSB,PWL,945,59,524,543,21,0,573,1098,516,0,16,29,13,training_pair_candidate,91,78,74,partial
+64013,60,13,16,16,True,True,False,16.0,0.0,16.0,14.0,True,62.0,PWL,SSB,992,62,526,529,3,0,501,984,521,0,16,31,15,training_pair_candidate,91,36,36,partial
+64015,0,13,16,16,True,True,False,16.0,0.0,16.0,14.0,True,62.0,PWL,SSB,992,62,549,550,1,0,542,1098,532,0,16,31,15,training_pair_candidate,91,36,36,partial
+64016,0,13,0,16,True,True,False,16.0,0.0,16.0,14.0,True,62.0,SSB,PWL,1508,58,622,640,19,0,826,1580,707,0,15,29,14,training_pair_candidate,91,78,78,partial
+64018,0,13,6,6,True,False,False,6.0,0.0,6.0,4.0,True,62.0,SSB,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,6,0,0,no matched pair
+64019,0,13,0,15,True,True,False,15.0,0.0,15.0,13.0,True,62.0,PWL,SSB,970,58,0,0,6,0,0,0,0,0,0,0,0,no_accepted_pair,78,0,0,no matched pair
+64020,40,13,16,16,True,True,False,16.0,0.0,16.0,14.0,True,62.0,SMQL,DLI,1053,62,651,659,8,0,783,1747,745,0,16,30,15,training_pair_candidate,91,78,78,partial
+64021,26,13,25,25,True,True,False,25.0,0.0,25.0,23.0,True,62.0,DLI,SMQL,1550,62,1175,1194,24,0,2838,5407,2695,0,16,30,15,training_pair_candidate,253,190,190,partial
+64022,50,13,32,32,True,True,False,32.0,0.0,26.0,30.0,True,62.0,SRE,DLI,2046,62,1762,1763,4,0,6158,12080,5950,0,16,31,15,training_pair_candidate,435,406,406,partial
+64023,1,13,39,39,True,True,False,39.0,0.0,31.0,37.0,True,62.0,DLI,SRE,2340,60,2039,2048,11,0,9078,16290,8398,0,16,29,15,training_pair_candidate,666,595,595,partial
+64024,52,13,10,10,True,True,False,10.0,0.0,10.0,8.0,True,62.0,SMQL,DLI,620,62,372,372,0,0,240,465,225,0,16,31,15,training_pair_candidate,28,15,15,partial
+64025,61,13,10,10,True,True,False,10.0,0.0,10.0,8.0,True,62.0,DLI,SMQL,610,61,417,417,0,0,298,622,303,0,15,31,15,training_pair_candidate,28,21,21,partial
+64026,1,13,39,39,True,True,False,39.0,0.0,31.0,37.0,True,62.0,SRE,DLI,2418,62,2086,2106,21,0,8834,17361,8070,0,16,31,15,training_pair_candidate,666,595,595,partial
+64027,40,13,36,36,True,True,False,36.0,0.0,29.0,34.0,True,62.0,DLI,SRE,2160,60,1853,1867,14,0,7367,14724,6010,0,16,31,13,training_pair_candidate,561,496,496,partial
+64028,1,13,38,38,True,True,False,38.0,0.0,30.0,36.0,True,62.0,SRE,DLI,2418,62,2126,2136,11,0,9215,17631,8615,0,16,31,15,training_pair_candidate,630,595,595,partial
+64029,3,13,38,38,True,True,False,38.0,0.0,30.0,36.0,True,62.0,DLI,SRE,2318,61,2042,2045,5,0,8771,17236,7308,0,16,31,14,training_pair_candidate,630,561,561,partial
+64031,59,13,13,13,True,True,False,13.0,0.0,13.0,11.0,True,62.0,GZB,SSB,793,61,237,255,18,0,103,237,86,0,13,28,14,training_pair_candidate,55,15,15,partial
+64051,0,13,0,17,True,True,False,17.0,0.0,17.0,15.0,True,62.0,PWL,GZB,577,38,34,38,5,0,8,6,2,0,4,4,2,training_pair_candidate,105,3,2,partial
+64052,59,13,17,17,True,True,False,17.0,0.0,17.0,15.0,True,62.0,GZB,PWL,1037,61,775,787,15,0,1204,2345,1089,0,16,31,14,training_pair_candidate,105,91,91,partial
+64053,59,13,15,15,True,True,False,17.0,0.0,17.0,15.0,True,62.0,PWL,GZB,880,62,498,503,12,0,427,885,455,0,16,31,15,training_pair_candidate,83,36,36,partial
+64055,0,13,16,16,True,True,False,18.0,0.0,18.0,16.0,True,62.0,PWL,GZB,941,62,524,536,18,0,519,994,549,0,16,31,15,training_pair_candidate,96,45,45,partial
+64057,0,13,17,17,True,True,False,17.0,0.0,17.0,15.0,True,62.0,PWL,GZB,1037,61,744,747,5,0,1199,1964,1060,0,16,30,15,training_pair_candidate,105,78,78,partial
+64062,0,13,13,13,True,True,False,13.0,0.0,13.0,11.0,True,62.0,DLI,PWL,754,58,468,477,10,0,446,830,413,0,15,28,14,training_pair_candidate,55,45,45,partial
+64071,0,13,14,14,True,True,False,14.0,0.0,14.0,12.0,True,62.0,BVH,SSB,868,62,278,289,11,0,189,283,137,0,15,24,14,training_pair_candidate,66,21,21,partial
+64073,0,0,26,26,True,True,False,11.0,5.0,15.0,14.0,True,62.0,KSV,NDLS,122,6,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,91,0,0,no matched pair
+64074,0,0,26,26,True,True,False,11.0,5.0,15.0,14.0,True,62.0,NDLS,KSV,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,91,0,0,no matched pair
+64076,0,13,11,11,True,True,False,11.0,0.0,11.0,9.0,True,62.0,NDLS,PWL,660,60,401,406,5,0,311,638,265,0,15,30,14,training_pair_candidate,36,28,28,partial
+64077,0,13,11,11,True,True,False,11.0,0.0,11.0,9.0,True,62.0,PWL,NDLS,638,58,240,240,0,0,112,201,82,0,13,28,14,training_pair_candidate,36,10,10,partial
+64078,0,13,11,11,True,True,False,11.0,0.0,11.0,9.0,True,62.0,NDLS,PWL,671,61,396,397,1,0,265,550,286,0,16,30,15,training_pair_candidate,36,27,27,partial
+64082,0,13,0,11,True,True,False,11.0,0.0,11.0,9.0,True,62.0,NDLS,PWL,960,60,357,363,7,0,240,452,222,0,16,29,15,training_pair_candidate,36,27,26,partial
+64090,0,11,24,24,True,True,False,24.0,0.0,24.0,22.0,True,53.0,SMQL,DLI,1325,53,999,1010,11,0,2324,4563,2519,0,13,26,13,training_pair_candidate,231,210,210,partial
+64091,0,11,24,24,True,True,False,24.0,0.0,24.0,22.0,True,53.0,DLI,SMQL,1272,53,941,948,10,0,2044,4117,1839,0,13,27,13,training_pair_candidate,231,171,171,partial
+64092,7,11,17,17,True,True,False,17.0,0.0,17.0,15.0,True,53.0,KPKI,DLI,954,53,589,604,15,0,695,1670,803,0,13,25,13,training_pair_candidate,105,91,90,partial
+64093,42,11,17,17,True,True,False,17.0,0.0,17.0,15.0,True,53.0,DLI,KPKI,901,53,616,617,2,0,834,1613,847,0,13,27,13,training_pair_candidate,105,66,66,partial
+64095,0,0,18,18,True,False,False,18.0,0.0,18.0,16.0,True,45.0,NDLS,SSB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,120,0,0,no matched pair
+64101,58,13,21,21,True,True,False,5.0,16.0,17.0,19.0,True,62.0,ALJN,DLI,1319,60,951,963,13,0,1864,3482,1812,0,16,29,15,training_pair_candidate,171,136,136,partial
+64102,39,13,21,21,True,True,False,5.0,16.0,17.0,19.0,True,62.0,DLI,ALJN,1260,60,852,869,19,0,1525,2941,1475,0,16,29,15,training_pair_candidate,171,136,136,partial
+64103,0,13,21,21,True,True,False,5.0,16.0,17.0,19.0,True,62.0,ALJN,DLI,1363,62,1049,1049,3,0,2176,4142,2039,0,16,31,15,training_pair_candidate,171,136,136,partial
+64104,0,13,10,10,True,True,False,5.0,5.0,10.0,8.0,True,62.0,DLI,DKDE,600,60,279,280,1,0,153,264,131,0,16,29,14,training_pair_candidate,28,15,15,partial
+64105,60,13,24,24,True,True,False,8.0,16.0,20.0,22.0,True,62.0,ALJN,NDLS,1488,62,1091,1092,2,0,2390,4524,2243,0,16,31,15,training_pair_candidate,231,153,153,partial
+64106,0,13,15,15,True,True,False,5.0,10.0,15.0,13.0,True,62.0,DLI,KRJ,900,60,535,551,16,0,687,1076,489,0,16,29,15,training_pair_candidate,78,55,55,partial
+64107,55,13,10,10,True,True,False,5.0,5.0,10.0,8.0,True,62.0,DKDE,DLI,682,62,364,364,0,0,226,440,214,0,16,31,15,training_pair_candidate,28,15,15,partial
+64108,5,13,15,15,True,True,False,5.0,10.0,15.0,13.0,True,62.0,DLI,KRJ,930,62,608,615,10,0,676,1459,624,0,16,31,15,training_pair_candidate,78,55,55,partial
+64109,32,13,18,18,True,True,False,13.0,5.0,18.0,16.0,True,62.0,DKDE,SSB,1080,60,566,581,16,0,732,1317,446,0,16,30,14,training_pair_candidate,120,55,45,partial
+64110,56,13,24,24,True,True,False,8.0,16.0,20.0,22.0,True,62.0,NDLS,ALJN,1464,61,1161,1164,4,0,2849,5233,2487,0,16,31,14,training_pair_candidate,231,190,190,partial
+64111,0,13,19,19,True,True,False,9.0,10.0,19.0,17.0,True,62.0,KRJ,SSB,1179,62,734,735,1,0,1095,1965,982,0,16,31,15,training_pair_candidate,136,78,78,partial
+64112,55,13,14,14,True,True,False,9.0,5.0,14.0,12.0,True,62.0,SSB,DKDE,840,60,407,415,8,0,282,567,365,0,16,29,15,training_pair_candidate,66,42,42,partial
+64113,0,13,11,11,True,True,False,1.0,10.0,11.0,9.0,True,62.0,KRJ,GZB,682,62,299,306,7,0,237,306,144,0,15,27,13,training_pair_candidate,36,21,21,partial
+64114,46,13,24,24,True,True,False,8.0,16.0,20.0,22.0,True,62.0,NDLS,ALJN,1488,62,1070,1083,17,0,2056,4824,2115,0,16,31,15,training_pair_candidate,231,190,189,partial
+64151,53,13,21,21,True,True,False,5.0,16.0,17.0,19.0,True,62.0,ALJN,DLI,1364,62,1048,1048,1,0,2159,4153,2024,0,16,31,15,training_pair_candidate,171,136,136,partial
+64152,55,13,21,21,True,True,False,5.0,16.0,17.0,19.0,True,62.0,DLI,ALJN,1281,61,1024,1025,3,0,2128,4001,1960,0,16,30,15,training_pair_candidate,171,136,136,partial
+64154,62,13,11,11,True,True,False,0.0,11.0,0.0,9.0,True,62.0,ALJN,TDL,682,62,431,431,0,0,336,651,298,0,16,31,15,training_pair_candidate,36,21,21,partial
+64165,62,13,11,11,True,True,False,0.0,11.0,0.0,9.0,True,62.0,TDL,ALJN,682,62,417,418,1,0,330,597,274,0,16,31,15,training_pair_candidate,36,21,21,partial
+64167,56,13,26,26,True,True,False,1.0,21.0,13.0,20.0,True,62.0,GZB,TDL,1586,61,1139,1139,0,0,2736,4923,2565,0,16,29,15,training_pair_candidate,190,171,171,partial
+64168,37,13,26,26,True,True,False,1.0,21.0,13.0,20.0,True,62.0,TDL,GZB,1342,61,974,975,3,0,1915,3585,1800,0,16,30,15,training_pair_candidate,190,120,120,partial
+64169,62,13,7,7,True,True,False,0.0,7.0,0.0,5.0,True,62.0,PHD,ETW,406,58,137,140,3,0,36,48,27,0,15,21,11,training_pair_candidate,10,6,6,partial
+64170,62,13,7,7,True,True,False,0.0,7.0,0.0,5.0,True,62.0,ETW,PHD,434,62,185,185,1,0,48,91,45,0,16,31,15,training_pair_candidate,10,3,3,partial
+64175,0,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,ROZA,BE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,55,0,0,no matched pair
+64176,0,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,BE,ROZA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,55,0,0,no matched pair
+64177,24,13,20,20,True,True,False,20.0,0.0,0.0,18.0,True,62.0,BE,MB,660,33,510,511,1,0,1874,240,1638,0,16,2,15,training_pair_candidate,153,120,120,partial
+64178,4,13,20,20,True,True,False,20.0,0.0,0.0,18.0,True,62.0,MB,BE,480,24,377,380,3,0,1876,694,211,0,16,6,2,training_pair_candidate,153,120,120,partial
+64203,57,13,13,13,True,True,False,12.0,1.0,0.0,11.0,True,62.0,LKO,CNB,806,62,546,550,4,0,568,1063,515,0,16,31,15,training_pair_candidate,55,36,36,partial
+64204,56,13,13,13,True,True,False,12.0,1.0,0.0,11.0,True,62.0,CNB,LKO,793,61,545,545,1,0,566,1072,523,0,16,30,15,training_pair_candidate,55,36,36,partial
+64211,59,13,13,13,True,True,False,12.0,1.0,0.0,11.0,True,62.0,LKO,CNB,806,62,553,553,0,0,576,1106,507,0,16,31,15,training_pair_candidate,55,36,36,partial
+64212,59,13,13,13,True,True,False,12.0,1.0,0.0,11.0,True,62.0,CNB,LKO,806,62,510,519,11,0,544,955,470,0,16,29,14,training_pair_candidate,55,36,36,partial
+64214,60,13,13,13,True,True,False,12.0,1.0,0.0,11.0,True,62.0,CNB,LKO,806,62,537,539,3,0,545,1038,519,0,16,31,15,training_pair_candidate,55,36,36,partial
+64215,53,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,AYC,LKO,1116,62,924,927,3,0,1637,3243,1547,0,16,31,15,training_pair_candidate,120,105,105,partial
+64216,56,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,LKO,AYC,1116,62,792,796,5,0,1242,2414,1089,0,16,31,15,training_pair_candidate,120,78,78,partial
+64221,43,13,23,23,True,True,False,23.0,0.0,0.0,21.0,True,62.0,PYGS,AYC,1426,62,1153,1155,2,0,2735,5037,2510,0,16,31,15,training_pair_candidate,210,171,171,partial
+64222,28,13,23,23,True,True,False,23.0,0.0,0.0,21.0,True,62.0,AYC,PYGS,1403,61,1080,1082,2,0,2176,4675,2177,0,15,31,15,training_pair_candidate,210,153,153,partial
+64255,58,13,14,14,True,True,False,13.0,1.0,0.0,12.0,True,62.0,UTR,CNB,868,62,565,568,3,0,617,1167,553,0,16,31,15,training_pair_candidate,66,45,45,partial
+64281,59,13,25,22,True,True,False,24.0,0.0,0.0,22.0,True,62.0,SOP,UTR,1487,62,1037,1038,2,0,2262,3988,2077,0,16,30,15,training_pair_candidate,231,153,153,partial
+64282,56,13,25,22,True,True,False,24.0,0.0,0.0,22.0,True,62.0,UTR,SOP,1487,62,1118,1126,9,171,2665,4501,2265,1,16,31,14,training_pair_candidate,231,153,153,partial
+64401,59,13,5,5,True,True,False,5.0,0.0,5.0,3.0,True,62.0,GZB,DLI,270,45,33,33,1,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+64402,0,13,4,4,True,False,False,4.0,0.0,4.0,2.0,True,62.0,DLI,SBB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+64404,0,13,5,5,True,True,False,5.0,0.0,5.0,3.0,True,62.0,DLI,GZB,105,21,6,6,0,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+64406,0,13,5,5,True,True,False,5.0,0.0,5.0,3.0,True,62.0,DLI,GZB,105,21,5,5,0,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+64407,62,13,5,5,True,True,False,5.0,0.0,5.0,3.0,True,62.0,GZB,DLI,192,32,25,25,0,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+64408,0,13,5,5,True,True,False,5.0,0.0,5.0,3.0,True,62.0,DLI,GZB,155,31,4,4,0,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+64409,47,13,7,7,True,True,False,7.0,0.0,7.0,5.0,True,62.0,GZB,NDLS,280,35,49,49,2,0,6,5,5,0,6,5,5,training_pair_candidate,10,1,1,partial
+64410,0,13,8,8,True,True,False,8.0,0.0,8.0,6.0,True,62.0,NDLS,GZB,416,52,85,87,4,0,18,22,25,0,6,10,8,training_pair_candidate,15,6,6,partial
+64411,42,13,8,8,True,True,False,8.0,0.0,8.0,6.0,True,62.0,SBB,DLI,135,15,12,13,1,0,1,0,0,0,1,0,0,no_training_pairs,15,0,0,no matched pair
+64412,0,0,5,5,True,True,False,5.0,0.0,5.0,3.0,True,62.0,DLI,GZB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+64414,0,13,5,5,True,True,False,5.0,0.0,5.0,3.0,True,62.0,DLI,GZB,135,27,6,6,0,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+64415,62,13,6,6,True,True,False,6.0,0.0,6.0,4.0,True,62.0,GZB,NDLS,204,34,26,26,0,0,0,0,0,0,0,0,0,no_accepted_pair,6,0,0,no matched pair
+64417,0,13,10,10,True,True,False,10.0,0.0,10.0,8.0,True,62.0,GZB,DLI,480,48,95,97,3,0,14,32,10,0,8,14,6,training_pair_candidate,28,3,3,partial
+64418,0,13,10,10,True,True,False,10.0,0.0,10.0,8.0,True,62.0,DLI,GZB,550,53,122,128,6,0,36,71,24,0,10,15,8,training_pair_candidate,28,15,9,partial
+64419,0,13,10,10,True,True,False,10.0,0.0,10.0,8.0,True,62.0,NZM,GZB,460,46,219,228,9,0,178,138,118,0,16,15,15,training_pair_candidate,28,15,15,partial
+64422,0,13,6,6,True,True,False,6.0,0.0,6.0,4.0,True,62.0,NDLS,GZB,427,61,142,144,3,0,25,51,23,0,14,30,12,training_pair_candidate,6,3,3,partial
+64423,52,13,7,7,True,True,False,7.0,0.0,7.0,5.0,True,62.0,GZB,NDLS,329,47,52,56,6,0,5,6,6,0,5,6,6,training_pair_candidate,10,1,1,partial
+64425,48,12,8,8,True,True,False,8.0,0.0,8.0,6.0,True,62.0,GZB,NDLS,472,59,87,87,1,0,10,16,8,0,10,16,8,training_pair_candidate,15,1,1,partial
+64426,0,13,8,8,True,True,False,8.0,0.0,8.0,6.0,True,62.0,NDLS,GZB,344,43,53,56,3,0,8,13,10,0,2,5,4,training_pair_candidate,15,3,3,partial
+64428,0,0,7,7,True,False,False,7.0,0.0,7.0,5.0,True,45.0,NDLS,GZB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,10,0,0,no matched pair
+64429,0,13,8,24,True,True,False,8.0,0.0,8.0,6.0,True,62.0,GZB,NDLS,464,58,120,122,2,0,12,59,9,0,12,22,9,training_pair_candidate,15,3,1,partial
+64430,0,13,7,7,True,True,False,7.0,0.0,7.0,5.0,True,62.0,NDLS,GZB,336,48,66,68,2,0,11,10,9,0,7,10,5,training_pair_candidate,10,2,2,partial
+64431,0,0,7,7,True,False,False,7.0,0.0,7.0,5.0,True,45.0,GZB,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,10,0,0,no matched pair
+64432,37,11,7,7,True,True,False,7.0,0.0,7.0,5.0,True,62.0,NDLS,GZB,259,37,69,73,4,0,16,17,5,0,10,13,3,training_pair_candidate,10,3,3,partial
+64433,41,13,8,8,True,True,False,8.0,0.0,8.0,6.0,True,62.0,GZB,NDLS,272,34,54,54,1,0,7,11,0,0,7,11,0,training_pair_candidate,15,1,0,partial
+64434,0,13,10,10,True,True,False,10.0,0.0,10.0,8.0,True,62.0,DLI,GZB,569,56,161,166,5,0,59,98,28,0,14,19,10,training_pair_candidate,28,18,6,partial
+64437,46,13,9,9,True,True,False,9.0,0.0,9.0,7.0,True,62.0,GZB,DLI,430,43,97,104,7,0,21,24,22,0,9,11,9,training_pair_candidate,21,3,3,partial
+64439,58,13,9,9,True,True,False,9.0,0.0,9.0,7.0,True,62.0,GZB,DLI,530,53,109,113,5,0,15,33,14,0,9,14,6,training_pair_candidate,21,3,3,partial
+64441,61,13,7,7,True,True,False,7.0,0.0,7.0,5.0,True,62.0,GZB,NDLS,280,40,44,44,2,0,2,7,2,0,2,7,2,training_pair_candidate,10,1,1,partial
+64443,62,13,10,10,True,True,False,10.0,0.0,10.0,8.0,True,62.0,GZB,DLI,580,58,147,152,9,0,26,62,30,0,12,25,12,training_pair_candidate,28,3,3,partial
+64445,0,0,5,5,True,True,False,5.0,0.0,5.0,3.0,True,62.0,GZB,DLI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,3,0,0,no matched pair
+64449,0,0,8,8,True,False,False,8.0,0.0,8.0,6.0,True,45.0,GZB,NDLS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,15,0,0,no matched pair
+64450,0,0,8,8,True,False,False,8.0,0.0,8.0,6.0,True,45.0,NDLS,GZB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,15,0,0,no matched pair
+64451,61,13,18,18,True,True,False,18.0,0.0,18.0,16.0,True,62.0,DLI,PNP,1098,61,806,813,9,0,1247,2476,1216,0,15,31,15,training_pair_candidate,120,91,91,partial
+64452,58,13,28,28,True,True,False,28.0,0.0,26.0,26.0,True,62.0,KKDE,DLI,1680,60,1129,1137,9,0,2889,4817,2829,0,16,28,15,training_pair_candidate,325,231,231,partial
+64453,58,13,18,18,True,True,False,18.0,0.0,18.0,16.0,True,62.0,DLI,PNP,1098,61,539,577,39,0,652,1274,778,0,13,29,12,training_pair_candidate,120,91,91,partial
+64454,19,13,28,28,True,True,False,28.0,0.0,26.0,26.0,True,62.0,KKDE,DLI,1736,62,1327,1331,4,0,3511,6684,3382,0,16,31,15,training_pair_candidate,325,231,231,partial
+64461,59,13,32,32,True,True,False,32.0,0.0,30.0,30.0,True,62.0,NZM,KKDE,1792,56,1432,1447,15,325,4948,9677,3074,1,16,28,11,training_pair_candidate,435,378,378,partial
+64462,54,13,32,32,True,True,False,32.0,0.0,30.0,30.0,True,62.0,KKDE,NZM,2046,62,1556,1558,2,0,4467,9899,4592,0,16,31,15,training_pair_candidate,435,325,325,partial
+64464,45,13,19,19,True,True,False,19.0,0.0,19.0,17.0,True,62.0,PNP,NDLS,1178,62,687,690,4,0,862,1832,847,0,16,31,15,training_pair_candidate,136,78,78,partial
+64465,58,13,29,29,True,True,False,29.0,0.0,27.0,27.0,True,62.0,NDLS,KKDE,1769,61,1453,1455,2,0,4486,7987,4163,0,16,30,15,training_pair_candidate,351,300,300,partial
+64469,43,9,19,19,True,True,False,19.0,0.0,19.0,17.0,True,45.0,NDLS,PNP,836,44,624,625,2,0,1029,2090,991,0,11,22,11,training_pair_candidate,136,105,105,partial
+64470,43,9,19,19,True,True,False,19.0,0.0,19.0,17.0,True,45.0,PNP,NDLS,855,45,513,525,12,0,655,1410,718,0,11,22,11,training_pair_candidate,136,78,78,partial
+64471,58,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,GZB,PNP,1612,62,1254,1286,33,0,3181,6632,2752,0,16,31,14,training_pair_candidate,276,231,231,partial
+64472,62,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,PNP,GZB,1612,62,1352,1355,3,0,3696,6974,3456,0,16,31,15,training_pair_candidate,276,231,231,partial
+64481,58,13,17,17,True,True,False,17.0,0.0,9.0,15.0,True,62.0,PNP,UMB,1054,62,357,376,19,0,328,836,553,0,8,22,10,training_pair_candidate,105,78,78,partial
+64482,0,0,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,UMB,KKDE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+64483,0,0,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,KKDE,UMB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+64491,0,11,11,11,True,True,False,11.0,0.0,11.0,9.0,True,54.0,PWL,NDLS,573,52,185,191,6,0,70,149,63,0,12,24,10,training_pair_candidate,36,10,10,partial
+64492,0,11,11,11,True,True,False,11.0,0.0,11.0,9.0,True,54.0,NDLS,PWL,583,53,322,329,10,0,229,439,194,0,13,27,13,training_pair_candidate,36,28,28,partial
+64501,57,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,SRE,UMB,806,62,542,545,3,0,521,1068,516,0,16,31,15,training_pair_candidate,55,36,36,partial
+64502,4,5,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,UMB,SRE,468,36,301,301,2,0,310,552,286,0,10,16,9,training_pair_candidate,55,36,36,partial
+64504,60,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,UMB,SRE,806,62,501,508,7,0,512,902,463,0,16,31,15,training_pair_candidate,55,36,36,partial
+64511,0,13,33,33,True,True,False,33.0,0.0,0.0,31.0,True,62.0,HW,AADR,2046,62,1843,1843,0,0,6960,13090,6438,0,16,31,15,training_pair_candidate,465,435,435,partial
+64513,0,13,33,33,True,True,False,33.0,0.0,0.0,31.0,True,62.0,SRE,NLDM,2046,62,1460,1462,2,0,4838,8614,4411,0,16,30,15,training_pair_candidate,465,406,406,partial
+64514,0,13,21,21,True,True,False,21.0,0.0,0.0,19.0,True,62.0,NLDM,UMB,1302,62,953,959,6,0,1539,3662,1727,0,16,31,15,training_pair_candidate,171,136,136,partial
+64515,48,13,21,21,True,True,False,21.0,0.0,0.0,19.0,True,62.0,UMB,NLDM,1302,62,1031,1034,3,0,2048,4049,1992,0,16,31,15,training_pair_candidate,171,136,136,partial
+64516,0,0,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,NLDM,UMB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,105,0,0,no matched pair
+64517,0,0,20,20,True,True,False,20.0,0.0,0.0,18.0,True,62.0,UMB,NLDM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,153,0,0,no matched pair
+64518,46,13,21,21,True,True,False,21.0,0.0,0.0,19.0,True,62.0,NLDM,UMB,1302,62,903,921,18,0,1639,3118,1565,0,16,31,15,training_pair_candidate,171,136,136,partial
+64521,62,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,UMB,LDH,868,62,602,605,3,0,662,1316,657,0,16,31,15,training_pair_candidate,66,45,45,partial
+64522,0,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,LDH,UMB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+64523,0,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,UMB,LDH,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,66,0,0,no matched pair
+64524,61,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,LDH,UMB,868,62,585,585,0,0,710,1201,675,0,16,29,15,training_pair_candidate,66,45,45,partial
+64531,56,13,17,17,True,True,False,17.0,0.0,17.0,15.0,True,62.0,DLI,PNP,1054,62,758,759,1,0,1210,2081,1064,0,16,30,15,training_pair_candidate,105,78,78,partial
+64532,0,0,17,17,True,True,False,17.0,0.0,9.0,15.0,True,62.0,UMB,PNP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,105,0,0,no matched pair
+64533,61,13,18,18,True,True,False,18.0,0.0,18.0,16.0,True,62.0,DLI,PNP,1116,62,797,803,7,0,1367,2349,1163,0,16,30,15,training_pair_candidate,120,91,91,partial
+64534,55,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,PNP,GZB,1595,61,1344,1345,1,0,3759,6906,3489,0,16,30,15,training_pair_candidate,276,253,253,partial
+64536,0,13,18,18,True,True,False,18.0,0.0,18.0,16.0,True,62.0,PNP,DLI,1116,62,740,740,0,0,1056,2004,990,0,16,31,15,training_pair_candidate,120,66,66,partial
+64541,0,0,17,17,True,True,False,17.0,0.0,9.0,15.0,True,62.0,PNP,UMB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,105,0,0,no matched pair
+64545,62,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,KKDE,UMB,357,51,87,95,11,0,9,18,17,0,5,10,8,training_pair_candidate,10,3,3,partial
+64546,61,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,UMB,KKDE,413,59,130,133,3,0,14,54,21,0,6,24,8,training_pair_candidate,10,3,3,partial
+64547,62,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,KKDE,UMB,413,59,132,135,4,0,22,48,24,0,10,22,10,training_pair_candidate,10,3,3,partial
+64548,62,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,UMB,KKDE,378,54,121,124,5,0,18,38,30,0,7,18,12,training_pair_candidate,10,3,3,partial
+64551,46,13,22,22,True,True,False,22.0,0.0,0.0,20.0,True,62.0,LDH,CIA,1365,62,1023,1030,7,0,2220,4304,1780,0,16,31,15,training_pair_candidate,190,153,153,partial
+64552,3,13,20,20,True,True,False,20.0,0.0,0.0,18.0,True,62.0,CIA,LDH,1240,62,840,855,15,0,1446,2929,1330,0,16,31,14,training_pair_candidate,153,120,120,partial
+64553,0,11,22,22,True,True,False,22.0,0.0,12.0,20.0,True,62.0,MB,GZB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,190,0,0,no matched pair
+64554,0,11,22,22,True,True,False,22.0,0.0,12.0,20.0,True,62.0,GZB,MB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,190,0,0,no matched pair
+64555,0,6,9,9,True,True,False,9.0,0.0,9.0,7.0,True,62.0,GZB,MTC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,21,0,0,no matched pair
+64556,0,6,9,9,True,True,False,9.0,0.0,9.0,7.0,True,62.0,MTC,GZB,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,21,0,0,no matched pair
+64557,0,13,28,28,True,True,False,28.0,0.0,23.0,26.0,True,62.0,DLI,SRE,1708,61,1388,1400,13,0,4172,7552,3798,0,16,30,15,training_pair_candidate,325,276,276,partial
+64558,0,13,28,28,True,True,False,28.0,0.0,23.0,26.0,True,62.0,SRE,DLI,1769,61,1406,1411,5,0,4053,8050,3681,0,16,30,14,training_pair_candidate,325,276,276,partial
+64559,57,13,28,28,True,True,False,28.0,0.0,23.0,26.0,True,62.0,DLI,SRE,1680,60,1346,1361,18,0,3622,7549,3603,0,15,30,15,training_pair_candidate,325,276,276,partial
+64560,58,13,28,28,True,True,False,28.0,0.0,23.0,26.0,True,62.0,SRE,DLI,1740,60,1437,1437,2,0,4370,8002,4117,0,16,29,15,training_pair_candidate,325,276,276,partial
+64563,0,13,31,31,True,True,False,31.0,0.0,1.0,29.0,True,62.0,RPHR,AADR,1891,61,1425,1425,0,0,4055,7871,4756,0,16,30,15,training_pair_candidate,406,378,351,partial
+64564,0,13,30,30,True,True,False,30.0,0.0,1.0,28.0,True,62.0,AADR,RPHR,1890,61,1442,1449,8,378,4456,7608,4471,2,16,29,14,training_pair_candidate,378,377,377,partial
+64565,14,13,30,30,True,True,False,30.0,0.0,0.0,28.0,True,62.0,MB,SRE,1800,60,1524,1530,6,0,5051,9299,4425,0,16,30,14,training_pair_candidate,378,325,325,partial
+64566,59,13,30,30,True,True,False,30.0,0.0,0.0,28.0,True,62.0,SRE,MB,1860,62,1589,1589,0,0,5098,9848,4633,0,16,31,15,training_pair_candidate,378,325,325,partial
+64567,42,13,20,20,True,True,False,20.0,0.0,20.0,18.0,True,62.0,BSC,TKJ,1220,61,651,664,13,0,969,1665,720,0,16,30,14,training_pair_candidate,153,78,78,partial
+64568,49,13,20,20,True,True,False,21.0,0.0,21.0,19.0,True,62.0,TKJ,BSC,1160,58,717,724,7,91,1075,2091,918,1,16,27,14,training_pair_candidate,171,132,105,partial
+64581,58,13,26,26,True,True,False,5.0,21.0,17.0,24.0,True,62.0,HRF,DLI,1619,60,1312,1314,2,0,3696,6587,3443,0,16,29,15,training_pair_candidate,276,231,231,partial
+64582,53,13,26,26,True,True,False,5.0,21.0,17.0,24.0,True,62.0,DLI,HRF,1586,61,1305,1306,1,0,3632,6552,3252,0,16,30,15,training_pair_candidate,276,231,231,partial
+64583,0,13,32,32,True,True,False,5.0,27.0,18.0,30.0,True,62.0,TDL,DLI,2046,62,1730,1731,1,0,5966,11636,5670,0,16,31,15,training_pair_candidate,435,378,378,partial
+64584,53,13,32,32,True,True,False,5.0,27.0,18.0,30.0,True,62.0,DLI,TDL,1984,62,1660,1687,29,0,5494,10945,5562,0,16,31,15,training_pair_candidate,435,378,378,partial
+64587,0,13,30,30,True,True,False,0.0,30.0,0.0,28.0,True,62.0,CNB,TDL,1860,62,1591,1595,4,0,5095,9737,4848,0,16,31,15,training_pair_candidate,378,325,325,partial
+64588,15,13,30,30,True,True,False,0.0,30.0,0.0,28.0,True,62.0,TDL,CNB,1860,62,1589,1592,4,0,4996,9852,4750,0,16,31,15,training_pair_candidate,378,325,325,partial
+64589,56,13,13,13,True,True,False,0.0,13.0,0.0,11.0,True,62.0,CNB,PHD,806,62,522,526,4,0,507,978,472,0,16,31,15,training_pair_candidate,55,36,36,partial
+64590,61,13,13,13,True,True,False,0.0,13.0,0.0,11.0,True,62.0,PHD,CNB,780,60,493,496,4,0,443,925,492,0,15,28,15,training_pair_candidate,55,36,36,partial
+64591,0,13,30,30,True,True,False,0.0,30.0,0.0,28.0,True,62.0,SFG,CNB,1860,62,1588,1591,4,0,5183,10048,4346,0,16,31,15,training_pair_candidate,378,325,325,partial
+64592,0,13,30,30,True,True,False,0.0,30.0,0.0,28.0,True,62.0,CNB,SFG,930,31,803,803,1,0,0,10000,0,0,0,31,0,training_pair_candidate,378,325,0,partial
+64593,0,13,13,13,True,True,False,0.0,13.0,0.0,11.0,True,62.0,FTP,CNB,806,62,573,575,2,0,702,1052,628,0,16,31,15,training_pair_candidate,55,36,36,partial
+64594,0,13,13,13,True,True,False,0.0,13.0,0.0,11.0,True,62.0,CNB,FTP,403,31,273,275,3,0,0,1069,0,0,0,31,0,training_pair_candidate,55,36,0,partial
+64595,0,13,20,20,True,True,False,0.0,20.0,0.0,19.0,True,62.0,DDU,SFG,651,31,516,520,4,0,0,4102,0,0,0,31,0,training_pair_candidate,171,136,0,partial
+64596,0,13,20,20,True,True,False,0.0,20.0,0.0,19.0,True,62.0,SFG,DDU,1302,62,1042,1044,2,0,2413,4022,1962,0,16,31,14,training_pair_candidate,171,136,136,partial
+64601,0,13,28,28,True,True,False,0.0,28.0,0.0,26.0,True,62.0,MKP,CNB,1512,54,1228,1230,2,0,4047,5790,3833,0,15,24,15,training_pair_candidate,325,276,276,partial
+64602,1,13,28,28,True,True,False,0.0,28.0,0.0,26.0,True,62.0,CNB,MKP,1512,54,1330,1330,0,0,4520,7175,4176,0,16,24,14,training_pair_candidate,325,300,300,partial
+64603,0,13,20,20,True,True,False,0.0,20.0,0.0,18.0,True,62.0,CNB,ETW,1200,60,846,850,4,0,1071,3481,1186,0,15,30,15,training_pair_candidate,153,136,120,partial
+64604,0,13,20,20,True,True,False,0.0,20.0,0.0,18.0,True,62.0,ETW,CNB,1140,57,823,848,25,0,1647,3006,1198,0,15,29,12,training_pair_candidate,153,120,120,partial
+64605,62,13,11,11,True,True,False,0.0,11.0,0.0,9.0,True,62.0,ETW,TDL,682,62,415,418,3,0,306,600,292,0,16,31,15,training_pair_candidate,36,21,21,partial
+64606,62,13,11,11,True,True,False,0.0,11.0,0.0,9.0,True,62.0,TDL,ETW,671,61,411,415,4,0,312,580,298,0,16,30,15,training_pair_candidate,36,21,21,partial
+64607,0,13,27,27,True,True,False,0.0,26.0,0.0,24.0,True,62.0,VGLJ,CNB,1643,62,1422,1424,4,0,4003,7843,3749,0,16,31,15,training_pair_candidate,276,253,231,partial
+64608,0,13,27,27,True,True,False,0.0,26.0,0.0,24.0,True,62.0,CNB,VGLJ,1643,62,1417,1419,2,0,4004,7738,3751,0,16,31,15,training_pair_candidate,276,253,231,partial
+64609,57,13,25,25,True,True,False,0.0,25.0,0.0,23.0,True,62.0,KURJ,VGLJ,1550,62,1160,1173,13,0,2491,5571,2428,0,16,31,15,training_pair_candidate,253,210,210,partial
+64610,52,13,25,25,True,True,False,0.0,25.0,0.0,23.0,True,62.0,VGLJ,KURJ,1550,62,1359,1360,1,0,3695,7055,3465,0,16,31,15,training_pair_candidate,253,231,231,partial
+64611,56,13,30,30,True,True,False,0.0,30.0,0.0,28.0,True,62.0,VGLJ,MKP,1860,62,1666,1666,0,702,5589,10452,4810,2,16,30,14,training_pair_candidate,378,351,351,partial
+64612,28,13,30,30,True,True,False,0.0,30.0,0.0,28.0,True,62.0,MKP,VGLJ,1860,62,1435,1447,12,0,3829,8419,3936,0,16,31,15,training_pair_candidate,378,351,351,partial
+64613,54,13,20,20,True,True,False,0.0,20.0,0.0,18.0,True,62.0,VGLJ,BNDA,1220,61,1008,1017,9,0,2025,3969,2038,0,16,30,15,training_pair_candidate,153,136,136,partial
+64614,56,13,20,20,True,True,False,0.0,20.0,0.0,18.0,True,62.0,BNDA,VGLJ,1220,61,1015,1015,0,0,2176,3872,2024,0,16,29,15,training_pair_candidate,153,136,136,partial
+64615,62,13,12,12,True,True,False,0.0,12.0,0.0,10.0,True,62.0,LAR,VGLJ,720,60,459,461,3,0,372,770,390,0,15,30,15,training_pair_candidate,45,28,28,partial
+64616,62,13,12,12,True,True,False,0.0,12.0,0.0,10.0,True,62.0,VGLJ,LAR,744,62,524,526,2,0,499,1004,469,0,16,31,15,training_pair_candidate,45,36,36,partial
+64617,61,13,7,7,True,True,False,0.0,7.0,0.0,6.0,True,62.0,BINA,LAR,480,60,173,178,7,0,54,96,46,0,15,26,14,training_pair_candidate,15,6,6,partial
+64618,38,13,7,7,True,True,False,0.0,7.0,0.0,6.0,True,62.0,LAR,BINA,496,62,223,224,1,0,88,148,68,0,16,30,13,training_pair_candidate,15,6,6,partial
+64619,0,13,21,21,True,True,False,0.0,20.0,14.0,20.0,True,62.0,IDH,BKI,1364,62,1057,1066,9,0,2170,4419,2073,0,16,31,15,training_pair_candidate,190,153,153,partial
+64620,0,13,21,21,True,True,False,0.0,20.0,14.0,20.0,True,62.0,BKI,IDH,1364,62,533,535,8,0,2277,0,2048,0,16,0,15,no_training_pairs,190,0,0,no matched pair
+64621,35,11,21,21,True,True,False,0.0,20.0,14.0,20.0,True,54.0,IDH,BKI,1188,54,471,473,4,0,2080,0,1818,0,14,0,13,no_training_pairs,190,0,0,no matched pair
+64622,22,11,21,21,True,True,False,0.0,20.0,14.0,20.0,True,54.0,BKI,IDH,1188,54,480,481,5,0,2072,0,1954,0,14,0,13,no_training_pairs,190,0,0,no matched pair
+64623,0,13,21,21,True,True,False,0.0,21.0,0.0,19.0,True,62.0,AGC,MNQ,1302,62,1043,1048,6,0,2173,4128,1995,0,16,31,15,training_pair_candidate,171,136,136,partial
+64624,0,13,21,21,True,True,False,0.0,21.0,0.0,19.0,True,62.0,MNQ,AGC,1302,62,1057,1064,7,0,2170,4229,2108,0,16,31,15,training_pair_candidate,171,153,153,partial
+64625,0,13,0,17,True,True,False,0.0,18.0,0.0,16.0,True,62.0,ETW,AGC,1116,62,731,731,0,0,1000,2024,930,0,16,31,15,training_pair_candidate,120,66,66,partial
+64626,0,13,18,18,True,True,False,0.0,18.0,0.0,16.0,True,62.0,AGC,ETW,1116,62,809,816,8,0,1224,2454,1245,0,16,31,15,training_pair_candidate,120,91,91,partial
+64627,62,13,7,7,True,True,False,0.0,7.0,0.0,5.0,True,62.0,PHD,ETW,385,55,117,119,2,0,8,63,16,0,6,26,7,training_pair_candidate,10,6,6,partial
+64628,62,13,7,7,True,True,False,0.0,7.0,0.0,5.0,True,62.0,ETW,PHD,434,62,175,177,4,0,40,85,43,0,16,30,15,training_pair_candidate,10,3,3,partial
+64629,0,13,12,12,True,True,False,0.0,12.0,0.0,10.0,True,62.0,CNB,PHD,744,62,412,416,4,0,193,810,294,0,16,30,15,training_pair_candidate,45,28,28,partial
+64630,0,13,12,12,True,True,False,0.0,12.0,0.0,10.0,True,62.0,PHD,CNB,708,59,443,445,3,0,409,741,343,0,15,29,13,training_pair_candidate,45,28,28,partial
+64631,59,13,14,14,True,True,False,0.0,14.0,0.0,12.0,True,62.0,PHD,SKB,868,62,596,615,20,0,613,1525,597,0,16,31,15,training_pair_candidate,66,55,55,partial
+64632,60,13,14,14,True,True,False,0.0,14.0,0.0,12.0,True,62.0,SKB,PHD,868,62,582,587,5,0,632,1277,554,0,16,31,15,training_pair_candidate,66,45,45,partial
+64633,55,13,17,17,True,True,False,0.0,17.0,0.0,15.0,True,62.0,GWL,ETW,1054,62,843,847,5,0,1329,2697,1310,0,16,31,15,training_pair_candidate,105,91,91,partial
+64634,10,13,17,17,True,True,False,0.0,17.0,0.0,15.0,True,62.0,ETW,GWL,1054,62,802,803,1,0,1223,2418,1149,0,16,31,15,training_pair_candidate,105,78,78,partial
+64635,57,13,0,16,True,True,False,0.0,9.0,0.0,7.0,True,62.0,GWL,KQS,976,61,0,0,1,0,0,0,0,0,0,0,0,no_accepted_pair,21,0,0,no matched pair
+64636,59,13,0,0,True,True,False,0.0,9.0,0.0,7.0,True,62.0,KQS,GWL,511,62,0,0,3,0,0,0,0,0,0,0,0,no_accepted_pair,21,0,0,no matched pair
+64637,51,13,0,16,True,True,False,0.0,9.0,0.0,7.0,True,62.0,GWL,KQS,928,58,0,0,1,0,0,0,0,0,0,0,0,no_accepted_pair,21,0,0,no matched pair
+64638,61,13,0,0,True,True,False,0.0,9.0,0.0,7.0,True,62.0,KQS,GWL,493,57,0,0,2,0,0,0,0,0,0,0,0,no_accepted_pair,21,0,0,no matched pair
+64639,0,13,0,16,True,True,False,0.0,9.0,0.0,7.0,True,62.0,GWL,KQS,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,21,0,0,no matched pair
+64640,0,13,0,0,True,True,False,0.0,9.0,0.0,7.0,True,62.0,KQS,GWL,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,21,0,0,no matched pair
+64641,51,13,17,17,True,True,False,0.0,17.0,0.0,15.0,True,62.0,GWL,ETW,1054,62,853,858,5,0,1403,2746,1303,0,16,31,15,training_pair_candidate,105,91,91,partial
+64642,50,13,17,17,True,True,False,0.0,17.0,0.0,15.0,True,62.0,ETW,GWL,1054,62,804,804,0,0,1248,2394,1170,0,16,31,15,training_pair_candidate,105,78,78,partial
+64643,49,13,14,14,True,True,False,0.0,14.0,0.0,12.0,True,62.0,GWL,BIX,854,61,648,653,7,0,738,1632,753,0,15,31,15,training_pair_candidate,66,55,55,partial
+64644,55,13,14,14,True,True,False,0.0,14.0,0.0,12.0,True,62.0,BIX,GWL,854,61,543,553,10,0,560,1163,478,0,15,31,15,training_pair_candidate,66,45,45,partial
+64645,42,13,27,27,True,True,False,0.0,28.0,0.0,26.0,True,62.0,KURJ,CNB,1617,60,1115,1146,32,0,2587,5459,2043,0,16,31,13,training_pair_candidate,302,231,231,partial
+64646,41,13,27,27,True,True,False,0.0,28.0,0.0,26.0,True,62.0,CNB,KURJ,1674,62,1340,1345,10,0,3800,6895,3491,0,16,30,15,training_pair_candidate,302,253,253,partial
+64647,0,13,14,14,True,True,False,0.0,14.0,0.0,12.0,True,62.0,KURJ,LAR,868,62,632,635,5,0,690,1499,738,0,16,31,15,training_pair_candidate,66,55,55,partial
+64648,0,13,14,14,True,True,False,0.0,14.0,0.0,12.0,True,62.0,LAR,KURJ,868,62,671,672,1,0,840,1656,805,0,16,31,15,training_pair_candidate,66,55,55,partial
+64649,0,13,6,6,True,True,False,0.0,6.0,0.0,4.0,True,62.0,MBA,KURJ,354,59,137,140,4,0,15,70,23,0,8,27,12,training_pair_candidate,6,3,3,partial
+64650,0,13,6,6,True,True,False,0.0,6.0,0.0,4.0,True,62.0,KURJ,MBA,372,62,170,171,2,0,40,75,42,0,15,27,15,training_pair_candidate,6,3,3,partial
+64651,49,13,22,22,True,True,False,22.0,0.0,0.0,20.0,True,62.0,SGDN,BRML,1342,61,963,973,10,0,1917,3605,1736,0,16,30,15,training_pair_candidate,190,153,153,partial
+64652,0,13,20,20,True,True,False,20.0,0.0,0.0,18.0,True,62.0,BRML,SGDN,1240,62,998,999,1,0,1758,3974,1909,0,16,31,15,training_pair_candidate,153,136,136,partial
+64903,59,13,27,27,True,True,False,17.0,10.0,21.0,25.0,True,62.0,MTJ,GZB,1647,61,1339,1351,12,0,3710,6949,3587,0,16,30,15,training_pair_candidate,300,253,253,partial
+64904,58,13,27,26,True,True,False,17.0,10.0,21.0,25.0,True,62.0,GZB,MTJ,1594,59,1216,1230,16,0,3612,6057,2745,0,16,29,14,training_pair_candidate,300,253,253,partial
+64905,61,13,21,21,True,True,False,11.0,10.0,15.0,19.0,True,62.0,MTJ,NDLS,1281,61,887,889,2,0,1627,2941,1517,0,16,30,15,training_pair_candidate,171,105,105,partial
+64906,58,13,17,17,True,True,False,17.0,0.0,17.0,15.0,True,62.0,GZB,PWL,1020,60,589,599,10,0,794,1184,1184,0,13,30,15,training_pair_candidate,105,91,91,partial
+64908,0,13,14,14,True,True,False,14.0,0.0,14.0,12.0,True,62.0,SSB,BVH,915,61,350,358,8,0,214,545,180,0,14,31,13,training_pair_candidate,66,45,45,partial
+64910,56,13,26,25,True,True,False,16.0,10.0,20.0,24.0,True,62.0,SSB,MTJ,1430,55,914,934,20,0,1851,3789,1821,0,15,27,13,training_pair_candidate,276,228,224,partial
+64912,55,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,JIND,NDLS,1612,62,1165,1171,7,0,2597,5301,2606,0,16,31,15,training_pair_candidate,276,190,190,partial
+64915,6,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,NDLS,JIND,1560,60,1264,1274,10,0,3249,6266,3172,0,15,30,15,training_pair_candidate,276,231,231,partial
+64931,50,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,DLI,JIND,1586,61,967,1004,39,78,1294,4565,2325,1,14,29,15,training_pair_candidate,276,229,209,partial
+64932,53,13,26,26,True,True,False,26.0,0.0,26.0,24.0,True,62.0,JIND,DLI,1560,60,1122,1122,1,0,2682,5055,2497,0,16,29,15,training_pair_candidate,276,190,190,partial
+64955,61,13,8,8,True,True,False,0.0,8.0,0.0,6.0,True,62.0,AGC,TDL,496,62,199,204,5,0,66,109,50,0,16,31,15,training_pair_candidate,15,6,6,partial
+64956,52,13,0,7,True,True,False,0.0,8.0,0.0,6.0,True,62.0,TDL,AGC,480,60,97,97,0,0,9,17,7,0,9,17,7,training_pair_candidate,15,1,1,partial
+64957,27,13,19,19,True,True,False,1.0,18.0,5.0,17.0,True,62.0,AGC,PWL,1178,62,878,882,4,0,1525,2985,1328,0,16,31,15,training_pair_candidate,136,105,105,partial
+64958,58,13,19,19,True,True,False,1.0,18.0,5.0,17.0,True,62.0,PWL,AGC,1178,62,828,836,8,0,1306,2531,1311,0,16,31,15,training_pair_candidate,136,91,91,partial
+65117,45,13,19,19,True,True,False,19.0,0.0,0.0,18.0,True,62.0,GCT,PYGS,1970,62,964,964,6,0,1688,3719,1626,0,16,31,15,training_pair_candidate,153,120,120,partial
+69157,0,13,16,16,True,True,False,0.0,15.0,7.0,14.0,True,62.0,BXN,JAB,992,62,646,652,6,0,753,1581,724,0,16,31,15,training_pair_candidate,91,55,55,partial
+69158,8,13,16,16,True,True,False,0.0,15.0,7.0,14.0,True,62.0,JAB,BXN,928,58,593,595,2,0,754,1327,670,0,15,29,14,training_pair_candidate,91,55,55,partial
+69159,0,13,25,25,True,True,False,0.0,15.0,20.0,23.0,True,62.0,BXN,AWR,1652,59,1209,1216,7,0,3244,5517,3075,0,16,28,15,training_pair_candidate,253,210,210,partial
+69160,0,13,16,16,True,True,False,0.0,7.0,11.0,14.0,True,62.0,DEEG,BXN,1178,62,485,495,20,0,467,931,379,0,16,31,15,training_pair_candidate,91,65,54,partial
+74001,56,9,18,18,True,True,False,17.0,0.0,18.0,16.0,True,62.0,DLI,RE,810,45,601,603,2,0,910,1902,930,0,11,23,11,training_pair_candidate,120,91,91,partial
+74002,57,13,18,18,True,True,False,17.0,0.0,18.0,16.0,True,62.0,RE,DLI,1178,62,845,845,1,0,1380,2667,1302,0,16,31,15,training_pair_candidate,120,91,91,partial
+74003,53,13,18,18,True,True,False,17.0,0.0,18.0,16.0,True,62.0,DLI,RE,1098,61,802,811,13,0,1193,2557,1285,0,14,30,15,training_pair_candidate,120,91,91,partial
+74004,58,10,18,18,True,True,False,17.0,0.0,18.0,16.0,True,62.0,RE,DLI,855,45,585,586,1,0,955,1833,857,0,12,21,11,training_pair_candidate,120,91,91,partial
+74011,51,13,17,17,True,True,False,17.0,0.0,17.0,15.0,True,62.0,DLI,ROK,1054,62,662,677,15,45,830,1645,807,1,16,30,15,training_pair_candidate,105,78,78,partial
+74012,53,13,17,17,True,True,False,17.0,0.0,17.0,15.0,True,62.0,ROK,DLI,1054,62,581,584,6,0,584,1339,621,0,16,31,15,training_pair_candidate,105,55,55,partial
+74013,54,13,9,9,True,True,False,9.0,0.0,2.0,8.0,True,62.0,ROK,HNS,350,35,102,108,8,0,10,82,82,0,1,12,9,training_pair_candidate,28,15,15,partial
+74014,52,13,9,9,True,True,False,9.0,0.0,2.0,8.0,True,62.0,HNS,ROK,180,18,34,37,4,0,3,24,3,0,1,7,1,training_pair_candidate,28,9,3,partial
+74015,50,11,17,17,True,True,False,16.0,0.0,17.0,15.0,True,54.0,RE,JIND,918,54,694,695,1,0,1042,2071,1000,0,14,27,13,training_pair_candidate,105,78,78,partial
+74016,51,11,17,17,True,True,False,16.0,0.0,17.0,15.0,True,54.0,JIND,RE,918,54,674,681,7,0,970,1966,961,0,14,27,13,training_pair_candidate,105,78,78,partial
+74017,45,11,8,8,True,True,False,7.0,0.0,8.0,6.0,True,54.0,RE,ROK,432,54,212,212,0,0,78,162,72,0,14,27,13,training_pair_candidate,15,6,6,partial
+74018,53,11,8,8,True,True,False,7.0,0.0,8.0,6.0,True,54.0,ROK,RE,432,54,201,203,2,0,60,140,75,0,14,27,13,training_pair_candidate,15,6,6,partial
+74019,45,11,14,14,True,True,False,14.0,0.0,14.0,12.0,True,54.0,SNP,JIND,756,54,462,472,10,0,464,876,443,0,14,27,13,training_pair_candidate,66,36,36,partial
+74020,43,11,14,14,True,True,False,14.0,0.0,14.0,12.0,True,54.0,JIND,SNP,714,51,420,426,6,0,491,726,473,0,13,22,12,training_pair_candidate,66,45,45,partial
+74021,0,13,38,38,True,True,False,38.0,0.0,30.0,36.0,True,62.0,DLI,SRE,2318,61,2013,2019,7,0,8636,16331,7678,0,16,31,14,training_pair_candidate,630,561,561,partial
+74022,0,13,25,25,True,True,False,25.0,0.0,25.0,23.0,True,62.0,SMQL,DLI,1550,62,1153,1163,10,0,2621,5178,2467,0,16,31,15,training_pair_candidate,253,210,210,partial
+74023,0,13,25,25,True,True,False,24.0,0.0,24.0,22.0,True,62.0,DLI,SMQL,1487,62,1214,1221,8,0,2947,5597,2811,0,16,31,15,training_pair_candidate,231,190,190,partial
+74024,46,13,38,38,True,True,False,38.0,0.0,30.0,36.0,True,62.0,SRE,DLI,2379,61,2128,2132,4,0,9458,17752,8860,0,16,30,15,training_pair_candidate,630,595,595,partial
+74029,49,11,14,14,True,True,False,14.0,0.0,14.0,12.0,True,54.0,SNP,JIND,756,54,404,422,18,0,301,712,395,0,14,27,13,training_pair_candidate,66,36,36,partial
+74030,27,11,14,14,True,True,False,14.0,0.0,14.0,12.0,True,54.0,JIND,SNP,756,54,378,396,18,0,362,546,344,0,14,27,13,training_pair_candidate,66,45,45,partial
+74032,52,11,11,11,True,True,False,11.0,0.0,11.0,9.0,True,54.0,FN,DEE,636,53,243,251,9,0,122,214,148,0,13,24,13,training_pair_candidate,36,21,21,partial
+74033,0,0,11,11,True,False,False,11.0,0.0,11.0,9.0,True,54.0,DEE,FN,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,36,0,0,no matched pair
+74036,0,0,11,11,True,False,False,11.0,0.0,11.0,9.0,True,54.0,FN,DEE,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,36,0,0,no matched pair
+74037,0,11,11,11,True,True,False,11.0,0.0,11.0,9.0,True,54.0,DEE,FN,583,53,267,272,5,0,191,296,156,0,13,25,11,training_pair_candidate,36,21,21,partial
+74039,53,11,7,7,True,True,False,7.0,0.0,7.0,5.0,True,54.0,SNP,JIND,432,54,160,160,0,0,42,79,37,0,14,27,13,training_pair_candidate,10,3,3,partial
+74040,51,11,7,7,True,True,False,7.0,0.0,7.0,5.0,True,54.0,JIND,SNP,378,54,178,179,2,0,53,110,57,0,12,26,13,training_pair_candidate,10,6,6,partial
+74301,49,10,7,7,True,True,False,7.0,0.0,0.0,5.0,True,53.0,SHTS,MB,238,34,58,58,1,0,7,12,8,0,5,10,4,training_pair_candidate,10,3,3,partial
+74302,45,10,7,7,True,True,False,7.0,0.0,0.0,5.0,True,53.0,MB,SHTS,376,47,98,100,2,0,21,71,13,0,4,17,4,training_pair_candidate,10,6,6,partial
+74303,51,11,7,7,True,True,False,7.0,0.0,0.0,5.0,True,53.0,SHTS,MB,203,29,44,45,1,0,2,11,1,0,2,11,1,training_pair_candidate,10,1,1,partial
+74304,43,11,7,7,True,True,False,7.0,0.0,0.0,5.0,True,53.0,MB,SHTS,424,53,172,172,0,0,52,110,58,0,11,23,13,training_pair_candidate,10,6,6,partial
+74602,53,11,5,5,True,True,False,5.0,0.0,0.0,3.0,True,54.0,TTO,BEAS,12,2,3,3,0,0,1,0,0,0,1,0,0,no_training_pairs,3,0,0,no matched pair
+74604,53,11,5,5,True,True,False,5.0,0.0,0.0,3.0,True,54.0,TTO,BEAS,24,4,3,3,0,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+74606,53,11,5,5,True,True,False,5.0,0.0,0.0,3.0,True,54.0,TTO,BEAS,24,4,3,5,2,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+74608,54,11,5,5,True,True,False,5.0,0.0,0.0,3.0,True,54.0,TTO,BEAS,18,3,2,3,2,0,0,0,0,0,0,0,0,no_accepted_pair,3,0,0,no matched pair
+74613,58,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,BDGM,BRML,42,7,9,9,0,0,0,3,0,0,0,3,0,training_pair_candidate,6,1,0,partial
+74614,34,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,BRML,BAHL,1026,57,737,743,6,0,748,2529,1172,0,12,30,15,training_pair_candidate,120,105,104,partial
+74615,43,13,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,BAHL,BRML,986,58,707,713,6,0,873,2161,952,0,12,31,15,training_pair_candidate,105,78,78,partial
+74617,45,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,BAHL,BDGM,754,58,423,436,13,0,347,812,358,0,12,30,15,training_pair_candidate,55,45,45,partial
+74618,52,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,BRML,BDGM,102,17,21,21,0,0,1,5,0,0,1,4,0,training_pair_candidate,6,3,0,partial
+74619,61,13,20,20,True,True,False,20.0,0.0,0.0,18.0,True,62.0,SGDN,BRML,1240,62,808,815,7,0,1177,2670,1121,0,16,31,15,training_pair_candidate,153,120,119,partial
+74620,0,13,21,21,True,True,False,21.0,0.0,0.0,19.0,True,62.0,BRML,SGDN,1302,62,1075,1081,6,0,2057,4573,2225,0,16,31,15,training_pair_candidate,171,153,153,partial
+74621,59,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,BDGM,BRML,138,23,30,30,0,0,4,2,3,0,4,2,3,training_pair_candidate,6,1,1,partial
+74622,56,13,17,17,True,True,False,17.0,0.0,0.0,15.0,True,31.0,BRML,BAHL,1003,59,655,669,15,0,758,1982,790,0,13,31,15,training_pair_candidate,105,91,91,partial
+74623,0,13,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,BAHL,BRML,1020,60,626,636,10,0,664,1777,714,0,13,31,15,training_pair_candidate,105,78,78,partial
+74624,6,0,7,7,True,False,False,7.0,0.0,0.0,5.0,True,62.0,BRML,BDGM,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,10,0,0,no matched pair
+74625,56,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,BAHL,BRML,1121,59,633,664,31,0,549,2080,681,0,14,30,15,training_pair_candidate,136,105,101,partial
+74626,0,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,BRML,BAHL,1044,58,627,637,10,0,525,1926,745,0,12,31,15,training_pair_candidate,120,105,101,partial
+74628,0,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,BDGM,BAHL,793,61,515,524,10,0,418,1153,472,0,15,30,15,training_pair_candidate,55,45,45,partial
+74630,59,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,BRML,BDGM,126,21,32,33,1,0,1,6,8,0,1,4,4,training_pair_candidate,6,3,3,partial
+74631,0,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,BDGM,BRML,258,43,55,56,1,0,1,13,6,0,1,13,6,training_pair_candidate,6,1,1,partial
+74632,0,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,BRML,BDGM,216,36,57,59,2,0,6,12,5,0,3,9,4,training_pair_candidate,6,3,3,partial
+74641,61,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,JUC,ASR,671,61,355,360,5,0,257,455,243,0,15,29,14,training_pair_candidate,36,21,21,partial
+74644,61,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,ASR,JUC,495,45,173,180,7,0,49,225,117,0,5,20,8,training_pair_candidate,36,21,21,partial
+74645,62,0,22,22,True,True,False,22.0,0.0,0.0,20.0,True,62.0,UMB,JUC,1364,62,1068,1073,5,0,2249,4286,2195,0,16,31,15,training_pair_candidate,190,153,153,partial
+74646,62,0,21,21,True,True,False,21.0,0.0,0.0,19.0,True,62.0,JUC,UMB,1302,62,804,817,13,0,1067,2748,1323,0,16,31,15,training_pair_candidate,171,136,136,partial
+74651,62,13,8,8,True,True,False,8.0,0.0,0.0,6.0,True,62.0,ASR,DBNK,264,33,86,86,0,0,19,51,33,0,4,13,7,training_pair_candidate,15,6,6,partial
+74652,60,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,DBNK,VKA,14,2,2,3,1,0,0,0,0,0,0,0,0,no_accepted_pair,10,0,0,no matched pair
+74653,61,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,VKA,DBNK,35,5,0,0,1,0,0,0,0,0,0,0,0,no_accepted_pair,10,0,0,no matched pair
+74654,61,13,8,8,True,True,False,8.0,0.0,0.0,6.0,True,62.0,DBNK,ASR,40,5,6,6,0,0,0,1,1,0,0,1,1,training_pair_candidate,15,1,0,partial
+74655,60,13,8,8,True,True,False,8.0,0.0,0.0,6.0,True,62.0,ASR,DBNK,208,26,51,55,5,0,14,24,9,0,4,9,3,training_pair_candidate,15,6,6,partial
+74656,60,12,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,DBNK,VKA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+74657,61,12,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,VKA,DBNK,21,3,3,3,0,0,0,0,0,0,0,0,0,no_accepted_pair,10,0,0,no matched pair
+74658,61,13,8,8,True,True,False,8.0,0.0,0.0,6.0,True,62.0,DBNK,ASR,16,2,2,2,0,0,0,0,0,0,0,0,0,no_accepted_pair,15,0,0,no matched pair
+74661,60,13,4,4,True,True,False,4.0,0.0,0.0,2.0,True,62.0,ASR,ATT,32,8,1,1,0,0,0,0,0,0,0,0,0,no_accepted_pair,1,0,0,no matched pair
+74662,62,13,4,4,True,False,False,4.0,0.0,0.0,2.0,True,62.0,ATT,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+74663,61,13,4,4,True,True,False,4.0,0.0,0.0,2.0,True,62.0,ASR,ATT,4,1,0,0,0,0,0,0,0,0,0,0,0,no_accepted_pair,1,0,0,no matched pair
+74664,61,13,4,4,True,False,False,4.0,0.0,0.0,2.0,True,62.0,ATT,ASR,0,0,0,0,0,0,0,0,0,0,0,0,0,no_source_file,1,0,0,no matched pair
+74671,6,13,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,ASR,PTK,1037,61,711,712,5,0,1045,1855,967,0,16,29,15,training_pair_candidate,105,66,66,partial
+74672,25,0,17,17,True,True,False,17.0,0.0,0.0,15.0,True,62.0,PTK,ASR,697,41,328,340,13,0,521,306,460,0,16,10,15,training_pair_candidate,105,75,75,partial
+74673,6,13,16,16,True,True,False,16.0,0.0,0.0,14.0,True,62.0,VKA,PTK,944,59,460,479,19,0,385,1027,503,0,15,26,13,training_pair_candidate,91,55,55,partial
+74674,52,13,16,16,True,True,False,16.0,0.0,0.0,14.0,True,62.0,PTK,VKA,944,59,461,471,10,0,314,971,669,0,15,26,15,training_pair_candidate,91,78,78,partial
+74675,42,0,16,16,True,True,False,16.0,0.0,0.0,14.0,True,62.0,ASR,PTK,688,43,444,449,5,55,818,517,741,1,16,12,14,training_pair_candidate,91,55,55,partial
+74676,1,13,16,16,True,True,False,16.0,0.0,0.0,14.0,True,62.0,PTK,ASR,976,61,579,591,12,0,620,1306,752,0,14,29,16,training_pair_candidate,91,66,66,partial
+74681,60,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,KEMK,ASR,384,32,63,66,3,0,9,25,15,0,4,8,5,training_pair_candidate,36,13,9,partial
+74682,61,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,ASR,KEMK,529,48,186,194,9,0,62,219,81,0,6,23,10,training_pair_candidate,36,21,21,partial
+74683,57,13,10,10,True,True,False,10.0,0.0,0.0,8.0,True,62.0,KEMK,BGTN,154,14,27,27,0,0,8,13,1,0,3,2,1,training_pair_candidate,28,12,1,partial
+74684,58,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,ASR,KEMK,627,57,233,245,13,0,123,251,125,0,13,24,12,training_pair_candidate,36,21,21,partial
+74685,59,13,10,10,True,True,False,10.0,0.0,0.0,8.0,True,62.0,KEMK,BGTN,176,16,38,39,1,0,3,18,21,0,1,3,3,training_pair_candidate,28,12,12,partial
+74686,59,13,10,10,True,True,False,10.0,0.0,0.0,8.0,True,62.0,BGTN,KEMK,160,16,38,40,2,0,9,25,8,0,2,7,2,training_pair_candidate,28,13,7,partial
+74687,60,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,KEMK,ASR,132,11,18,20,2,0,1,9,0,0,1,3,0,training_pair_candidate,36,8,0,partial
+74688,60,13,10,10,True,True,False,10.0,0.0,0.0,8.0,True,62.0,BGTN,KEMK,331,33,86,89,3,0,31,42,49,0,5,7,8,training_pair_candidate,28,15,15,partial
+74692,62,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,QDN,ASR,324,54,82,83,1,0,4,17,4,0,4,17,4,training_pair_candidate,6,1,1,partial
+74901,40,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,JUC,PTK,1116,62,802,810,8,0,1258,2560,1126,0,16,31,15,training_pair_candidate,120,91,91,partial
+74902,26,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,PTK,JUC,1178,62,727,740,13,0,930,2321,837,0,16,31,15,training_pair_candidate,120,105,105,partial
+74903,11,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,JUC,PTK,1116,62,726,736,12,0,978,2299,968,0,16,30,14,training_pair_candidate,120,91,91,partial
+74904,15,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,PTK,JUC,1140,60,678,693,15,0,1024,1785,949,0,16,29,15,training_pair_candidate,120,105,105,partial
+74906,59,13,18,18,True,True,False,19.0,0.0,0.0,17.0,True,62.0,MCTM,PTK,1159,61,777,787,11,0,1069,2349,1209,0,16,30,15,training_pair_candidate,136,91,91,partial
+74907,62,13,18,18,True,True,False,19.0,0.0,0.0,17.0,True,62.0,PTK,MCTM,1159,61,820,829,10,0,1288,2591,1302,0,15,31,15,training_pair_candidate,136,105,105,partial
+74909,55,13,0,18,True,True,False,19.0,0.0,0.0,17.0,True,62.0,PTK,MCTM,1178,62,846,860,14,0,1320,2758,1431,0,16,31,15,training_pair_candidate,136,105,105,partial
+74910,4,13,18,18,True,True,False,19.0,0.0,0.0,17.0,True,62.0,MCTM,PTK,1159,61,831,834,4,0,1391,2558,1312,0,16,30,15,training_pair_candidate,136,91,91,partial
+74913,58,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,HSX,JUC,364,52,102,106,5,0,18,28,18,0,8,15,8,training_pair_candidate,10,3,3,partial
+74914,58,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,JUC,HSX,427,61,163,166,4,0,32,81,27,0,16,30,15,training_pair_candidate,10,3,3,partial
+74915,61,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,HSX,JUC,420,60,118,121,3,0,23,38,17,0,11,18,10,training_pair_candidate,10,3,3,partial
+74916,60,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,JUC,HSX,427,61,143,146,4,0,25,63,20,0,12,27,12,training_pair_candidate,10,3,3,partial
+74917,60,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,HSX,JUC,434,62,155,159,7,0,24,66,36,0,12,29,15,training_pair_candidate,10,3,3,partial
+74918,62,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,JUC,HSX,427,61,150,158,9,0,26,67,31,0,13,27,14,training_pair_candidate,10,3,3,partial
+74919,60,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,HSX,JUC,385,55,93,94,1,0,14,23,13,0,6,13,8,training_pair_candidate,10,3,3,partial
+74920,0,0,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,JUC,HSX,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+74923,1,1,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,HSX,JUC,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,10,0,0,no matched pair
+74924,59,13,7,7,True,True,False,7.0,0.0,0.0,5.0,True,62.0,JUC,HSX,392,56,117,119,4,0,17,49,19,0,8,22,11,training_pair_candidate,10,3,3,partial
+74931,10,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,JUC,FZR,1116,62,848,857,9,0,1318,2970,1265,0,16,31,15,training_pair_candidate,120,105,105,partial
+74932,16,1,15,15,True,True,False,15.0,0.0,0.0,13.0,True,62.0,FZR,JUC,285,19,71,73,3,0,88,0,83,0,5,0,8,no_training_pairs,78,0,0,no matched pair
+74933,58,13,0,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,JUC,FZR,1116,62,798,820,22,0,1326,2508,1117,0,16,31,15,training_pair_candidate,120,105,105,partial
+74934,55,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,FZR,JUC,1116,62,406,429,23,0,220,999,316,0,13,31,13,training_pair_candidate,120,91,88,partial
+74935,51,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,JUC,FZR,1098,61,900,901,1,0,1614,3049,1532,0,16,30,15,training_pair_candidate,120,105,105,partial
+74936,51,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,FZR,JUC,1116,62,865,865,2,0,1455,2795,1352,0,16,31,15,training_pair_candidate,120,91,91,partial
+74937,28,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,JUC,FZR,1116,62,706,737,32,0,872,2374,947,0,15,31,14,training_pair_candidate,120,105,105,partial
+74938,58,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,FZR,JUC,1116,62,811,825,15,0,1295,2436,1273,0,16,31,15,training_pair_candidate,120,91,91,partial
+74939,30,0,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,JUC,FZR,406,29,278,285,9,0,648,0,625,0,14,0,15,no_training_pairs,66,0,0,no matched pair
+74940,50,13,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,FZR,JUC,1116,62,828,834,8,0,1272,2647,1311,0,15,31,15,training_pair_candidate,120,91,91,partial
+74941,62,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,NRO,JUC,36,6,5,5,0,0,0,0,1,0,0,0,1,no_training_pairs,6,0,0,no matched pair
+74942,61,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,JUC,NRO,192,32,50,51,2,0,3,8,5,0,3,8,5,training_pair_candidate,6,1,1,partial
+74943,57,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,NRO,JUC,48,8,10,11,1,0,0,0,2,0,0,0,2,no_training_pairs,6,0,0,no matched pair
+74944,62,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,JUC,NRO,114,19,22,23,1,0,0,3,1,0,0,3,1,training_pair_candidate,6,1,1,partial
+74945,60,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,NRO,JUC,126,21,27,28,1,0,0,2,4,0,0,2,4,training_pair_candidate,6,1,1,partial
+74946,59,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,JUC,NRO,222,37,50,50,0,0,2,8,3,0,2,8,3,training_pair_candidate,6,1,1,partial
+74947,60,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,NRO,JUC,204,34,48,50,2,0,3,7,3,0,3,7,3,training_pair_candidate,6,1,1,partial
+74948,59,13,6,6,True,True,False,6.0,0.0,0.0,4.0,True,62.0,JUC,NRO,90,15,19,20,2,0,0,1,1,0,0,1,1,training_pair_candidate,6,1,1,partial
+74951,5,9,14,14,True,True,False,15.0,0.0,0.0,13.0,True,62.0,JJJ,PGW,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,68,0,0,no matched pair
+74952,28,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,JUC,NSS,594,54,151,158,7,0,28,103,86,0,9,19,12,training_pair_candidate,36,15,15,partial
+74953,59,13,11,11,True,True,False,11.0,0.0,0.0,9.0,True,62.0,NSS,JUC,308,28,71,73,2,0,1,68,15,0,1,12,4,training_pair_candidate,36,15,9,partial
+74954,3,9,14,14,True,True,False,15.0,0.0,0.0,13.0,True,62.0,PGW,JJJ,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,68,0,0,no matched pair
+74961,37,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,LDH,FZR,1178,62,921,922,4,0,1651,3197,1533,0,16,31,15,training_pair_candidate,136,105,105,partial
+74962,43,13,0,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,FZR,LDH,1178,62,891,899,10,0,1569,2951,1449,0,16,31,15,training_pair_candidate,136,105,105,partial
+74963,20,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,LDH,FZR,1178,62,905,906,2,0,1637,3041,1533,0,16,31,15,training_pair_candidate,136,105,105,partial
+74964,4,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,FZR,LDH,1178,62,777,792,16,0,1175,2327,1103,0,16,31,15,training_pair_candidate,136,105,105,partial
+74965,53,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,LDH,LNK,574,41,176,185,9,0,101,225,127,0,8,15,7,training_pair_candidate,66,45,45,partial
+74966,8,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,LNK,LDH,392,28,69,70,1,0,13,63,3,0,3,14,1,training_pair_candidate,66,12,3,partial
+74967,57,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,LDH,LNK,266,19,49,52,3,0,5,56,6,0,4,7,1,training_pair_candidate,66,26,6,partial
+74968,59,13,12,12,True,True,False,12.0,0.0,0.0,10.0,True,62.0,LNK,PHR,276,23,53,60,7,0,7,30,17,0,2,8,2,training_pair_candidate,45,6,6,partial
+74969,57,13,12,12,True,True,False,12.0,0.0,0.0,10.0,True,62.0,PHR,LNK,312,26,67,68,1,0,31,50,17,0,4,8,2,training_pair_candidate,45,24,13,partial
+74970,20,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,LNK,LDH,350,25,69,73,4,0,24,21,62,0,4,6,5,training_pair_candidate,66,10,10,partial
+74971,53,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FZR,FKA,854,61,574,581,8,0,537,1275,641,0,15,31,15,training_pair_candidate,66,45,45,partial
+74972,5,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FKA,FZR,868,62,482,499,18,0,359,945,438,0,16,31,15,training_pair_candidate,66,45,45,partial
+74973,8,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FZR,FKA,868,62,546,556,11,0,478,1208,530,0,16,31,15,training_pair_candidate,66,45,45,partial
+74974,56,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FKA,FZR,868,62,575,584,10,0,615,1206,591,0,16,31,15,training_pair_candidate,66,45,45,partial
+74975,1,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FZR,FKA,854,61,578,587,9,0,572,1289,646,0,15,31,15,training_pair_candidate,66,45,45,partial
+74976,58,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FKA,FZR,868,62,548,569,22,0,551,1117,530,0,16,31,15,training_pair_candidate,66,45,45,partial
+74977,56,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FZR,FKA,854,61,596,600,4,0,667,1294,652,0,16,30,15,training_pair_candidate,66,45,45,partial
+74978,5,13,14,14,True,True,False,14.0,0.0,0.0,12.0,True,62.0,FKA,FZR,854,61,415,442,27,0,318,643,395,0,16,31,14,training_pair_candidate,66,45,45,partial
+74981,0,1,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,KKP,FKA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,55,0,0,no matched pair
+74982,53,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,FKA,KKP,806,62,377,397,21,0,276,512,318,0,15,28,15,training_pair_candidate,55,36,36,partial
+74983,61,13,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,KKP,FKA,806,62,408,431,23,0,346,608,355,0,16,30,15,training_pair_candidate,55,45,45,partial
+74984,1,0,13,13,True,True,False,13.0,0.0,0.0,11.0,True,62.0,FKA,KKP,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,55,0,0,no matched pair
+74985,28,13,0,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,BTI,FKA,1178,62,881,896,15,0,1415,3103,1465,0,16,31,15,training_pair_candidate,136,120,120,partial
+74986,0,1,18,18,True,True,False,18.0,0.0,0.0,16.0,True,62.0,FKA,BTI,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,120,0,0,no matched pair
+74987,0,0,15,15,True,True,False,15.0,0.0,0.0,13.0,True,62.0,BTI,FKA,0,0,0,0,0,0,0,0,0,0,0,0,0,no_retained_winter_rows,78,0,0,no matched pair
+74988,55,13,19,19,True,True,False,19.0,0.0,0.0,17.0,True,62.0,FKA,BTI,1178,62,884,906,22,0,1558,2908,1522,0,16,31,15,training_pair_candidate,136,120,120,partial
+74991,56,0,25,25,True,True,False,25.0,0.0,0.0,23.0,True,62.0,UMB,DLPC,1550,62,1274,1283,9,0,3287,6372,2923,0,16,31,15,training_pair_candidate,253,210,210,partial
+74992,25,0,24,24,True,True,False,24.0,0.0,0.0,22.0,True,62.0,DLPC,UMB,1488,62,1018,1021,3,0,1875,4117,2128,0,16,31,15,training_pair_candidate,231,190,188,partial
