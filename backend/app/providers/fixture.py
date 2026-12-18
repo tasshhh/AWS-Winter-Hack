@@ -81,6 +81,7 @@ class UnavailableWeatherProvider:
                 mode="live",
                 source="none",
                 freshness="fetched",
-                warning="Live weather integration is not enabled; no weather data is shown.",
+                warning="Weather information is not available right now.",
+                detail="Live weather integration is not enabled.",
             ),
         )

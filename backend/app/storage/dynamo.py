@@ -420,6 +420,13 @@ class DynamoAlertStore:
         history = [{**a, "at": datetime.fromisoformat(a["at"])} for a in data.get("history", [])]
         return prev, history, int(item.get("version", 0))
 
+    def history(self, session_id: str) -> list:
+        item = self.table.get_item(Key={"pk": f"TRACK#{session_id}", "sk": "ALERTS"}, ConsistentRead=True).get("Item")
+        return list(self._decode(item)[1])
+
+    def forget(self, session_id: str) -> None:
+        self.table.delete_item(Key={"pk": f"TRACK#{session_id}", "sk": "ALERTS"})
+
     def evaluate(self, session_id: str, current: Notified, message: str, at: datetime):
         key = {"pk": f"TRACK#{session_id}", "sk": "ALERTS"}
         conflict = self.table.meta.client.exceptions.ConditionalCheckFailedException

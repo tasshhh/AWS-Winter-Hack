@@ -284,7 +284,8 @@ delays are returned separately.
 - Deduplication is server-side per session: alert on level change; while elevated, re-alert if the probability moves
   by 10+ points (when a probability exists) or the margin moves by 15+ minutes (heuristic-only). Do not add your own.
 - `message` is passenger-ready text. It never mentions models or methods; do not add any.
-- `unknown` outcomes never raise an alert.
+- `unknown` outcomes never raise a **new** alert, but the existing history is **kept**: `alerts.recent` still lists earlier
+  alerts (with `new: []`), so an alert the passenger already saw does not vanish when the risk later cannot be assessed.
 
 ## 5. Session IDs
 
@@ -295,9 +296,33 @@ delays are returned separately.
 - New journey or changed inputs: `DELETE` the old session (best effort), then `POST` a new one.
 - On **404 `tracking_session_not_found`** (expired, or the backend restarted: sessions are in memory for now) POST
   again with the stored body. One alert may repeat in that case; that is expected.
-- Unsupported journeys are not stored: the POST returns 200 with `assessment.supported: false` and a throwaway
-  `session_id`; do not persist it.
+- Unsupported journeys are not stored: the POST returns 200 with `assessment.supported: false`, a throwaway
+  `session_id` and `monitoring: {state: "final", reason: "unsupported", session_closed: true}`; do not persist it.
+- **Failed creation leaves nothing behind.** If the first assessment fails (503, 500, anything), the session is deleted
+  before the error is returned, so there is no `session_id` to keep and nothing is polled later. Just retry the POST.
 - One-off `POST /api/v1/predictions` without `session_id` is stateless (every elevated level alerts). Prefer tracking.
+
+### 5.1 Stopping rule: `monitoring` (new, additive)
+
+Every tracking response (`POST` and `GET`) now has `monitoring: {state, reason, final_by, session_closed}`. **The server
+decides when tracking ends; do not infer it.** When `state == "final"` the backend has already closed the session
+(`session_closed: true`; it consumes no more railway quota). Stop polling, **keep and keep showing the last result**
+you hold, and do not delete or recreate the session. A later `GET` of a closed session returns 404, which you should
+treat as "finished", not as an error, if you already hold a `final` result.
+
+| `state` | `reason` | When |
+|---|---|---|
+| `active` | `journey_in_progress` | Destination not reached yet |
+| `active` | `connection_uncertain` | Primary train arrived (or the connecting train apparently left) but the connection outcome is not established. Bounded: `final_by` says when monitoring will end at the latest |
+| `final` | `journey_completed` | Destination reached, no commitment |
+| `final` | `commitment_assessed` | Destination reached, personal commitment has its final outcome (`feasible` / `infeasible`) |
+| `final` | `connection_outcome_established` | The connecting train's departure was **observed** and the outcome is settled (`feasible` / `infeasible` / `missed`) |
+| `final` | `monitoring_window_ended` | Connection still uncertain when the window ran out (`FOG_MONITOR_WINDOW_MIN`, default 60 min, measured from the later of the connecting departure and the primary arrival). Show the last result with its "could not be confirmed" wording |
+| `final` | `unsupported` | Journey cannot be assessed |
+
+Manual stop: `DELETE /api/v1/tracking/{id}` cancels the session and its alert state on the backend (204, idempotent).
+Existing fields are unchanged, so this is not a breaking change; ignoring `monitoring` keeps the old behaviour except that
+a finished session now returns 404 on the next refresh.
 
 ## 6. Updates, refresh and errors
 
@@ -320,7 +345,17 @@ delays are returned separately.
 | 500 | `internal_error` | Generic message only |
 
 - **200 with `supported: false`** is not an error: `unsupported_reason.code` is `unsupported_train`,
-  `station_not_on_route` or `invalid_direction` (destination not after boarding). No prediction is ever fabricated.
+  `station_not_on_route`, `invalid_direction` (destination not after boarding) or **`destination_not_covered`** (the
+  train is supported but we give no predictions for that destination: a stop with `coverage: "none"`; decided before
+  any railway request). No prediction is ever fabricated.
+- **200 with `supported: true` but no arrival** is a different case: `destination.prediction_status` says why:
+  `available`, `overdue` (the predicted time already passed), `completed` (`actual_arrival` known), or `unavailable`
+  (supported journey, no arrival could be established right now; show `destination.unavailable_reason`, keep polling).
+- **Passenger-safe messages.** `warnings`, `error.message` and `*.warning` never contain provider, quota, cache or
+  exception text. 503 bodies carry one generic sentence; use `error.code` for logic. Technical detail is only in
+  `debug.diagnostics` (never display it).
+- `miss_probability_percent` / `probability_kind: "demo_simulated"` appear **only in fixture mode**, whatever the
+  backend flag says; in live modes they are always `null`.
 - Never show stack traces; the backend never sends them.
 
 ## 7. Planned: SNS notifications and EventBridge monitoring (not implemented)

@@ -111,5 +111,6 @@ class RailRadarProvider:
         status = self.parser(result.value, train_number, origin_date)
         return Sourced(
             status,
-            Provenance("live", "railradar", result.freshness, result.fetched_at, result.expires_at, result.warning),
+            Provenance("live", "railradar", result.freshness, result.fetched_at, result.expires_at, result.warning,
+                       result.detail),
         )

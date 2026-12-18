@@ -87,7 +87,7 @@ def test_stale_returned_when_provider_fails_and_labelled():
         return await f.get("k", 60, fetch, source="t")
 
     r = run(go())
-    assert r.freshness == "stale" and r.value == "old" and "stale" in r.warning.lower()
+    assert r.freshness == "stale" and r.value == "old" and "could not be refreshed" in r.warning.lower() and "down" in r.detail
 
 
 def test_failure_without_cache_raises_structured_error():

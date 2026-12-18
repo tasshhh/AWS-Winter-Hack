@@ -34,7 +34,8 @@ class CacheResult:
     freshness: str  # "fresh" (served from cache) | "fetched" (just fetched) | "stale"
     fetched_at: datetime
     expires_at: datetime
-    warning: str | None = None
+    warning: str | None = None  # passenger-facing
+    detail: str | None = None  # technical, internal only
 
 
 @dataclass(frozen=True)
@@ -164,7 +165,8 @@ class CachedFetcher:
             stale = await self._usable_stale(key)
             if stale is not None:
                 return self._result(
-                    stale, "stale", f"Using stale cached data ({exc.message}). Not freshly fetched."
+                    stale, "stale", "Showing the most recent saved railway data; it could not be refreshed.",
+                    f"Stale cache served: {exc.message}",
                 )
             raise
 
@@ -236,5 +238,7 @@ class CachedFetcher:
                 await self.lock.release(lock_key, owner)
 
     @staticmethod
-    def _result(record: CacheRecord, freshness: str, warning: str | None = None) -> CacheResult:
-        return CacheResult(record.value, record.source, freshness, record.fetched_at, record.expires_at, warning)
+    def _result(record: CacheRecord, freshness: str, warning: str | None = None,
+                detail: str | None = None) -> CacheResult:
+        return CacheResult(record.value, record.source, freshness, record.fetched_at, record.expires_at,
+                           warning, detail)

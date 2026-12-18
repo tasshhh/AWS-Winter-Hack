@@ -159,6 +159,9 @@ class DestinationOut(BaseModel):
     actual_arrival: Optional[dt.datetime] = None
     prediction_interval: None = None
     unavailable_reason: Optional[str] = None
+    # "available" | "overdue" (predicted time already passed) | "completed" (actual arrival known)
+    # | "unavailable" (supported journey, but no arrival could be established right now)
+    prediction_status: str = "available"
 
 
 class WeatherPointOut(BaseModel):
@@ -307,7 +310,9 @@ class StopOut(BaseModel):
     station: StationRef
     scheduled_minutes_from_origin_midnight: int
     day_offset: int
-    scheduled_time_ist: str
+    scheduled_time_ist: str  # arrival time (departure time at the origin)
+    scheduled_departure_ist: Optional[str] = None  # null for a terminus
+    boarding_day_offset: int = 0  # day a passenger boards (the departure time), relative to the origin date
     coverage: str
 
 
@@ -338,10 +343,20 @@ class ScheduleOut(BaseModel):
 
 
 # ---------------------------------------------------------------- tracking
+class MonitoringOut(BaseModel):
+    """Server-side stopping rule for a tracked journey. When state == "final" the frontend stops polling,
+    keeps the last result it has, and may DELETE the session."""
+    state: str  # "active" | "final"
+    reason: str  # see FRONTEND_INTEGRATION.md
+    final_by: Optional[dt.datetime] = None  # active but bounded: monitoring ends by this time at the latest
+    session_closed: bool = False  # true when the backend has already deleted the tracking session
+
+
 class TrackingState(BaseModel):
     session_id: str
     created_at: dt.datetime
     expires_at: dt.datetime
     refresh_after_seconds: int = 600
     new_session: bool = False
+    monitoring: Optional[MonitoringOut] = None
     assessment: PredictionResponse

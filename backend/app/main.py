@@ -12,11 +12,12 @@ from pydantic import ValidationError
 from .adapters.frontend_v13 import FrontendTrip, to_prediction_request
 from .config import Settings
 from .deps import Services, build_services
-from .errors import AppError, InvalidRequest
+from .errors import AppError, InvalidRequest, ProviderUnavailable
 from .schemas import (
-    PredictionRequest, PredictionResponse, ScheduleOut, StationRef, StopOut, TrackingRequest,
+    MonitoringOut, PredictionRequest, PredictionResponse, ScheduleOut, StationRef, StopOut, TrackingRequest,
     TrackingState, TrainListOut, TrainOut,
 )
+from .monitoring import monitoring_state
 from .service import predict_journey
 
 log = logging.getLogger("fogmode")
@@ -74,7 +75,12 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
 
     @app.exception_handler(AppError)
     async def app_error(_: Request, exc: AppError):
-        body = {"code": exc.code, "message": exc.message}
+        message = exc.message
+        if isinstance(exc, ProviderUnavailable):
+            # Passengers never see provider, quota or cache internals; the detail stays in the server log.
+            log.warning("Provider error %s: %s", exc.code, exc.message)
+            message = "Live railway information is temporarily unavailable. Please try again shortly."
+        body = {"code": exc.code, "message": message}
         if exc.details:
             body["details"] = exc.details
         return JSONResponse(status_code=exc.status_code, content={"error": body})
@@ -107,15 +113,18 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
         }
 
     # ------------------------------------------------------------------ inventory
-    @app.get("/api/v1/trains", response_model=TrainListOut, response_model_exclude_none=True)
+    # exclude_unset: `stops` is omitted unless requested, but explicit nulls inside it (a terminus has
+    # scheduled_departure_ist: null) are kept, as documented.
+    @app.get("/api/v1/trains", response_model=TrainListOut, response_model_exclude_unset=True)
     async def trains(q: str = Query("", max_length=64), include_stops: bool = False):
         found = services.registry.search(q) if q else services.registry.trains()
+        extra = {"stops": {t.number: [_stop_out(s) for s in t.stops] for t in found}} if include_stops else {}
         return TrainListOut(
             data_mode=services.settings.data_mode,
             inventory_source="frontend_demo_mock" if fixture else "railradar_recorded",
             trains=[_train_out(t) for t in found],
             warnings=[DEMO_WARNING if fixture else RECORDED_WARNING],
-            stops={t.number: [_stop_out(s) for s in t.stops] for t in found} if include_stops else None,
+            **extra,
         )
 
     @app.get("/api/v1/trains/{train_number}", response_model=ScheduleOut)
@@ -145,14 +154,33 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
         return await predict_journey(req, services)
 
     # ------------------------------------------------------------------ tracking
+    def _discard(session_id: str) -> None:
+        services.tracking.delete(session_id)
+        services.alerts.forget(session_id)
+
+    def _state(record, assessment, new_session: bool = False) -> TrackingState:
+        monitoring = monitoring_state(assessment, services.settings, services.clock())
+        if monitoring.state == "final":
+            _discard(record.session_id)  # a finished journey stops consuming railway quota
+            monitoring.session_closed = True
+        return TrackingState(session_id=record.session_id, created_at=record.created_at,
+                             expires_at=record.expires_at, new_session=new_session, monitoring=monitoring,
+                             assessment=assessment)
+
     @app.post("/api/v1/tracking", response_model=TrackingState)
     async def tracking_create(req: TrackingRequest):
         record = services.tracking.create(PredictionRequest(**req.model_dump(mode="python")))
-        assessment = await predict_journey(record.request, services)
+        try:
+            assessment = await predict_journey(record.request, services)
+        except BaseException:
+            _discard(record.session_id)  # a failed creation must never leave an active session behind
+            raise
         if not assessment.supported:
-            services.tracking.delete(record.session_id)
-        return TrackingState(session_id=record.session_id, created_at=record.created_at,
-                             expires_at=record.expires_at, new_session=True, assessment=assessment)
+            _discard(record.session_id)
+            return TrackingState(session_id=record.session_id, created_at=record.created_at,
+                                 expires_at=record.expires_at, new_session=True, assessment=assessment,
+                                 monitoring=MonitoringOut(state="final", reason="unsupported", session_closed=True))
+        return _state(record, assessment, new_session=True)
 
     @app.get("/api/v1/tracking/{session_id}", response_model=TrackingState)
     async def tracking_refresh(session_id: str):
@@ -161,12 +189,11 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
             raise AppError("Tracking session not found or expired. Start a new one.",
                            code="tracking_session_not_found", status_code=404)
         assessment = await predict_journey(record.request, services)
-        return TrackingState(session_id=record.session_id, created_at=record.created_at,
-                             expires_at=record.expires_at, assessment=assessment)
+        return _state(record, assessment)
 
     @app.delete("/api/v1/tracking/{session_id}", status_code=204)
     async def tracking_delete(session_id: str):
-        services.tracking.delete(session_id)
+        _discard(session_id)  # manual stop: cancel the session and its alert state
 
     # ------------------------------------------------------------------ operations
     @app.get("/api/v1/usage")

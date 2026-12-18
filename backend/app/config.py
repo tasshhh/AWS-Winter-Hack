@@ -52,6 +52,14 @@ class Settings:
     # Observation freshness: provider's own last-update timestamp, not our fetch time.
     observation_max_age_min: int = 30
     future_tolerance_min: int = 5
+    # Tracking: after the primary train arrives but the connection is still uncertain, keep monitoring for
+    # at most this long (measured from the later of the arrival and the connecting departure time).
+    monitor_window_min: int = 60
+
+    def __post_init__(self):
+        # Simulated probabilities exist only in fixture mode, whatever the flag says.
+        if self.demo_probabilities and self.data_mode != "fixture":
+            object.__setattr__(self, "demo_probabilities", False)
 
     @classmethod
     def from_env(cls, env_file: Path | None = None) -> "Settings":
@@ -98,4 +106,5 @@ class Settings:
             dwell_approximation_validated=get("FOG_DWELL_APPROX_VALIDATED").lower() in ("1", "true", "yes"),
             observation_max_age_min=int(get("FOG_OBSERVATION_MAX_AGE_MIN", "30")),
             future_tolerance_min=int(get("FOG_FUTURE_TOLERANCE_MIN", "5")),
+            monitor_window_min=int(get("FOG_MONITOR_WINDOW_MIN", "60")),
         )

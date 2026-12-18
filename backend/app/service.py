@@ -67,6 +67,10 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
     if d_idx <= b_idx:
         return _unsupported(req, services, "invalid_direction",
                             "Destination must come after the boarding station on this train's route.", train)
+    if train.stops[d_idx].coverage == "none":
+        # Decided BEFORE any provider request: the train is supported but this destination is outside our scope.
+        return _unsupported(req, services, "destination_not_covered",
+                            f"We do not provide predictions for {req.destination_station} on train {train.number}.", train)
     origin_date, boarding_date = resolve_dates(train, b_idx, req)
 
     warnings: list[str] = []  # passenger-facing: data freshness, unavailable estimates and demo labels only
@@ -100,6 +104,8 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
     stale = status.provenance.freshness == "stale" or obs_stale
     if status.provenance.warning:
         warnings.append(status.provenance.warning)
+    if status.provenance.detail:
+        diag.append(status.provenance.detail)
 
     dest_stop = train.stops[d_idx]
     if fixture:
@@ -187,7 +193,9 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
         # Actual *arrival* only: never substitute the departure time.
         if dh is not None and dh.provenance == "observed" and dh.arr is not None:
             actual_arrival = dest.actual_arrival = dh.arr
+            dest.prediction_status = "completed"
         else:
+            dest.prediction_status = "unavailable"
             dest.unavailable_reason = "The actual arrival at the destination was not reported by the railway."
     else:
         dest.carry_forward_arrival = scheduled_dest + dt.timedelta(minutes=run.delay_min)
@@ -198,10 +206,12 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
             if final.basis == "trained_model":
                 dest.model_arrival = final.predicted_arrival
         elif final is not None:
+            dest.prediction_status = "overdue"
             dest.unavailable_reason = "Train is overdue; updated estimate unavailable."
             warnings.append(dest.unavailable_reason)
         else:
             dest.unavailable_reason = unavailable
+            dest.prediction_status = "unavailable"
 
     # ---- weather
     weather_out = None
@@ -219,8 +229,11 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
             )
             if w.provenance.warning:
                 warnings.append(w.provenance.warning)
+            if w.provenance.detail:
+                diag.append(w.provenance.detail)
         except AppError as exc:
-            warnings.append(f"Weather unavailable: {exc.message}")
+            warnings.append("Weather information is not available right now.")
+            diag.append(f"Weather lookup failed: {exc.message}")
 
     # ---- commitment
     commitment_out, alerts_out = None, AlertsOut()
@@ -409,7 +422,7 @@ async def _assess_commitment(
     out.risk_level = level_for_margin(margin, priority, sigma)
     out.advice = _advice(out.risk_level, c.type)
     # Demo probabilities are never shown when the requested prediction method fell back.
-    if services.settings.demo_probabilities and not fell_back:
+    if services.settings.demo_probabilities and services.settings.data_mode == "fixture" and not fell_back:
         out.miss_probability_percent = round(miss_probability_pct(margin, sigma))
         out.probability_kind = "demo_simulated"
         warnings.append("Miss probability is simulated demo data; not calibrated.")
@@ -417,7 +430,11 @@ async def _assess_commitment(
 
 def _alerts(req, services, assessed: CommitmentOut) -> AlertsOut:
     if assessed.risk_level == "unknown":
-        return AlertsOut(tracking_session=req.session_id)
+        # Nothing new to say, but the history already shown to the passenger must not vanish.
+        recent = services.alerts.history(req.session_id) if req.session_id else []
+        return AlertsOut(tracking_session=req.session_id, deduplicated=bool(req.session_id),
+                         recent=[AlertOut(level=a["level"], probability_percent=a["probability_percent"],
+                                          probability_kind=None, message=a["message"], at=a["at"]) for a in recent])
     current = Notified(assessed.risk_level, assessed.miss_probability_percent, assessed.margin_minutes)
     now = services.clock()
     message = f"{LABEL.get(assessed.risk_level, assessed.risk_level.capitalize())}: {assessed.advice}"

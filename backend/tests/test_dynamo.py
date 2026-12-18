@@ -45,7 +45,22 @@ def fake_aws(monkeypatch):
 @pytest.fixture
 def table():
     boto3.client("dynamodb", region_name="ap-south-1").create_table(TableName="fog-test", **TABLE_SPEC)
-    return get_table("fog-test", "ap-south-1")
+    table = get_table("fog-test", "ap-south-1")
+    # moto is not thread-safe; real DynamoDB serialises conditional writes per item. Serialise each individual
+    # call (the interleaving BETWEEN calls, which is what the concurrency tests exercise, stays real).
+    import threading
+
+    guard, client = threading.RLock(), table.meta.client
+
+    def serialised(fn):
+        def wrapper(*a, **kw):
+            with guard:
+                return fn(*a, **kw)
+        return wrapper
+
+    for name in ("put_item", "get_item", "update_item", "delete_item", "query", "transact_write_items"):
+        setattr(client, name, serialised(getattr(client, name)))
+    return table
 
 
 def test_table_spec_stays_inside_the_always_free_allowance():
@@ -615,23 +630,8 @@ def test_refresh_cannot_extend_a_session_that_expired_after_it_was_read(table):
 
 
 def test_session_and_active_index_stay_consistent_under_concurrent_refresh_and_delete(table):
-    """Threads interleave at every DynamoDB call. moto itself is not thread-safe, so each individual call is
-    serialised (as real DynamoDB serialises conditional writes per item); the interleaving BETWEEN calls is real."""
-    import threading
+    """Threads interleave between DynamoDB calls (each call is atomic, as in real DynamoDB)."""
     from concurrent.futures import ThreadPoolExecutor
-
-    guard = threading.Lock()
-
-    def serialised(fn):
-        def wrapper(*a, **kw):
-            with guard:
-                return fn(*a, **kw)
-        return wrapper
-
-    client = table.meta.client
-    client.transact_write_items = serialised(client.transact_write_items)
-    for name in ("get_item", "delete_item", "put_item", "query"):
-        setattr(table, name, serialised(getattr(table, name)))
 
     store = DynamoTrackingStore(table)
     for _ in range(5):

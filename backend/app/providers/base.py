@@ -14,7 +14,8 @@ class Provenance:
     freshness: str  # "simulated" | "fresh" | "fetched" | "stale"
     fetched_at: datetime | None = None
     expires_at: datetime | None = None
-    warning: str | None = None
+    warning: str | None = None  # passenger-facing, plain language
+    detail: str | None = None  # technical, internal only (goes to debug diagnostics)
 
 
 @dataclass(frozen=True)

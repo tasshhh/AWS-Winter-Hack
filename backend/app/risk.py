@@ -109,6 +109,14 @@ class AlertStore:
         self.keep = keep
         self.margin_step_min = margin_step_min
 
+    def history(self, session_id: str) -> list[dict]:
+        """Alert history without evaluating anything (used while the current risk is unknown)."""
+        state = self._sessions.get(session_id)
+        return list(state.history) if state else []
+
+    def forget(self, session_id: str) -> None:
+        self._sessions.pop(session_id, None)
+
     def evaluate(self, session_id: str, current: Notified, message: str, at: datetime) -> tuple[list[dict], list[dict]]:
         state = self._sessions.setdefault(session_id, SessionAlerts())
         if len(self._sessions) > self.max_sessions:
