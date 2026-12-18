@@ -26,7 +26,9 @@
       "destination_reported_at_ist",
       "target_arrival_delay_min",
       "target_delay_change_min",
-      "actual_remaining_min"
+      "actual_remaining_min",
+      "destination_reporting_latency_min",
+      "destination_suspicious_arrival"
     ],
     "realised_durations_and_dwell": [
       "actual_dwell_min",
@@ -45,6 +47,8 @@
       "flag_report_after_next_stop_arrival",
       "flag_report_before_act_departure",
       "destination_was_stale_trigger",
+      "destination_suspicious_arrival",
+      "either_suspicious_arrival",
       "total_route_confirmed_halts",
       "total_route_unreported_halts",
       "stale",
@@ -74,6 +78,7 @@
       "destination_scheduled_arrival_ist": "schedule_assumption_required",
       "current_delay_min": "schedule_assumption_required",
       "reporting_latency_min": "prediction_time_available",
+      "suspicious_arrival": "schedule_assumption_required",
       "scheduled_remaining_min": "schedule_assumption_required",
       "scheduled_segment_duration_min": "schedule_assumption_required",
       "weather_mapping_valid": "prediction_time_available"

@@ -63,3 +63,7 @@ for k in ['NR','NCR','Delhi_NCR']:
  part=iv[iv.structural.eq('True')&pd.to_numeric(iv[k],errors='coerce').gt(0)]
  print(k,len(part),sum(part.matched>0))
 print('12004',m.loc['12004'].sum().to_dict())
+from audit_suspicious_arrivals import run_audit
+obs_susp,pair_susp,_=run_audit()
+print(obs_susp)
+print(pair_susp)

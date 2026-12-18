@@ -6,6 +6,13 @@ for path in [a,b,c,audit]:path.mkdir(exist_ok=True)
 s=readtab('station_directory.csv').set_index('code')
 old=readtab('inventory.csv')
 rst=json.load(open(inp/'rstgcn_stations_zones_mapping.json'))
+zone_mapping = {
+    "NE": "NER"
+}
+rst = {
+    station: zone_mapping.get(zone, zone)
+    for station, zone in rst.items()
+}
 conf=s.zone_pair_review.eq('True')|s.duplicate_ref.eq('True')|(s.index.isin(rst)&s.zone.ne(s.index.map(rst)))
 prior=pd.read_csv(inp/'stations.csv',keep_default_na=False).set_index('station_code')
 conf.loc[conf.index.intersection(prior.index)] |=prior.has_reference_zone_disagreement
@@ -19,6 +26,17 @@ tm=types.set_index(types.train_no+'|'+types.date).train_type
 extra={'BAKK','DUGA','SWKE'}
 B1=pd.Timestamp('2026-01-01',tz='Asia/Kolkata');B2=pd.Timestamp('2026-01-16',tz='Asia/Kolkata')
 origin=pd.Timestamp('2025-12-01')
+def assign_identifiers(f):
+ day_offset=(pd.to_datetime(f.date)-origin).dt.days
+ assert day_offset.between(0, 99).all()
+ reconstructed_seq=f.reconstructed_seq.dropna()
+ assert reconstructed_seq.between(0, 999).all()
+ f['journey_key']=f.train_no.astype('int64')*100+day_offset
+ assert f.groupby('journey_key')['journey_id'].nunique().eq(1).all()
+ assert f.groupby('journey_id')['journey_key'].nunique().eq(1).all()
+ f['event_key']=f.journey_key*1000+f.reconstructed_seq
+ assert not f.event_key.dropna().duplicated().any()
+ return f
 def prepare(path,orig):
  f=pd.read_parquet(path).reset_index(drop=True)
  if orig:
@@ -68,10 +86,7 @@ def prepare(path,orig):
  assert not (f.eligible_destination&(f.is_origin|f.is_terminal|inferred)).any()
  f['observation_id']=f.journey_id+'|'+f.station_code+'|'+f.original_seq.astype('Int64').astype('string').fillna('NA')
  assert f.observation_id.is_unique
- f['journey_key']=f.train_no.astype('int64')*100+(pd.to_datetime(f.date)-origin).dt.days
- assert f.reconstructed_seq.max()<1000
- f['event_key']=f.journey_key*1000+f.reconstructed_seq
- assert not f.event_key.dropna().duplicated().any()
+ assign_identifiers(f)
  cols='observation_id event_key journey_key journey_id train_no date train_type train_type_normalized raw_csv_row_index original_seq reconstructed_seq last_seq station_code station_key weather_mapping_valid original_zone railway_zone delhi_ncr in_scope zone_conflict is_origin is_terminal halt_class reported sch_arrival_ist sch_departure_ist reliable_act_arrival_ist reported_at_ist distance_km dq_flags timetable_status prior_failure prior_candidate alias_update first_failure earliest_downstream_report stale eligible_trigger eligible_destination'.split()+['pass_A%02d'%j for j in range(1,11)]
  for k in ['sch_arrival_ist','sch_departure_ist','reliable_act_arrival_ist','reported_at_ist','earliest_downstream_report']:f[k]=f[k].astype('datetime64[us, Asia/Kolkata]')
  return f[cols]
@@ -100,10 +115,22 @@ def pairs(f,tag):
  return j.reset_index()
 if __name__=='__main__':
  result=[]
+ seen_journeys=set();seen_journey_ids=set();seen_events=set();seen_obs=set();seen_samples=set()
  for ix,path in enumerate([base/'original/observation_eligibility.parquet',*sorted((base/'screen').glob('*.parquet'))]):
   tag='legacy' if ix==0 else path.stem
-  result.append(pairs(prepare(path,ix==0),tag))
+  f=prepare(path,ix==0)
+  jk=set(f.journey_key.unique());jid=set(f.journey_id.unique())
+  ek=set(f.event_key.dropna().astype('int64'));oid=set(f.observation_id)
+  assert not (seen_journeys&jk) and not (seen_journey_ids&jid)
+  assert not (seen_events&ek) and not (seen_obs&oid)
+  seen_journeys|=jk;seen_journey_ids|=jid;seen_events|=ek;seen_obs|=oid
+  result.append(pairs(f,tag))
+  if (b/(tag+'.parquet')).exists():
+   sid=set(pd.read_parquet(b/(tag+'.parquet'),columns=['sample_id']).sample_id)
+   assert not (seen_samples&sid)
+   seen_samples|=sid
  j=pd.concat(result,ignore_index=True)
  assert j.journey_key.is_unique and j.journey_id.is_unique
+ assert len(seen_samples)==int(j.samples.sum())
  save(j,c/'journeys.parquet')
  print(j.groupby('split').agg({'journey_id':'size','train_no':'nunique','samples':'sum','triggers':'sum','outcomes':'sum'}))
