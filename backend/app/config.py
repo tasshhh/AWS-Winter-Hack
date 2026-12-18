@@ -1,0 +1,76 @@
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+DATA_MODES = ("fixture", "live_baseline", "live_ml")
+
+
+def _load_env_file(path: Path) -> dict[str, str]:
+    values: dict[str, str] = {}
+    if not path.is_file():
+        return values
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, sep, value = line.partition("=")
+        if sep:
+            values[name.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
+@dataclass(frozen=True)
+class Settings:
+    data_mode: str = "fixture"
+    railradar_api_key: str = field(default="", repr=False)
+    openweather_api_key: str = field(default="", repr=False)
+    monthly_quota: int = 500
+    quota_reserve: int = 150
+    quota_mode: str = "development"
+    cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+    model_path: str = ""
+    provisional_sigma_min: float = 30.0
+    demo_probabilities: bool = True
+    cache_dir: str = ".cache"
+    status_ttl_s: int = 300
+    schedule_ttl_s: int = 86400
+    connection_window_min: int = 180  # live-monitor a connecting train only this long before departure
+    alert_margin_step_min: float = 15.0  # heuristic-only dedup: re-alert on this margin change
+    # Scheduled-halt-duration departure approximation is unvalidated; keep off until the model team signs off.
+    dwell_approximation_validated: bool = False
+
+    @classmethod
+    def from_env(cls, env_file: Path | None = None) -> "Settings":
+        file_values = _load_env_file(env_file or Path(__file__).resolve().parents[1] / ".env")
+
+        def get(name: str, default: str = "") -> str:
+            return os.environ.get(name, file_values.get(name, default)).strip()
+
+        mode = get("FOG_DATA_MODE", "fixture") or "fixture"
+        if mode not in DATA_MODES:
+            raise ValueError(f"FOG_DATA_MODE must be one of {DATA_MODES}")
+        demo_flag = get("FOG_DEMO_PROBABILITIES")
+        demo = (mode == "fixture") if demo_flag == "" else demo_flag.lower() in ("1", "true", "yes")
+        origins = tuple(
+            o.strip()
+            for o in get("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+            if o.strip()
+        )
+        return cls(
+            data_mode=mode,
+            railradar_api_key=get("RAILRADAR_API_KEY"),
+            openweather_api_key=get("OPENWEATHER_API_KEY"),
+            monthly_quota=int(get("RAIL_MONTHLY_QUOTA", "500")),
+            quota_reserve=int(get("RAIL_QUOTA_RESERVE", "150")),
+            quota_mode=get("FOG_QUOTA_MODE", "development"),
+            cors_origins=origins,
+            model_path=get("FOG_MODEL_PATH"),
+            provisional_sigma_min=float(get("FOG_PROVISIONAL_SIGMA_MIN", "30")),
+            demo_probabilities=demo,
+            cache_dir=get("FOG_CACHE_DIR", ".cache"),
+            connection_window_min=int(get("FOG_CONNECTION_WINDOW_MIN", "180")),
+            alert_margin_step_min=float(get("FOG_ALERT_MARGIN_STEP_MIN", "15")),
+            dwell_approximation_validated=get("FOG_DWELL_APPROX_VALIDATED").lower() in ("1", "true", "yes"),
+        )

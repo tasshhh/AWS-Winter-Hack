@@ -1,0 +1,122 @@
+{
+ "12004": {
+  "name": "New Delhi - Lucknow Junction Swarn Shatabdi Express",
+  "source": "railradar_recorded_20261218",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 370
+   },
+   {
+    "code": "GZB",
+    "name": "Ghaziabad",
+    "arr": 400,
+    "dep": 402
+   },
+   {
+    "code": "ALJN",
+    "name": "Aligarh Jn",
+    "arr": 467,
+    "dep": 469
+   },
+   {
+    "code": "TDL",
+    "name": "Tundla Jn",
+    "arr": 525,
+    "dep": 527
+   },
+   {
+    "code": "ETW",
+    "name": "Etawah Jn",
+    "arr": 580,
+    "dep": 582
+   },
+   {
+    "code": "PHD",
+    "name": "Phaphund",
+    "arr": 614,
+    "dep": 615
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 683,
+    "dep": 688
+   },
+   {
+    "code": "ON",
+    "name": "Unnao Jn",
+    "arr": 714,
+    "dep": 716
+   },
+   {
+    "code": "LJN",
+    "name": "Lucknow Junction",
+    "arr": 780,
+    "dep": null
+   }
+  ]
+ },
+ "12003": {
+  "name": "Lucknow Junction - New Delhi Swarn Shatabdi Express",
+  "source": "railradar_recorded_20261218",
+  "stops": [
+   {
+    "code": "LJN",
+    "name": "Lucknow Junction",
+    "arr": null,
+    "dep": 930
+   },
+   {
+    "code": "ON",
+    "name": "Unnao Jn",
+    "arr": 979,
+    "dep": 981
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1008,
+    "dep": 1013
+   },
+   {
+    "code": "PHD",
+    "name": "Phaphund",
+    "arr": 1067,
+    "dep": 1068
+   },
+   {
+    "code": "ETW",
+    "name": "Etawah Jn",
+    "arr": 1098,
+    "dep": 1100
+   },
+   {
+    "code": "TDL",
+    "name": "Tundla Jn",
+    "arr": 1166,
+    "dep": 1168
+   },
+   {
+    "code": "ALJN",
+    "name": "Aligarh Jn",
+    "arr": 1215,
+    "dep": 1217
+   },
+   {
+    "code": "GZB",
+    "name": "Ghaziabad",
+    "arr": 1298,
+    "dep": 1300
+   },
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": 1355,
+    "dep": null
+   }
+  ]
+ }
+}

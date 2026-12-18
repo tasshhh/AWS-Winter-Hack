@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Callable
+
+from .cache import CachedFetcher, MemoryCache
+from .config import Settings
+from .connections import ConnectionSchedule, RegistryConnectionSchedule
+from .engine import BaselineEngine, PredictionEngine, TrainedModelEngine
+from .providers.base import RailProvider, WeatherProvider
+from .providers.fixture import FixtureRailProvider, FixtureWeatherProvider, UnavailableWeatherProvider
+from .providers.railradar import RailRadarProvider
+from .providers.railradar_parser import parse_live_status
+from .quota import QuotaTracker
+from .registry import Registry
+from .risk import AlertStore
+from .timeutil import now_ist
+
+
+@dataclass
+class Services:
+    settings: Settings
+    registry: Registry
+    rail: RailProvider
+    weather: WeatherProvider
+    connections: ConnectionSchedule
+    alerts: AlertStore
+    quota: QuotaTracker
+    fetcher: CachedFetcher
+    clock: Callable[[], datetime]
+
+    def select_engine(self) -> PredictionEngine:
+        if self.settings.data_mode == "live_ml":
+            return TrainedModelEngine(self.settings.model_path)
+        return BaselineEngine()
+
+
+def build_services(
+    settings: Settings,
+    *,
+    registry: Registry | None = None,
+    rail: RailProvider | None = None,
+    weather: WeatherProvider | None = None,
+    clock: Callable[[], datetime] = now_ist,
+) -> Services:
+    registry = registry or (Registry() if settings.data_mode == "fixture" else Registry.recorded())
+    cache_dir = Path(settings.cache_dir)
+    if not cache_dir.is_absolute():
+        cache_dir = Path(__file__).resolve().parents[1] / cache_dir
+    fetcher = CachedFetcher(MemoryCache(), clock)  # swap for a DynamoDB-backed CacheBackend later
+    quota = QuotaTracker(
+        settings.monthly_quota, settings.quota_reserve, settings.quota_mode, cache_dir / "quota.json", clock
+    )
+    fixture = settings.data_mode == "fixture"
+    if rail is None:
+        rail = (
+            FixtureRailProvider(registry)
+            if fixture
+            else RailRadarProvider(
+                settings.railradar_api_key, fetcher, quota, settings.status_ttl_s, parser=parse_live_status
+            )
+        )
+    if weather is None:
+        weather = FixtureWeatherProvider() if fixture else UnavailableWeatherProvider()
+    return Services(
+        settings, registry, rail, weather, RegistryConnectionSchedule(registry),
+        AlertStore(margin_step_min=settings.alert_margin_step_min), quota, fetcher, clock,
+    )
