@@ -1,6 +1,11 @@
 from pathlib import Path
 import pandas as pd,numpy as np,json,tarfile,gzip,csv,re
-root=Path(__file__).resolve().parents[1];base=root.parent/'Expanded'
+root = Path(__file__).resolve().parents[1]
+# The repository and the standalone archive use different source layouts.
+repo_source = root.parent.parent / 'Fog_Mode_Expanded' / 'Expanded'
+base = root.parent / 'Expanded'
+if root.parent.name == 'V2.2' and repo_source.is_dir():
+    base = repo_source
 inp=base/'inputs';cov=base/'coverage';audit=root/'review'
 aliases=dict(JAIC='KCJ',GUGD='JAIS',MKDM='MFL',SWPS='BANI',MBLP='NHH',MABM='AKJ',ASBS='WGJ',THWM='FTG',MSKT='KTHU',SFM='SFMU')
 def canon(x):return x.replace(aliases)

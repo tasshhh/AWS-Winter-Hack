@@ -228,6 +228,14 @@ __marimo__/
 *.parquet
 *.zip
 
+# Preserve weather tracking, but keep credentials and editor exclusions below it.
+!/data/weather/
+!/data/weather/**
+
+# Generated V2.2 outputs are reproducible from Stage 2.
+/V2.2/Release/context/
+/V2.2/Release/targets/
+
 # API credentials
 .env
 .env.*
@@ -235,6 +243,3 @@ __marimo__/
 
 # Editor configuration
 .vscode/
-!data/
-!data/weather/
-!data/weather/**
