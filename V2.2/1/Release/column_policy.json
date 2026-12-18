@@ -1,0 +1,90 @@
+{
+  "schema_version": "2.2",
+  "default_unclassified_policy": "DENIED (prohibited_model_input; no automatic numeric-column selection)",
+  "valid_roles": [
+    "identifier_only",
+    "prediction_time_available",
+    "schedule_assumption_required",
+    "route_availability_validation_required",
+    "target_only",
+    "audit_only",
+    "prohibited_model_input"
+  ],
+  "denylist_prohibited_categories": {
+    "departure_fields": [
+      "act_departure",
+      "act_departure_date",
+      "act_departure_ist",
+      "reliable_act_departure_ist",
+      "delay_departure_min",
+      "calc_departure_delay_min",
+      "departed",
+      "origin_departure_status"
+    ],
+    "downstream_actuals": [
+      "destination_actual_arrival_ist",
+      "destination_reported_at_ist",
+      "target_arrival_delay_min",
+      "target_delay_change_min",
+      "actual_remaining_min"
+    ],
+    "realised_durations_and_dwell": [
+      "actual_dwell_min",
+      "realised_segment_duration_min",
+      "actual_remaining_min"
+    ],
+    "raw_volatile_station_fields": [
+      "platform",
+      "lat",
+      "lng"
+    ],
+    "retrospective_flags_and_journey_aggregates": [
+      "dq_flags",
+      "current_dq_flags",
+      "destination_dq_flags",
+      "flag_report_after_next_stop_arrival",
+      "flag_report_before_act_departure",
+      "destination_was_stale_trigger",
+      "total_route_confirmed_halts",
+      "total_route_unreported_halts",
+      "stale",
+      "stale_witness_obs_id",
+      "stale_witness_count"
+    ]
+  },
+  "tables": {
+    "prediction_context.parquet": {
+      "sample_id": "identifier_only",
+      "journey_id": "identifier_only",
+      "trigger_id": "identifier_only",
+      "destination_event_id": "identifier_only",
+      "train_no": "prediction_time_available",
+      "journey_date": "prediction_time_available",
+      "train_type": "schedule_assumption_required",
+      "current_station_code": "prediction_time_available",
+      "destination_station_code": "schedule_assumption_required",
+      "current_zone": "prediction_time_available",
+      "destination_zone": "schedule_assumption_required",
+      "current_original_seq": "schedule_assumption_required",
+      "destination_original_seq": "schedule_assumption_required",
+      "prediction_timestamp_ist": "prediction_time_available",
+      "current_scheduled_arrival_ist": "schedule_assumption_required",
+      "current_actual_arrival_ist": "prediction_time_available",
+      "destination_scheduled_arrival_ist": "schedule_assumption_required",
+      "current_delay_min": "schedule_assumption_required",
+      "reporting_latency_min": "prediction_time_available",
+      "scheduled_remaining_min": "schedule_assumption_required",
+      "scheduled_segment_duration_min": "schedule_assumption_required"
+    },
+    "prediction_targets.parquet": {
+      "sample_id": "identifier_only",
+      "destination_event_id": "identifier_only",
+      "destination_actual_arrival_ist": "target_only",
+      "destination_reported_at_ist": "target_only",
+      "target_arrival_delay_min": "target_only",
+      "target_delay_change_min": "target_only",
+      "actual_remaining_min": "target_only"
+    }
+  },
+  "id_policy": "sample_id is int64, snapshot-local. Read identifiers as identifiers, never continuous predictors. Only allowlisted features after checking live timetable availability. All other files are audit or split metadata."
+}
