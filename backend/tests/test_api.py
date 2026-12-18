@@ -54,7 +54,8 @@ def test_prediction_baseline_fixture_matches_frontend_demo():
     c, _ = make_client()
     r = c.post("/api/v1/predictions", json=BASE).json()
     assert r["supported"] and r["data_mode"] == "fixture"
-    assert r["prediction_method"] == "baseline_carry_forward" and r["model_version"] is None
+    assert r["debug"]["prediction_method"] == "baseline_carry_forward" and r["debug"]["model_version"] is None
+    assert "prediction_method" not in r and "model_version" not in r  # not part of the passenger-facing contract
     assert r["current"]["delay_minutes"] == 60 and r["current"]["last_station"]["code"] == "GZB"
     d = r["destination"]
     assert d["scheduled_arrival"].startswith("2026-12-18T14:00:00+05:30")
@@ -62,7 +63,7 @@ def test_prediction_baseline_fixture_matches_frontend_demo():
     assert d["predicted_arrival"] == d["carry_forward_arrival"] and d["model_arrival"] is None
     assert d["prediction_interval"] is None
     assert all(p["prediction_interval"] is None for p in r["predictions"])
-    assert any("not a trained ML" in w for w in r["warnings"])
+    assert not any("ML" in w or "model" in w.lower() for w in r["warnings"])  # no method chatter for passengers
     assert any("Demonstration data" in w for w in r["warnings"])
     assert r["weather"]["source"]["mode"] == "fixture"
 
@@ -185,10 +186,10 @@ def test_frontend_v13_adapter_maps_indices_to_codes():
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def _live_services(handler, **settings_kw):
+def _live_services(handler, clock=lambda: NOW, **settings_kw):
     settings = Settings(data_mode="live_baseline", railradar_api_key="k", quota_mode="demo",
                         cache_dir=tempfile.mkdtemp(prefix="fog-test-"), **settings_kw)
-    services = build_services(settings, clock=lambda: NOW)
+    services = build_services(settings, clock=clock)
     services.rail = RailRadarProvider("k", services.fetcher, services.quota, parser=parse_live_status,
                                       transport=httpx.MockTransport(handler))
     return services
@@ -207,7 +208,7 @@ def _serve(hits):
 
 def test_live_completed_run_from_recorded_response_uses_provider_codes_and_cache():
     hits = []
-    services = _live_services(_serve(hits))
+    services = _live_services(_serve(hits), clock=lambda: datetime(2026, 12, 18, 13, 10, tzinfo=IST))
     c = TestClient(create_app(services))
     body = {**BASE, "destination_station": "LJN"}
     r = c.post("/api/v1/predictions", json=body).json()
@@ -222,7 +223,7 @@ def test_live_completed_run_from_recorded_response_uses_provider_codes_and_cache
 
 
 def test_live_in_progress_run_terminal_carry_forward_and_provider_estimate_shown_separately():
-    services = _live_services(_serve([]))
+    services = _live_services(_serve([]), clock=lambda: datetime(2026, 12, 18, 21, 0, tzinfo=IST))
     c = TestClient(create_app(services))
     body = {"train_number": "12003", "origin_date": "2026-12-18", "boarding_station": "LJN",
             "destination_station": "NDLS"}
@@ -234,7 +235,7 @@ def test_live_in_progress_run_terminal_carry_forward_and_provider_estimate_shown
     assert d["scheduled_arrival"].startswith("2026-12-18T22:35:00+05:30")  # provider schedule for this run
     assert d["predicted_arrival"].startswith("2026-12-18T23:01:00+05:30")
     assert d["provider_estimated_arrival"].startswith("2026-12-18T22:20:00+05:30")  # shown, not used
-    assert r["prediction_method"] == "baseline_carry_forward" and d["prediction_interval"] is None
+    assert r["debug"]["prediction_method"] == "baseline_carry_forward" and d["prediction_interval"] is None
 
 
 def test_live_ml_without_model_falls_back_to_labelled_baseline_not_fake_ml():
@@ -243,13 +244,18 @@ def test_live_ml_without_model_falls_back_to_labelled_baseline_not_fake_ml():
             s = RunStatus(n, d, "GZB", ist_datetime(d, 700), 12.0, ist_datetime(d, 705))
             return Sourced(s, Provenance("live", "test", "fetched", NOW, NOW))
     settings = Settings(data_mode="live_ml", cache_dir=tempfile.mkdtemp(prefix="fog-test-"))
-    services = build_services(settings, rail=Rail(), registry=Registry(), clock=lambda: NOW)
+    import dataclasses
+    reg = Registry()
+    reg._trains["12004"] = dataclasses.replace(reg.get("12004"), ml_pairs=frozenset({("GZB", "CNB")}))
+    services = build_services(settings, rail=Rail(), registry=reg, clock=lambda: NOW)
     r = TestClient(create_app(services)).post("/api/v1/predictions", json=BASE).json()
-    assert r["supported"] and r["prediction_method"] == "baseline_carry_forward"
-    assert r["model_version"] is None and r["destination"]["model_arrival"] is None
-    assert r["data_mode"] == "live_baseline" and "No approved model" in r["prediction_fallback_reason"]
-    assert any("carry-forward baseline" in w for w in r["warnings"])
-    assert r["destination"]["predicted_delay_minutes"] == 12.0
+    assert r["supported"] and r["destination"]["predicted_delay_minutes"] == 12.0
+    assert r["destination"]["model_arrival"] is None
+    dbg = r["debug"]  # retained internally for debugging and evaluation
+    assert dbg["prediction_method"] == "baseline_carry_forward" and dbg["model_version"] is None
+    assert dbg["requested_mode"] == "live_ml" and dbg["effective_mode"] == "live_baseline"
+    assert "No approved model" in dbg["prediction_fallback_reason"]
+    assert not any("model" in w.lower() or "baseline" in w.lower() for w in r["warnings"])  # nothing for the passenger
 
 
 def test_live_mode_without_key_makes_no_request_and_fabricates_nothing():

@@ -10,7 +10,7 @@ from datetime import date
 from ..errors import AppError
 from ..registry import DEMO_FORECAST, Registry, Train
 from ..timeutil import ist_datetime
-from .base import Provenance, ReplayHint, RunStatus, Sourced, WeatherPoint
+from .base import HaltInfo, Provenance, ReplayHint, RunStatus, Sourced, WeatherPoint
 
 FIXTURE = Provenance(mode="fixture", source="fixture_replay", freshness="simulated")
 
@@ -37,13 +37,26 @@ class FixtureRailProvider:
             while last < len(obs) - 1 and minute >= obs[last + 1]:
                 last += 1
         stop = train.stops[last]
+        halts = tuple(
+            HaltInfo(
+                code=s.code, name=s.name,
+                sched_arr=ist_datetime(origin_date, s.sched_min), sched_dep=None,
+                arr=ist_datetime(origin_date, obs[i]), dep=None,
+                provenance="observed", departed=i < last,
+            )
+            for i, s in enumerate(train.stops[: last + 1])
+        )
+        delay = float(obs[last] - stop.sched_min)
         status = RunStatus(
             train_number=train_number,
             origin_date=origin_date,
             last_station_code=stop.code,
             last_reported_at=ist_datetime(origin_date, obs[last]),
-            delay_min=float(obs[last] - stop.sched_min),
+            delay_min=delay,
             as_of=ist_datetime(origin_date, minute),
+            halts=halts,
+            arrival_delay_min=delay,
+            delay_basis="arrival",
         )
         return Sourced(status, FIXTURE)
 

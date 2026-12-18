@@ -7,21 +7,32 @@ from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 
 from .adapters.frontend_v13 import FrontendTrip, to_prediction_request
 from .config import Settings
 from .deps import Services, build_services
-from .errors import AppError
+from .errors import AppError, InvalidRequest
 from .schemas import (
-    PredictionRequest, PredictionResponse, ScheduleOut, StationRef, StopOut, TrainListOut, TrainOut,
+    PredictionRequest, PredictionResponse, ScheduleOut, StationRef, StopOut, TrackingRequest,
+    TrackingState, TrainListOut, TrainOut,
 )
 from .service import predict_journey
 
 log = logging.getLogger("fogmode")
-SCHEDULE_WARNING = "Timetable is demonstration data copied from the frontend mock; not a verified current schedule."
+DEMO_WARNING = "Timetable is demonstration data copied from the frontend mock; not a verified current schedule."
+RECORDED_WARNING = ("Inventory is limited to trains whose schedules were recorded from the railway provider; "
+                    "it will expand once verified coverage is integrated.")
 
 
-def _train_out(train, services: Services) -> TrainOut:
+def _details(exc) -> list[dict]:
+    return [
+        {"field": ".".join(str(p) for p in e["loc"] if p != "body"), "message": e["msg"]}
+        for e in exc.errors()
+    ]
+
+
+def _train_out(train) -> TrainOut:
     first, last = train.stops[0], train.stops[-1]
     return TrainOut(
         number=train.number, name=train.name,
@@ -29,31 +40,54 @@ def _train_out(train, services: Services) -> TrainOut:
         terminus=StationRef(code=last.code, name=last.name),
         stops=len(train.stops), timetable_source=train.schedule_source,
         verified_current_timetable=train.verified_current_timetable,
+        model_coverage_verified=train.coverage_verified,
+    )
+
+
+def _hhmm(minutes: int) -> str:
+    return f"{(minutes % 1440) // 60:02d}:{minutes % 60:02d}"
+
+
+def _stop_out(s) -> StopOut:
+    return StopOut(
+        station=StationRef(code=s.code, name=s.name),
+        scheduled_minutes_from_origin_midnight=s.sched_min,
+        day_offset=s.sched_min // 1440,
+        scheduled_time_ist=_hhmm(s.sched_min),
+        scheduled_departure_ist=_hhmm(s.dep_min) if s.dep_min is not None else None,
+        boarding_day_offset=s.boarding_min // 1440,
+        coverage=s.coverage,
     )
 
 
 def create_app(services: Optional[Services] = None, settings: Optional[Settings] = None) -> FastAPI:
     services = services or build_services(settings or Settings.from_env())
-    app = FastAPI(title="Fog Mode API", version="0.2.0")
+    fixture = services.settings.data_mode == "fixture"
+    app = FastAPI(title="Fog Mode API", version="0.4.0")
     app.state.services = services
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(services.settings.cors_origins),
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Content-Type"],
     )
 
     @app.exception_handler(AppError)
     async def app_error(_: Request, exc: AppError):
-        return JSONResponse(status_code=exc.status_code, content={"error": {"code": exc.code, "message": exc.message}})
+        body = {"code": exc.code, "message": exc.message}
+        if exc.details:
+            body["details"] = exc.details
+        return JSONResponse(status_code=exc.status_code, content={"error": body})
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError):
-        details = [
-            {"field": ".".join(str(p) for p in e["loc"] if p != "body"), "message": e["msg"]}
-            for e in exc.errors()
-        ]
-        return JSONResponse(status_code=422, content={"error": {"code": "invalid_request", "message": "Invalid request.", "details": details}})
+        return JSONResponse(status_code=422, content={"error": {
+            "code": "invalid_request", "message": "Invalid request.", "details": _details(exc)}})
+
+    @app.exception_handler(ValidationError)
+    async def model_validation_error(_: Request, exc: ValidationError):
+        return JSONResponse(status_code=422, content={"error": {
+            "code": "invalid_request", "message": "Invalid request.", "details": _details(exc)}})
 
     @app.exception_handler(Exception)
     async def unexpected(_: Request, exc: Exception):
@@ -72,42 +106,86 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
             "demo_probabilities": s.demo_probabilities,
         }
 
-    @app.get("/api/v1/trains", response_model=TrainListOut)
-    async def trains(q: str = Query("", max_length=64)):
+    # ------------------------------------------------------------------ inventory
+    @app.get("/api/v1/trains", response_model=TrainListOut, response_model_exclude_none=True)
+    async def trains(q: str = Query("", max_length=64), include_stops: bool = False):
         found = services.registry.search(q) if q else services.registry.trains()
-        return TrainListOut(trains=[_train_out(t, services) for t in found], warnings=[SCHEDULE_WARNING])
+        return TrainListOut(
+            data_mode=services.settings.data_mode,
+            inventory_source="frontend_demo_mock" if fixture else "railradar_recorded",
+            trains=[_train_out(t) for t in found],
+            warnings=[DEMO_WARNING if fixture else RECORDED_WARNING],
+            stops={t.number: [_stop_out(s) for s in t.stops] for t in found} if include_stops else None,
+        )
 
     @app.get("/api/v1/trains/{train_number}", response_model=ScheduleOut)
     async def train_detail(train_number: str):
         train = services.registry.get(train_number) if train_number.isdigit() and len(train_number) == 5 else None
         if train is None:
             raise AppError("Train not found in the supported set.", code="unsupported_train", status_code=404)
-        stops = [
-            StopOut(
-                station=StationRef(code=s.code, name=s.name),
-                scheduled_minutes_from_origin_midnight=s.sched_min,
-                day_offset=s.sched_min // 1440,
-                scheduled_time_ist=f"{(s.sched_min % 1440) // 60:02d}:{s.sched_min % 60:02d}",
-                coverage=s.coverage,
-            )
-            for s in train.stops
-        ]
-        return ScheduleOut(train=_train_out(train, services), stops=stops, warnings=[SCHEDULE_WARNING])
+        return ScheduleOut(train=_train_out(train), stops=[_stop_out(s) for s in train.stops],
+                           warnings=[DEMO_WARNING if fixture else RECORDED_WARNING])
 
+    @app.get("/api/v1/stations")
+    async def stations(q: str = Query("", max_length=64)):
+        term = q.strip().lower()
+        items = [{"code": c, "name": n} for c, n in services.registry.stations().items()
+                 if not term or term in c.lower() or term in n.lower()]
+        return {"stations": items}
+
+    # ------------------------------------------------------------------ prediction
     @app.post("/api/v1/predictions", response_model=PredictionResponse)
     async def predictions(req: PredictionRequest):
         return await predict_journey(req, services)
 
-    @app.post("/api/v1/frontend/v13/predictions", response_model=PredictionResponse)
-    async def frontend_v13(trip: FrontendTrip):
-        return await predict_journey(to_prediction_request(trip, services.registry), services)
+    @app.post("/api/v1/connections/assessments", response_model=PredictionResponse)
+    async def connection_assessment(req: PredictionRequest):
+        if req.commitment.type != "connection":
+            raise InvalidRequest("This endpoint requires commitment.type = \"connection\".")
+        return await predict_journey(req, services)
 
+    # ------------------------------------------------------------------ tracking
+    @app.post("/api/v1/tracking", response_model=TrackingState)
+    async def tracking_create(req: TrackingRequest):
+        record = services.tracking.create(PredictionRequest(**req.model_dump(mode="python")))
+        assessment = await predict_journey(record.request, services)
+        if not assessment.supported:
+            services.tracking.delete(record.session_id)
+        return TrackingState(session_id=record.session_id, created_at=record.created_at,
+                             expires_at=record.expires_at, new_session=True, assessment=assessment)
+
+    @app.get("/api/v1/tracking/{session_id}", response_model=TrackingState)
+    async def tracking_refresh(session_id: str):
+        record = services.tracking.get(session_id)
+        if record is None:
+            raise AppError("Tracking session not found or expired. Start a new one.",
+                           code="tracking_session_not_found", status_code=404)
+        assessment = await predict_journey(record.request, services)
+        return TrackingState(session_id=record.session_id, created_at=record.created_at,
+                             expires_at=record.expires_at, assessment=assessment)
+
+    @app.delete("/api/v1/tracking/{session_id}", status_code=204)
+    async def tracking_delete(session_id: str):
+        services.tracking.delete(session_id)
+
+    # ------------------------------------------------------------------ operations
     @app.get("/api/v1/usage")
     async def usage():
         return {
             "railway_quota": services.quota.status(),
             "cache": {"upstream_fetches": services.fetcher.fetch_count},
         }
+
+    # ------------------------------------------------------------------ legacy frontend (V1.3)
+    @app.post("/api/v1/frontend/v13/predictions", response_model=PredictionResponse)
+    async def frontend_v13(trip: FrontendTrip):
+        if not fixture:
+            raise AppError(
+                "The V1.3 index-based frontend payload is only supported in fixture mode. "
+                "Send station codes to /api/v1/predictions instead.",
+                code="legacy_adapter_disabled", status_code=409,
+            )
+        return await predict_journey(to_prediction_request(trip, services.registry), services)
 
     return app
 

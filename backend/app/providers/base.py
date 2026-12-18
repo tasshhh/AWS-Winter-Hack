@@ -49,6 +49,12 @@ class RunStatus:
     run_state: Optional[str] = None  # provider's own state: "running" | "completed" | ...
     position_station_code: Optional[str] = None  # provider's live position (may be a non-halt)
     position_delay_min: Optional[float] = None
+    # Arrival and departure delays at the last observed halt are kept separate. The training
+    # pipeline's current_delay_min is arrival-based, so ML features must use arrival_delay_min;
+    # delay_min (latest observed event) is only for the carry-forward baseline.
+    arrival_delay_min: Optional[float] = None
+    departure_delay_min: Optional[float] = None
+    delay_basis: Optional[str] = None  # "departure" | "arrival"
 
 
 @dataclass(frozen=True)

@@ -20,12 +20,13 @@ from typing import Optional
 from .deps import Services
 from .engine import PredictionContext
 from .errors import AppError, ModelUnavailable
+from .freshness import check_observation
 from .providers.base import HaltInfo, RunStatus
 from .registry import Train
 from .schemas import DepartureOut, SourceInfo, STATION_RE
 from .timeutil import ist_datetime, minutes_between
 
-SCHEDULE_MATCH_TOLERANCE_MIN = 30.0
+SCHEDULE_MISMATCH_MIN = 30.0
 
 
 def _model_support(train: Optional[Train], code: Optional[str]) -> dict:
@@ -41,7 +42,7 @@ def _model_support(train: Optional[Train], code: Optional[str]) -> dict:
 
 def _origin_date(train: Optional[Train], code: Optional[str], entered: dt.datetime) -> dt.date:
     idx = train.index_of(code) if (train and code) else None
-    offset = train.stops[idx].sched_min // 1440 if idx is not None else 0
+    offset = train.boarding_day_offset(idx) if idx is not None else 0
     return entered.date() - dt.timedelta(days=offset)
 
 
@@ -91,13 +92,21 @@ async def estimate_departure(
 
     status: RunStatus = status_res.value
     prov = status_res.provenance
-    out.status_source = SourceInfo(
-        mode=prov.mode, source=prov.source, freshness=prov.freshness,
-        fetched_at=prov.fetched_at, expires_at=prov.expires_at, warning=prov.warning,
-    )
     out.live_check = "performed"
     if prov.warning:
         warnings.append(prov.warning)
+    try:
+        age, stale = check_observation(status, now, s.observation_max_age_min, s.future_tolerance_min, False)
+    except AppError as exc:
+        out.live_check = "unavailable"
+        out.live_estimate_note = f"Connecting train data rejected ({exc.message})"
+        warnings.append("Connecting train data was invalid; using the passenger-entered departure.")
+        return out, warnings
+    out.status_source = SourceInfo(
+        mode=prov.mode, source=prov.source, freshness=prov.freshness,
+        fetched_at=prov.fetched_at, expires_at=prov.expires_at, warning=prov.warning,
+        last_observation_at=status.as_of, observation_age_minutes=round(age, 1),
+    )
 
     halt: Optional[HaltInfo] = next((h for h in status.halts if h.code == code), None)
     if halt is None or halt.sched_dep is None:
@@ -107,13 +116,39 @@ async def estimate_departure(
 
     out.scheduled, out.scheduled_source, out.scheduled_verified = halt.sched_dep, prov.source, False
     out.connecting_delay_minutes = status.delay_min
-    gap = abs(minutes_between(halt.sched_dep, entered))
-    if gap > SCHEDULE_MATCH_TOLERANCE_MIN:
+    # Train number, journey date (the provider returned this run for the requested date) and station
+    # are verified by the provider's own response. The entered time must also fall on the same calendar
+    # day as the railway's departure; otherwise the date itself is in doubt and we do not override it.
+    diff = minutes_between(halt.sched_dep, entered)
+    if halt.sched_dep.date() != entered.date():
         out.live_estimate_note = (
-            f"The entered departure differs from the provider's schedule by {gap:.0f} min; the live estimate "
-            "was not used because the train or date may not match."
+            "The entered departure is on a different date than the railway's schedule for that train; "
+            "the live estimate was not used."
         )
-        warnings.append("Entered connection time does not match the provider's schedule for that train.")
+        warnings.append("Connecting train date could not be verified; using the passenger-entered departure.")
+        return out, warnings
+    if abs(diff) > SCHEDULE_MISMATCH_MIN:
+        out.entered_time_suspect = True
+        out.entered_time_difference_minutes = round(diff, 1)
+        warnings.append(
+            f"The departure time you entered ({entered.strftime('%H:%M')}) differs from the railway's schedule "
+            f"({halt.sched_dep.strftime('%H:%M')}) by {abs(diff):.0f} minutes. Please check it; the railway's "
+            "time is being used."
+        )
+
+    if halt.departed and halt.dep is not None:
+        # The train has already left: report that explicitly instead of forecasting.
+        out.already_departed = True
+        basis = "observed_departure" if halt.provenance == "observed" else "provider_estimate"
+        out.live_estimate, out.live_estimate_basis = halt.dep, basis
+        out.live_estimate_note = "The connecting train has already left this station."
+        out.used, out.used_source = halt.dep, "live_estimate"
+        return out, warnings
+
+    if stale:
+        out.live_estimate_note = (f"Connecting train data is {age:.0f} minutes old; not used for the estimate. "
+                                  "Using the passenger-entered departure.")
+        warnings.append("Connecting train data is out of date; using the passenger-entered departure.")
         return out, warnings
 
     live, basis, note = None, None, None
@@ -121,13 +156,15 @@ async def estimate_departure(
     stn_idx = train.index_of(code) if train else None
     can_model = (
         model["supported"] and s.data_mode == "live_ml" and s.dwell_approximation_validated
-        and not halt.departed and halt.sched_arr is not None
+        and halt.sched_arr is not None
         and last_idx is not None and stn_idx is not None and last_idx < stn_idx
+        and train.pair_supported(status.last_station_code, code)  # pair-level verification, not per station
     )
     if can_model:
         try:
             ctx = PredictionContext(train, last_idx, status.delay_min, status.as_of,
-                                    ((stn_idx, train.stops[stn_idx]),))
+                                    ((stn_idx, train.stops[stn_idx]),),
+                                    current_arrival_delay_min=status.arrival_delay_min)
             result = services.select_engine().predict(ctx)
             delay = next(p.delay_min for p in result.predictions if p.stop_index == stn_idx)
             arrival = halt.sched_arr + dt.timedelta(minutes=delay)
@@ -138,11 +175,7 @@ async def estimate_departure(
             model["note"] = getattr(exc, "message", "Model prediction unavailable.")
 
     if live is None:
-        if halt.departed and halt.dep is not None:
-            live = halt.dep
-            basis = "observed_departure" if halt.provenance == "observed" else "provider_estimate"
-            note = "Train has already left." if basis == "observed_departure" else "Provider estimate; train marked as departed."
-        elif halt.dep is not None and halt.provenance == "predicted":
+        if halt.dep is not None and halt.provenance == "predicted":
             live, basis, note = halt.dep, "provider_predicted", "Provider's predicted departure."
         else:
             live = halt.sched_dep + dt.timedelta(minutes=max(0.0, status.delay_min))
@@ -151,6 +184,9 @@ async def estimate_departure(
                     f"({status.delay_min:g} min at {status.last_station_code}); a carry-forward, not a prediction.")
     if live < halt.sched_dep:
         live, note = halt.sched_dep, (note or "") + " Clamped to the scheduled departure."
+    if live < now:
+        # Not reported as departed, yet the estimate is in the past: it cannot be a valid upcoming time.
+        live, note = now, (note or "") + " The estimated time had already passed, so the current time is used."
 
     out.live_estimate, out.live_estimate_basis, out.live_estimate_note = live, basis, note
     out.used, out.used_source = live, "live_estimate"

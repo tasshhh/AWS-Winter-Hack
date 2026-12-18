@@ -22,6 +22,10 @@ def _ts(value: str | None) -> dt.datetime | None:
     return to_ist(dt.datetime.fromisoformat(value)) if value else None
 
 
+def _num(value) -> float | None:
+    return None if value is None else float(value)
+
+
 def _halt(s: dict) -> HaltInfo:
     return HaltInfo(
         code=s["stationCode"], name=s.get("stationName") or s["stationCode"],
@@ -56,6 +60,9 @@ def parse_live_status(raw: Any, train_number: str, origin_date: dt.date) -> RunS
             run_state=data.get("status"),
             position_station_code=pos.get("stationCode"),
             position_delay_min=float(pos["delayMinutes"]) if pos.get("delayMinutes") is not None else None,
+            arrival_delay_min=_num(stop.get("delayArrival")),
+            departure_delay_min=_num(stop.get("delayDeparture")),
+            delay_basis="departure" if departed else "arrival",
         )
     except ProviderUnavailable:
         raise

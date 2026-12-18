@@ -17,6 +17,7 @@ from .quota import QuotaTracker
 from .registry import Registry
 from .risk import AlertStore
 from .timeutil import now_ist
+from .tracking import TrackingStore
 
 
 @dataclass
@@ -30,6 +31,7 @@ class Services:
     quota: QuotaTracker
     fetcher: CachedFetcher
     clock: Callable[[], datetime]
+    tracking: TrackingStore
 
     def select_engine(self) -> PredictionEngine:
         if self.settings.data_mode == "live_ml":
@@ -45,7 +47,7 @@ def build_services(
     weather: WeatherProvider | None = None,
     clock: Callable[[], datetime] = now_ist,
 ) -> Services:
-    registry = registry or (Registry() if settings.data_mode == "fixture" else Registry.recorded())
+    registry = registry or (Registry() if settings.data_mode == "fixture" else Registry.from_files())
     cache_dir = Path(settings.cache_dir)
     if not cache_dir.is_absolute():
         cache_dir = Path(__file__).resolve().parents[1] / cache_dir
@@ -66,5 +68,5 @@ def build_services(
         weather = FixtureWeatherProvider() if fixture else UnavailableWeatherProvider()
     return Services(
         settings, registry, rail, weather, RegistryConnectionSchedule(registry),
-        AlertStore(margin_step_min=settings.alert_margin_step_min), quota, fetcher, clock,
+        AlertStore(margin_step_min=settings.alert_margin_step_min), quota, fetcher, clock, TrackingStore(clock),
     )

@@ -40,6 +40,9 @@ class Settings:
     alert_margin_step_min: float = 15.0  # heuristic-only dedup: re-alert on this margin change
     # Scheduled-halt-duration departure approximation is unvalidated; keep off until the model team signs off.
     dwell_approximation_validated: bool = False
+    # Observation freshness: provider's own last-update timestamp, not our fetch time.
+    observation_max_age_min: int = 30
+    future_tolerance_min: int = 5
 
     @classmethod
     def from_env(cls, env_file: Path | None = None) -> "Settings":
@@ -73,4 +76,6 @@ class Settings:
             connection_window_min=int(get("FOG_CONNECTION_WINDOW_MIN", "180")),
             alert_margin_step_min=float(get("FOG_ALERT_MARGIN_STEP_MIN", "15")),
             dwell_approximation_validated=get("FOG_DWELL_APPROX_VALIDATED").lower() in ("1", "true", "yes"),
+            observation_max_age_min=int(get("FOG_OBSERVATION_MAX_AGE_MIN", "30")),
+            future_tolerance_min=int(get("FOG_FUTURE_TOLERANCE_MIN", "5")),
         )

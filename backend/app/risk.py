@@ -52,6 +52,10 @@ def level_for_probability(probability: float, priority: int) -> str:
     return "critical" if probability >= crit else "warning" if probability >= warn else "normal"
 
 
+SETTLED = ("feasible", "infeasible", "missed")
+NON_ELEVATED = ("normal", "feasible", "unknown")
+
+
 @dataclass(frozen=True)
 class Notified:
     level: str
@@ -60,13 +64,14 @@ class Notified:
 
 
 def should_alert(previous: Notified | None, current: Notified, margin_step_min: float = 15.0) -> bool:
-    """Level changes always alert. While elevated, re-alert on a 10-point probability change when
-    probabilities exist; otherwise (heuristic-only risk) on a margin change of `margin_step_min`."""
+    """Level changes always alert. Settled outcomes ("infeasible", "missed") alert once. While elevated,
+    re-alert on a 10-point probability change when probabilities exist; otherwise (heuristic-only risk)
+    on a margin change of `margin_step_min`."""
     if previous is None:
-        return current.level != "normal"
+        return current.level not in NON_ELEVATED
     if previous.level != current.level:
         return True
-    if current.level == "normal":
+    if current.level in NON_ELEVATED or current.level in SETTLED:
         return False
     if previous.probability is not None and current.probability is not None:
         return abs(current.probability - previous.probability) >= 10

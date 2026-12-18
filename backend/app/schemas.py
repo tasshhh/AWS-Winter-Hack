@@ -9,6 +9,13 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 TRAIN_RE = re.compile(r"^\d{5}$")
 STATION_RE = re.compile(r"^[A-Za-z0-9]{1,8}$")
+MIN_DATE, MAX_DATE = dt.date(2020, 1, 1), dt.date(2100, 12, 31)
+
+
+def _check_date(v: Optional[dt.date]) -> Optional[dt.date]:
+    if v is not None and not (MIN_DATE <= v <= MAX_DATE):
+        raise ValueError(f"Date must be between {MIN_DATE} and {MAX_DATE}.")
+    return v
 
 
 class StrictModel(BaseModel):
@@ -24,6 +31,8 @@ class CommitmentIn(StrictModel):
     priority: Optional[int] = Field(None, ge=1, le=5)
     connecting_train: Optional[str] = None
     connecting_station: Optional[str] = Field(None, max_length=64)
+
+    _date = field_validator("date")(lambda cls, v: _check_date(v))
 
     @model_validator(mode="after")
     def _check(self):
@@ -44,16 +53,18 @@ class CommitmentIn(StrictModel):
         return self
 
 
-class PredictionRequest(StrictModel):
+class JourneyFields(StrictModel):
     train_number: str
-    origin_date: dt.date  # date the train left its origin (IST)
+    # Exactly one of origin_date / boarding_date. origin_date is the date the train left its ORIGIN
+    # station; boarding_date is the date the passenger boards (the server derives origin_date from it,
+    # which handles overnight journeys).
+    origin_date: Optional[dt.date] = None
+    boarding_date: Optional[dt.date] = None
     boarding_station: str
     destination_station: str
     commitment: CommitmentIn = Field(default_factory=lambda: CommitmentIn(type="none"))
-    # Alert de-duplication is tracked per session_id. Without one, alerts are not de-duplicated.
-    session_id: Optional[str] = Field(None, pattern=r"^[A-Za-z0-9:_.\-]{1,128}$")
-    # Fixture mode only: the replay advances from this moment. Ignored in live modes.
-    tracking_started_at: Optional[dt.datetime] = None
+
+    _dates = field_validator("origin_date", "boarding_date")(lambda cls, v: _check_date(v))
 
     @field_validator("train_number")
     @classmethod
@@ -71,12 +82,32 @@ class PredictionRequest(StrictModel):
             raise ValueError("Station code must be 1-8 letters or digits.")
         return v
 
+    @model_validator(mode="after")
+    def _dates_and_commitment(self):
+        if (self.origin_date is None) == (self.boarding_date is None):
+            raise ValueError("Provide exactly one of origin_date or boarding_date.")
+        floor = self.origin_date or self.boarding_date
+        if self.commitment.type != "none" and self.commitment.date < floor:
+            raise ValueError("Commitment date cannot be before the journey date.")
+        return self
+
+
+class PredictionRequest(JourneyFields):
+    # Alert de-duplication is tracked per session_id. Without one, alerts are not de-duplicated.
+    session_id: Optional[str] = Field(None, pattern=r"^[A-Za-z0-9:_.\-]{1,128}$")
+    # Fixture mode only: the replay advances from this moment. Ignored in live modes.
+    tracking_started_at: Optional[dt.datetime] = None
+
     @field_validator("tracking_started_at")
     @classmethod
     def _aware(cls, v):
         if v is not None and (v.tzinfo is None or v.utcoffset() is None):
             raise ValueError("tracking_started_at must include a timezone offset.")
         return v
+
+
+class TrackingRequest(JourneyFields):
+    """Create a tracking session. The server generates the session id."""
 
 
 # ---------------------------------------------------------------- responses
@@ -87,6 +118,9 @@ class SourceInfo(BaseModel):
     fetched_at: Optional[dt.datetime] = None
     expires_at: Optional[dt.datetime] = None
     warning: Optional[str] = None
+    # The provider's own last-update time, which is what real data freshness depends on.
+    last_observation_at: Optional[dt.datetime] = None
+    observation_age_minutes: Optional[float] = None
 
 
 class StationRef(BaseModel):
@@ -97,14 +131,18 @@ class StationRef(BaseModel):
 class CurrentStatus(BaseModel):
     last_station: StationRef
     last_reported_at: dt.datetime
-    delay_minutes: float
+    delay_minutes: float  # latest observed event (departure delay if it has left, else arrival delay)
+    arrival_delay_minutes: Optional[float] = None
+    departure_delay_minutes: Optional[float] = None
+    delay_basis: Optional[str] = None  # "arrival" | "departure"
 
 
 class StopPredictionOut(BaseModel):
     station: StationRef
     scheduled_arrival: dt.datetime
-    predicted_arrival: dt.datetime
-    predicted_delay_minutes: float
+    predicted_arrival: Optional[dt.datetime] = None
+    predicted_delay_minutes: Optional[float] = None
+    state: str = "upcoming"  # "upcoming" | "overdue" (predicted time already passed: not a valid ETA)
     basis: str  # "baseline_carry_forward" | "trained_model" | "terminal_carry_forward"
     prediction_interval: None = None  # not available until validated uncertainty exists
 
@@ -145,6 +183,10 @@ class Thresholds(BaseModel):
 
 class DepartureOut(BaseModel):
     passenger_entered: dt.datetime
+    # The railway's schedule disagrees with the entered time by more than 30 minutes.
+    entered_time_suspect: bool = False
+    entered_time_difference_minutes: Optional[float] = None  # railway schedule minus entered time
+    already_departed: bool = False
     scheduled: Optional[dt.datetime] = None
     scheduled_source: Optional[str] = None
     scheduled_verified: bool = False
@@ -180,7 +222,12 @@ class CommitmentOut(BaseModel):
     latest_safe_station_arrival: dt.datetime
     predicted_arrival: Optional[dt.datetime] = None
     margin_minutes: Optional[float] = None
-    risk_level: str  # "normal" | "warning" | "critical" | "unknown"
+    # "normal" | "warning" | "critical" | "unknown" for forecasts; "feasible" | "infeasible" | "missed" are
+    # settled outcomes computed from the actual arrival. "feasible" means the transfer/commitment was
+    # theoretically possible; it never confirms the passenger boarded or attended.
+    risk_level: str
+    connection_status: Optional[str] = None  # connections only: "pending" | "departed"
+    actual_arrival: Optional[dt.datetime] = None
     risk_basis: str = "heuristic_margin_provisional_sigma"
     calibrated: bool = False
     sigma_minutes: float
@@ -211,21 +258,31 @@ class UnsupportedReason(BaseModel):
     message: str
 
 
+class DebugInfo(BaseModel):
+    """For logs, debugging and evaluation. Not for display to passengers."""
+    prediction_method: Optional[str] = None
+    prediction_fallback_reason: Optional[str] = None
+    model_version: Optional[str] = None
+    requested_mode: str
+    effective_mode: str
+    delay_basis: Optional[str] = None
+    current_arrival_delay_minutes: Optional[float] = None
+    observation_age_minutes: Optional[float] = None
+
+
 class PredictionResponse(BaseModel):
     supported: bool
     unsupported_reason: Optional[UnsupportedReason] = None
     train_number: str
     train_name: Optional[str] = None
     journey_id: Optional[str] = None  # provisional: "<train>-<origin_date>"
-    origin_date: Optional[dt.date] = None
+    origin_date: Optional[dt.date] = None  # date the train left its origin
+    boarding_date: Optional[dt.date] = None  # date the passenger boards (differs for overnight runs)
     boarding_station: Optional[StationRef] = None
     destination_station: Optional[StationRef] = None
     generated_at: dt.datetime
     prediction_as_of: Optional[dt.datetime] = None
-    data_mode: str  # "fixture" | "live_baseline" | "live_ml" (effective mode)
-    prediction_method: Optional[str] = None
-    prediction_fallback_reason: Optional[str] = None  # set when a requested method was unavailable
-    model_version: Optional[str] = None
+    data_mode: str  # configured mode: "fixture" | "live_baseline" | "live_ml"
     journey_status: Optional[str] = None  # "in_progress" | "completed"
     current: Optional[CurrentStatus] = None
     destination: Optional[DestinationOut] = None
@@ -238,6 +295,7 @@ class PredictionResponse(BaseModel):
     stale: bool = False
     refresh_after_seconds: int = 600
     warnings: list[str] = []
+    debug: Optional[DebugInfo] = None
 
 
 # ---------------------------------------------------------------- catalogue
@@ -257,14 +315,29 @@ class TrainOut(BaseModel):
     stops: int
     timetable_source: str
     verified_current_timetable: bool
+    model_coverage_verified: bool = False
 
 
 class TrainListOut(BaseModel):
+    data_mode: str
+    inventory_source: str
     trains: list[TrainOut]
     warnings: list[str]
+    stops: Optional[dict[str, list[StopOut]]] = None  # only with ?include_stops=true
 
 
 class ScheduleOut(BaseModel):
     train: TrainOut
     stops: list[StopOut]
     warnings: list[str]
+
+
+
+# ---------------------------------------------------------------- tracking
+class TrackingState(BaseModel):
+    session_id: str
+    created_at: dt.datetime
+    expires_at: dt.datetime
+    refresh_after_seconds: int = 600
+    new_session: bool = False
+    assessment: PredictionResponse

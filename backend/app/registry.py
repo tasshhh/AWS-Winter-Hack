@@ -1,15 +1,22 @@
-"""Supported trains and stations.
+"""Supported trains and stations (data-driven).
 
-The seven trains below are copied from the frontend demo mock (frontend/src/mock/trains.js)
-so the existing UI keeps working. They are NOT a verified current timetable and NOT derived
-from the V2.2 coverage review. Replace `_DEMO_TRAINS` with a loader over verified coverage
-when the data team provides one; nothing else depends on the literal data.
+Live-mode inventory lives in two JSON files under `app/data/`; adding a train needs no code change:
+  * `trains.json`   - halts and schedule times per train (recorded from a provider response).
+  * `ml_pairs.json` - verified (current station, destination) pairs the model may predict, from the
+                      V2.2 coverage review. A train with no entry gets the carry-forward baseline only.
+See `backend/docs/ADDING_TRAINS.md` for the procedure.
+
+The fixture-mode demo trains are copied from the frontend mock (frontend/src/mock/trains.js). They are
+NOT a verified timetable and have no model pair coverage.
 
 Stop coverage:
-  "ml"                      - model/baseline predictions are allowed here
-  "baseline_only"           - model coverage unverified: only the labelled carry-forward baseline
-  "terminal_carry_forward"  - terminal without model coverage: carry the previous prediction
-  "none"                    - outside our scope: no prediction is returned
+  "ml"                      - prediction allowed (the carry-forward baseline; the model only for verified pairs)
+  "baseline_only"           - train has no verified pair coverage: only the labelled carry-forward baseline
+  "terminal_carry_forward"  - terminal station: the previous prediction (or observed delay) is carried forward
+  "none"                    - outside our scope: no prediction (set per stop via an optional "coverage" key)
+
+Model eligibility is decided per (current station, destination) PAIR, never per station, because the model was
+trained and validated on specific pairs (see `Train.pair_supported`).
 """
 from __future__ import annotations
 
@@ -19,11 +26,9 @@ from pathlib import Path
 
 COVERAGE = ("ml", "baseline_only", "terminal_carry_forward", "none")
 
-_RECORDED_PATH = Path(__file__).resolve().parent / "data" / "recorded_trains.json"
-
-# Verified destination coverage per train. Source: V2.2/Release/review/12004.csv (destination
-# column; training-period samples exist for these stations). Only 12004 is verified so far.
-_ML_DESTINATIONS = {"12004": frozenset({"ALJN", "CNB", "ETW", "ON", "PHD", "TDL"})}
+_DATA_DIR = Path(__file__).resolve().parent / "data"
+TRAINS_PATH = _DATA_DIR / "trains.json"
+ML_PAIRS_PATH = _DATA_DIR / "ml_pairs.json"
 
 _NAMES = {
     "NDLS": "New Delhi", "GZB": "Ghaziabad", "ALJN": "Aligarh", "CNB": "Kanpur Central",
@@ -38,8 +43,14 @@ _NAMES = {
 class Stop:
     code: str
     name: str
-    sched_min: int  # minutes after midnight IST of the origin date (>=1440 means next day)
+    sched_min: int  # scheduled arrival (departure at the origin), minutes after origin-date midnight IST
     coverage: str
+    dep_min: int | None = None  # scheduled departure, same basis; None for a terminus or when unknown
+
+    @property
+    def boarding_min(self) -> int:
+        """When a passenger boards here: the departure time, else the arrival time."""
+        return self.dep_min if self.dep_min is not None else self.sched_min
 
 
 @dataclass(frozen=True)
@@ -50,14 +61,28 @@ class Train:
     fixture_delay_min: int
     verified_current_timetable: bool = False
     schedule_source: str = "frontend_demo_mock"
-    # True only when `coverage` was derived from the V2.2 coverage review for this train.
-    coverage_verified: bool = False
+    # Verified (current station, destination) pairs for the model, or None when there are none.
+    ml_pairs: frozenset[tuple[str, str]] | None = None
+
+    @property
+    def coverage_verified(self) -> bool:
+        return bool(self.ml_pairs)
+
+    def pair_supported(self, current: str, destination: str) -> bool:
+        return bool(self.ml_pairs) and (current, destination) in self.ml_pairs
+
+    def destination_in_pairs(self, destination: str) -> bool:
+        return bool(self.ml_pairs) and any(d == destination for _, d in self.ml_pairs)
 
     def index_of(self, code: str) -> int | None:
         for i, stop in enumerate(self.stops):
             if stop.code == code:
                 return i
         return None
+
+    def boarding_day_offset(self, index: int) -> int:
+        """Days after the origin date on which passengers board at stop `index` (overnight trains)."""
+        return self.stops[index].boarding_min // 1440
 
 
 def _train(number, name, codes, times, delay):
@@ -89,6 +114,23 @@ DEMO_FORECAST = {
 }
 
 
+def _validate_stops(number: str, stops: list[Stop]) -> None:
+    """Reject inventory data that would silently produce wrong predictions."""
+    if len(stops) < 2:
+        raise ValueError(f"Train {number}: needs at least two stops")
+    codes = [s.code for s in stops]
+    if len(set(codes)) != len(codes):
+        raise ValueError(f"Train {number}: duplicate station code")
+    previous = -1
+    for s in stops:
+        for minute in (s.sched_min, s.dep_min):
+            if minute is None:
+                continue
+            if minute < previous:
+                raise ValueError(f"Train {number}: times go backwards at {s.code}")
+            previous = minute
+
+
 class Registry:
     def __init__(self, trains: tuple[Train, ...] = _DEMO_TRAINS):
         self._trains = {t.number: t for t in trains}
@@ -98,29 +140,32 @@ class Registry:
                 self._names[s.code] = s.name
 
     @classmethod
-    def recorded(cls, path: Path | None = None) -> "Registry":
-        """Trains whose halts were taken from recorded RailRadar responses (live modes).
+    def from_files(cls, trains_path: Path | None = None, pairs_path: Path | None = None) -> "Registry":
+        """Load the live-mode inventory from JSON (see module docstring).
 
-        Station codes are the provider's own (e.g. Lucknow Jn is LJN here). LJN and LKO are
-        distinct stations in the project's station directory (different zones), so they are
-        never aliased.
+        Station codes are the provider's own (Lucknow Jn is LJN here). LJN and LKO are distinct stations
+        in the project's station directory (different zones), so they are never aliased.
         """
-        data = json.loads((path or _RECORDED_PATH).read_text(encoding="utf-8"))
+        data = json.loads((trains_path or TRAINS_PATH).read_text(encoding="utf-8"))
+        pairs_file = pairs_path or ML_PAIRS_PATH
+        pairs = json.loads(pairs_file.read_text(encoding="utf-8")).get("trains", {}) if pairs_file.is_file() else {}
         trains = []
         for number, t in data.items():
+            if number.startswith("_"):
+                continue
+            ml_pairs = frozenset((a, b) for a, b in pairs.get(number, [])) or None
             halts = t["stops"]
-            dest_cov = _ML_DESTINATIONS.get(number)
             stops = []
             for i, h in enumerate(halts):
                 last = i == len(halts) - 1
-                if last:
-                    cov = "terminal_carry_forward"
-                elif dest_cov is None:
-                    cov = "baseline_only"  # model coverage unverified: carry-forward baseline only
-                else:
-                    cov = "ml" if h["code"] in dest_cov and i > 0 else "none"
-                stops.append(Stop(h["code"], h["name"], h["arr"] if h["arr"] is not None else h["dep"], cov))
-            trains.append(Train(number, t["name"], tuple(stops), 0, False, t["source"], dest_cov is not None))
+                default = "terminal_carry_forward" if last else ("ml" if ml_pairs else "baseline_only")
+                cov = h.get("coverage", default)
+                if cov not in COVERAGE:
+                    raise ValueError(f"Train {number} stop {h['code']}: unknown coverage {cov!r}")
+                first = h["arr"] if h["arr"] is not None else h["dep"]
+                stops.append(Stop(h["code"], h["name"], first, cov, h.get("dep")))
+            _validate_stops(number, stops)
+            trains.append(Train(number, t["name"], tuple(stops), 0, False, t["source"], ml_pairs))
         return cls(tuple(trains))
 
     def trains(self) -> list[Train]:
@@ -135,6 +180,9 @@ class Registry:
 
     def station_name(self, code: str) -> str | None:
         return self._names.get(code)
+
+    def stations(self) -> dict[str, str]:
+        return dict(sorted(self._names.items()))
 
     def resolve_station(self, text: str) -> str | None:
         """Accept a station code or (case-insensitive) name; return the canonical code."""

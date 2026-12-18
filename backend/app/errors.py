@@ -5,13 +5,20 @@ class AppError(Exception):
     status_code = 400
     code = "error"
 
-    def __init__(self, message: str, *, code: str | None = None, status_code: int | None = None):
+    def __init__(self, message: str, *, code: str | None = None, status_code: int | None = None,
+                 details: list | None = None):
         super().__init__(message)
         self.message = message
+        self.details = details
         if code:
             self.code = code
         if status_code:
             self.status_code = status_code
+
+
+class InvalidRequest(AppError):
+    status_code = 422
+    code = "invalid_request"
 
 
 class ProviderUnavailable(AppError):

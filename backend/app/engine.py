@@ -19,9 +19,12 @@ from .registry import Stop, Train
 class PredictionContext:
     train: Train
     last_index: int
-    current_delay_min: float
+    current_delay_min: float  # latest observed delay (departure if departed): baseline carry-forward only
     as_of: datetime
     candidate_stops: tuple[tuple[int, Stop], ...]  # future stops where a prediction is allowed
+    # Actual arrival minus scheduled arrival at the last observed halt. This is what the training
+    # pipeline's current_delay_min means; a trained engine must use this, not current_delay_min.
+    current_arrival_delay_min: float | None = None
 
 
 @dataclass(frozen=True)
