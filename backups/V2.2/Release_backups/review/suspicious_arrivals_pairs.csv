@@ -1,0 +1,6 @@
+split,total_pairs,trigger_suspicious_pairs,destination_suspicious_pairs,either_suspicious_pairs,both_suspicious_pairs,trigger_suspicious_observations,destination_suspicious_observations,total_journeys,trigger_affected_journeys,destination_affected_journeys,either_affected_journeys
+boundary_quarantine,79978,137,89,225,1,12,10,419,10,9,10
+test,1679399,863,837,1689,11,112,112,17020,103,106,132
+train,3108366,1551,1726,3265,12,199,213,32033,187,202,259
+validation,1518787,444,686,1127,3,73,81,15702,69,76,92
+ALL,6386530,2995,3338,6306,27,396,416,65174,369,393,493
