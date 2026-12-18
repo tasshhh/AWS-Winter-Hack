@@ -1,0 +1,4 @@
+cohort,total_observations,suspicious_observations,total_journeys,affected_journeys,affected_trains
+all_stage2a_observations,1787116,1371,79922,1220,578
+eligible_triggers,750161,534,71136,494,282
+eligible_destinations,754127,577,71149,523,298
