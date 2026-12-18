@@ -30,6 +30,15 @@ class QuotaExhausted(ProviderUnavailable):
     code = "quota_exhausted"
 
 
+class ProviderRateLimited(ProviderUnavailable):
+    """The provider itself answered HTTP 429 (as opposed to our own local quota refusal)."""
+    code = "provider_rate_limited"
+
+    def __init__(self, message: str, *, retry_after_s: float | None = None):
+        super().__init__(message)
+        self.retry_after_s = retry_after_s
+
+
 class MappingUnverified(ProviderUnavailable):
     code = "provider_mapping_unverified"
 

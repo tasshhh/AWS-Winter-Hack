@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Awaitable, Callable, Protocol
 
-from .errors import AppError, ProviderUnavailable, QuotaExhausted
+from .errors import AppError, ProviderRateLimited, ProviderUnavailable, QuotaExhausted
 from .timeutil import now_ist
 
 
@@ -37,9 +37,21 @@ class CacheResult:
     warning: str | None = None
 
 
+@dataclass(frozen=True)
+class Fence:
+    """Proof of lock ownership. The backend checks it in the SAME atomic operation as the cache write
+    (one DynamoDB transaction), so a fetch that lost its lock can never overwrite newer data."""
+    lock_key: str
+    owner: str
+    now_ms: int
+
+
 class CacheBackend(Protocol):
     async def get(self, key: str) -> CacheRecord | None: ...
-    async def put(self, record: CacheRecord) -> None: ...
+
+    async def put(self, record: CacheRecord, fence: Fence | None = None) -> bool:
+        """Store the record. With a fence, store only if its lock is still ours; False means it was not stored."""
+        ...
 
 
 class LockBackend(Protocol):
@@ -58,8 +70,9 @@ class MemoryCache:
     async def get(self, key: str) -> CacheRecord | None:
         return self._data.get(key)
 
-    async def put(self, record: CacheRecord) -> None:
-        self._data[record.key] = record
+    async def put(self, record: CacheRecord, fence: Fence | None = None) -> bool:
+        self._data[record.key] = record  # one process: single-flight already guarantees one writer
+        return True
 
 
 class MemoryLock:
@@ -111,6 +124,8 @@ class CachedFetcher:
         wait_s: float = 22.0,
         poll_s: float = 0.25,
         failure_cooldown_s: float = 15.0,
+        max_stale_s: float = 86400.0,
+        max_cooldown_s: float = 600.0,
     ):
         self.backend = backend
         self.clock = clock
@@ -119,6 +134,8 @@ class CachedFetcher:
         self.wait_s = wait_s
         self.poll_s = poll_s
         self.failure_cooldown_s = failure_cooldown_s
+        self.max_stale_s = max_stale_s
+        self.max_cooldown_s = max_cooldown_s
         self._inflight: dict[str, asyncio.Task] = {}
         self.fetch_count = 0
 
@@ -144,12 +161,20 @@ class CachedFetcher:
         try:
             return await asyncio.shield(task)
         except ProviderUnavailable as exc:
-            stale = await self.backend.get(key)
+            stale = await self._usable_stale(key)
             if stale is not None:
                 return self._result(
                     stale, "stale", f"Using stale cached data ({exc.message}). Not freshly fetched."
                 )
             raise
+
+    async def _usable_stale(self, key: str) -> CacheRecord | None:
+        """Expired data may be served as a fallback only within `max_stale_s` of its expiry. Enforced here,
+        not left to DynamoDB TTL deletion (which can lag by many hours)."""
+        record = await self.backend.get(key)
+        if record is None or (self.clock() - record.expires_at).total_seconds() > self.max_stale_s:
+            return None
+        return record
 
     async def _fresh_record(self, key: str) -> CacheRecord | None:
         record = await self.backend.get(key)
@@ -171,7 +196,7 @@ class CachedFetcher:
             if time.monotonic() >= deadline:
                 raise ProviderUnavailable("Another request is still fetching this data.")
             await asyncio.sleep(self.poll_s)
-        failed = False
+        failed, cooldown = False, self.failure_cooldown_s
         try:
             fresh = await self._fresh_record(key)  # the previous owner may have finished just before we acquired
             if fresh is not None:
@@ -183,6 +208,11 @@ class CachedFetcher:
                 value = await fetch()
             except QuotaExhausted:
                 raise  # refused locally before any request: cheap to retry, so no failure cooldown
+            except ProviderRateLimited as exc:
+                failed = True  # the provider itself refused: nobody else retries until it allows it
+                if exc.retry_after_s:
+                    cooldown = min(max(cooldown, exc.retry_after_s), self.max_cooldown_s)
+                raise
             except AppError:
                 failed = True
                 raise
@@ -191,11 +221,17 @@ class CachedFetcher:
                 raise ProviderUnavailable(f"Provider request failed ({type(exc).__name__}).") from exc
             now = self.clock()
             record = CacheRecord(key, value, source, now, now + timedelta(seconds=ttl_s), entity_id)
-            await self.backend.put(record)
+            stored = await self.backend.put(record, Fence(lock_key, owner, int(self.clock().timestamp() * 1000)))
+            if not stored:
+                # We lost the lock while fetching (it expired and another instance took over): never overwrite
+                # their newer result. Serve theirs if it is there, otherwise our own result, uncached.
+                theirs = await self._fresh_record(key)
+                if theirs is not None:
+                    return self._result(theirs, "fresh")
             return self._result(record, "fetched")
         finally:
             if failed:
-                await self.lock.fail(lock_key, owner, self.failure_cooldown_s)
+                await self.lock.fail(lock_key, owner, cooldown)
             else:
                 await self.lock.release(lock_key, owner)
 

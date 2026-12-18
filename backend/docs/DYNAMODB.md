@@ -21,6 +21,13 @@ Expiry is always checked in code. DynamoDB TTL deletion is lazy cleanup only.
 3. Crashed owner: the lock expires after 20 s and is taken over. Only the owner can release it.
 4. Failed fetch: the owner marks the lock `failed` for 15 s; waiters stop waiting immediately and use stale data (or get one clear error) instead of each spending a request on a provider that is down.
 5. A quota refusal happens before any request and leaves no cooldown.
+6. **Lost lock cannot overwrite newer data.** The cache write is one DynamoDB transaction: a ConditionCheck that the lock item is still `owner == us AND state == held AND expires_ms > now`, plus the Put (only if no newer `fetched_at` is stored). If the lock was lost, nothing is written and the caller serves the newer result instead. There is no separate check-then-write step.
+7. **Provider HTTP 429** (`ProviderRateLimited`, distinct from our own local `QuotaExhausted`) puts the shared lock into `failed` for the `Retry-After` duration (seconds or HTTP date; default 15 s, capped at 10 min), so simultaneous requests make one upstream call and the rest fall back to stale data or one clear error.
+8. **Stale age is enforced in code:** expired data is served as a fallback only within 24 h of its expiry (`max_stale_s`), regardless of when DynamoDB TTL physically deletes it.
+
+## Tracking sessions
+
+The session item and its `ACTIVE` index row change together in single transactions: create (session must not exist), refresh (conditional on the session existing and being unexpired, so a refresh that raced with a delete or expiry cannot recreate it), and delete (session first, then index row and alerts). Index rows whose session is gone are skipped and cleaned in `list_active()`.
 
 ## Quota
 
@@ -44,4 +51,4 @@ Uncompressed they would cost ~33 WCU per write, so a 5 WCU table could not store
 
 Only **actively tracked journeys** call the railway API; the 10–15 supported trains are not polled.
 Each tracked journey is reassessed every 10 minutes, and journeys on the same run share one cache entry (5-minute TTL). The connecting train is looked up only within 180 min of its departure.
-Worst case for 15 distinct tracked runs: 15 fetches per 10 minutes, each ~8 WCU (cache 4 + lock 2 + quota 2). That averages ~0.2 WCU/s against 10 provisioned. The railway API budget is the binding limit, not DynamoDB: 15 runs × 6/hour × hours monitored (a 6 h window is 540 requests) exceeds 500/month, so monitoring must be limited to the demo window and few sessions.
+Worst case for 15 distinct tracked runs: 15 fetches per 10 minutes, each ~12 WCU (fenced cache transaction 8 + lock 2 + quota 2). That averages ~0.3 WCU/s against 10 provisioned. The railway API budget is the binding limit, not DynamoDB: 15 runs × 6/hour × hours monitored (a 6 h window is 540 requests) exceeds 500/month, so monitoring must be limited to the demo window and few sessions.

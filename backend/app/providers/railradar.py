@@ -8,19 +8,34 @@ on responses we cannot interpret.
 """
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
+from email.utils import parsedate_to_datetime
 from typing import Any, Callable
 
 import httpx
 
 from ..cache import CachedFetcher
-from ..errors import MappingUnverified, ProviderUnavailable, QuotaExhausted
+from ..errors import MappingUnverified, ProviderRateLimited, ProviderUnavailable
 from ..quota import QuotaTracker
 from .base import Provenance, ReplayHint, RunStatus, Sourced
 
 BASE_URL = "https://api.railradar.in/v1/"
 
 Parser = Callable[[Any, str, date], RunStatus]
+
+
+def _retry_after_s(value: str | None) -> float | None:
+    """Retry-After is either a number of seconds or an HTTP date."""
+    if not value:
+        return None
+    value = value.strip()
+    if value.isdigit():
+        return float(value)
+    try:
+        when = parsedate_to_datetime(value)
+        return max(0.0, (when - datetime.now(when.tzinfo)).total_seconds())
+    except (TypeError, ValueError):
+        return None
 
 
 class RailRadarProvider:
@@ -65,7 +80,8 @@ class RailRadarProvider:
         remaining = response.headers.get("X-RateLimit-Remaining-Month")
         self.quota.settle(period, int(remaining) if remaining and remaining.isdigit() else None)
         if response.status_code == 429:
-            raise QuotaExhausted("Railway provider rate limit exceeded.")
+            raise ProviderRateLimited("Railway provider rate limit exceeded.",
+                                      retry_after_s=_retry_after_s(response.headers.get("Retry-After")))
         if response.status_code in (401, 403):
             raise ProviderUnavailable("Railway provider rejected the credentials.")
         if response.status_code == 404:

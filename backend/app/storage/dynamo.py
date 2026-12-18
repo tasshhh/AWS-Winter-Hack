@@ -21,7 +21,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Callable, Optional
 
-from ..cache import CacheRecord
+from ..cache import CacheRecord, Fence
 from ..risk import Notified, apply_alert
 from ..schemas import PredictionRequest
 from ..timeutil import now_ist
@@ -52,6 +52,26 @@ def _epoch(value: datetime) -> int:
 
 def _iso(value: datetime) -> str:
     return value.isoformat()
+
+
+def _ser(values: dict) -> dict:
+    """The resource client (table.meta.client) serialises plain Python values itself; this is the identity,
+    kept so every transaction item reads uniformly."""
+    return values
+
+
+def _transact(table, items: list) -> bool:
+    """Run one all-or-nothing transaction. False if a condition failed (nothing was written); any other
+    failure (throttling, validation) is raised, never silently treated as a lost race."""
+    client = table.meta.client
+    try:
+        client.transact_write_items(TransactItems=items)
+        return True
+    except client.exceptions.TransactionCanceledException as exc:
+        reasons = [r.get("Code") for r in exc.response.get("CancellationReasons", [])]
+        if "ConditionalCheckFailed" in reasons:
+            return False
+        raise
 
 
 def _clock_ms(clock: Callable[[], datetime]) -> int:
@@ -127,9 +147,29 @@ class DynamoCacheBackend:
             entity_id=item.get("entity_id", ""),
         )
 
-    async def put(self, record: CacheRecord) -> None:
+    async def put(self, record: CacheRecord, fence: Fence | None = None) -> bool:
+        """Without a fence: plain write. With one: a single transaction that writes the item only if the fetch
+        lock is STILL held by `fence.owner` (and unexpired) and the stored item is not newer. DynamoDB verifies
+        ownership inside the same atomic operation as the write, so there is no check-then-write gap."""
         item = self.build_item(record)
-        await asyncio.to_thread(lambda: self.table.put_item(Item=item))
+        if fence is None:
+            await asyncio.to_thread(lambda: self.table.put_item(Item=item))
+            return True
+        name = self.table.name
+        transaction = [
+            {"ConditionCheck": {
+                "TableName": name, "Key": _ser(DynamoLock._key(fence.lock_key)),
+                "ConditionExpression": "#o = :o AND #s = :held AND expires_ms > :now",
+                "ExpressionAttributeNames": {"#o": "owner", "#s": "state"},
+                "ExpressionAttributeValues": _ser({":o": fence.owner, ":held": "held", ":now": fence.now_ms}),
+            }},
+            {"Put": {
+                "TableName": name, "Item": _ser(item),
+                "ConditionExpression": "attribute_not_exists(pk) OR fetched_at <= :f",
+                "ExpressionAttributeValues": _ser({":f": item["fetched_at"]}),
+            }},
+        ]
+        return await asyncio.to_thread(lambda: _transact(self.table, transaction))
 
 
 class DynamoLock:
@@ -257,22 +297,32 @@ class DynamoQuotaStore:
 
 class DynamoTrackingStore:
     """Tracking sessions (the validated request, re-assessed every 10 minutes by the frontend or by the
-    EventBridge monitor). Sliding expiry: every read extends the session."""
+    EventBridge monitor). Sliding expiry: a read extends the session.
+
+    The session item and its ACTIVE index row always change together in ONE transaction:
+      * create  = Put session (must not exist) + Put index row;
+      * refresh = conditional Update of both, only while the session still exists and is unexpired, so a refresh
+                  that raced with a delete or an expiry can never recreate the session;
+      * delete  = removes the session first (after which no refresh can succeed), then its index row and alerts.
+    """
 
     def __init__(self, table, clock: Callable[[], datetime] = now_ist, ttl_hours: int = 24):
         self.table = table
         self.clock = clock
         self.ttl = timedelta(hours=ttl_hours)
 
-    def _put(self, record: TrackingRecord) -> None:
+    def _create(self, record: TrackingRecord) -> None:
         ttl = _epoch(record.expires_at)
-        self.table.put_item(Item={
-            "pk": f"TRACK#{record.session_id}", "sk": "META", "data": record.request.model_dump_json(),
-            "created_at": _iso(record.created_at), "expires_at": _iso(record.expires_at), TTL_ATTRIBUTE: ttl,
-        })
-        self.table.put_item(Item={
-            "pk": "ACTIVE", "sk": record.session_id, "expires_at": _iso(record.expires_at), TTL_ATTRIBUTE: ttl,
-        })
+        name = self.table.name
+        ok = _transact(self.table, [
+            {"Put": {"TableName": name, "ConditionExpression": "attribute_not_exists(pk)", "Item": _ser({
+                "pk": f"TRACK#{record.session_id}", "sk": "META", "data": record.request.model_dump_json(),
+                "created_at": _iso(record.created_at), "expires_at": _iso(record.expires_at), TTL_ATTRIBUTE: ttl})}},
+            {"Put": {"TableName": name, "Item": _ser({
+                "pk": "ACTIVE", "sk": record.session_id, "expires_at": _iso(record.expires_at), TTL_ATTRIBUTE: ttl})}},
+        ])
+        if not ok:
+            raise RuntimeError("session id collision")
 
     def create(self, request: PredictionRequest) -> TrackingRecord:
         now = self.clock()
@@ -280,8 +330,28 @@ class DynamoTrackingStore:
         record = TrackingRecord(
             sid, request.model_copy(update={"session_id": sid, "tracking_started_at": now}), now, now + self.ttl
         )
-        self._put(record)
+        self._create(record)
         return record
+
+    def _touch(self, record: TrackingRecord, now: datetime) -> bool:
+        """Slide the expiry of an existing, unexpired session. False if it was deleted or expired meanwhile."""
+        new_expiry = now + self.ttl
+        names = {"#t": TTL_ATTRIBUTE}
+        values = _ser({":e": _iso(new_expiry), ":ttl": _epoch(new_expiry), ":now": _epoch(now)})
+        condition = "attribute_exists(pk) AND #t > :now"
+        name = self.table.name
+        ok = _transact(self.table, [
+            {"Update": {"TableName": name, "Key": _ser({"pk": f"TRACK#{record.session_id}", "sk": "META"}),
+                        "UpdateExpression": "SET expires_at = :e, #t = :ttl", "ConditionExpression": condition,
+                        "ExpressionAttributeNames": names, "ExpressionAttributeValues": values}},
+            {"Update": {"TableName": name, "Key": _ser({"pk": "ACTIVE", "sk": record.session_id}),
+                        "UpdateExpression": "SET expires_at = :e, #t = :ttl", "ConditionExpression": "attribute_exists(pk)",
+                        "ExpressionAttributeNames": names,
+                        "ExpressionAttributeValues": _ser({":e": _iso(new_expiry), ":ttl": _epoch(new_expiry)})}},
+        ])
+        if ok:
+            record.expires_at = new_expiry
+        return ok
 
     @staticmethod
     def _load(item: dict, session_id: str) -> TrackingRecord:
@@ -299,20 +369,22 @@ class DynamoTrackingStore:
         if record.expires_at <= now:
             self.delete(session_id)
             return None
-        if touch:
-            record.expires_at = now + self.ttl
-            self._put(record)
+        if touch and not self._touch(record, now):
+            return None  # deleted or expired while we were reading: never bring it back
         return record
 
     def delete(self, session_id: str) -> bool:
-        existed = "Item" in self.table.get_item(Key={"pk": f"TRACK#{session_id}", "sk": "META"})
-        for key in ({"pk": f"TRACK#{session_id}", "sk": "META"}, {"pk": f"TRACK#{session_id}", "sk": "ALERTS"},
-                    {"pk": "ACTIVE", "sk": session_id}):
+        existed = self.table.delete_item(
+            Key={"pk": f"TRACK#{session_id}", "sk": "META"}, ReturnValues="ALL_OLD"
+        ).get("Attributes") is not None
+        # The session is gone, so no refresh can succeed any more; now remove what hangs off it.
+        for key in ({"pk": "ACTIVE", "sk": session_id}, {"pk": f"TRACK#{session_id}", "sk": "ALERTS"}):
             self.table.delete_item(Key=key)
         return existed
 
     def list_active(self) -> list[TrackingRecord]:
-        """Live sessions for the background monitor. Does not extend their expiry."""
+        """Live sessions for the background monitor. Does not extend their expiry. An index row whose
+        session is gone is skipped and cleaned up rather than trusted."""
         out, now, start = [], self.clock(), None
         while True:
             kwargs = {"KeyConditionExpression": "pk = :p", "ExpressionAttributeValues": {":p": "ACTIVE"}}
@@ -323,10 +395,11 @@ class DynamoTrackingStore:
                 record = self.get(row["sk"], touch=False)
                 if record is not None and record.expires_at > now:
                     out.append(record)
+                elif record is None:
+                    self.table.delete_item(Key={"pk": "ACTIVE", "sk": row["sk"]})
             start = page.get("LastEvaluatedKey")
             if not start:
                 return out
-
 
 class DynamoAlertStore:
     """Per-session alert de-duplication state with optimistic concurrency, because the in-app refresh and
