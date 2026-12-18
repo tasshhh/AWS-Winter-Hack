@@ -28,7 +28,9 @@ def prepare(path,orig):
   f['in_scope']=f.pass_A04;f['candidate']=f.eligible_destination
  f['journey_id']=f.train_no.astype(str)+'|'+f.date.astype(str)
  if not orig:f['train_type']=f.journey_id.map(tm)
+ normalize_train_type(f)
  f['station_key']=canon(f.station_code)
+ add_weather_mapping_valid(f, station_col='station_code')
  f['original_zone']=f.railway_zone
  f['alias_update']=f.station_code.isin(set(aliases)|extra)
  f.loc[f.alias_update,'railway_zone']='NR'
@@ -70,7 +72,7 @@ def prepare(path,orig):
  assert f.reconstructed_seq.max()<1000
  f['event_key']=f.journey_key*1000+f.reconstructed_seq
  assert not f.event_key.dropna().duplicated().any()
- cols='observation_id event_key journey_key journey_id train_no date train_type raw_csv_row_index original_seq reconstructed_seq last_seq station_code station_key original_zone railway_zone delhi_ncr in_scope zone_conflict is_origin is_terminal halt_class reported sch_arrival_ist sch_departure_ist reliable_act_arrival_ist reported_at_ist distance_km dq_flags timetable_status prior_failure prior_candidate alias_update first_failure earliest_downstream_report stale eligible_trigger eligible_destination'.split()+['pass_A%02d'%j for j in range(1,11)]
+ cols='observation_id event_key journey_key journey_id train_no date train_type train_type_normalized raw_csv_row_index original_seq reconstructed_seq last_seq station_code station_key weather_mapping_valid original_zone railway_zone delhi_ncr in_scope zone_conflict is_origin is_terminal halt_class reported sch_arrival_ist sch_departure_ist reliable_act_arrival_ist reported_at_ist distance_km dq_flags timetable_status prior_failure prior_candidate alias_update first_failure earliest_downstream_report stale eligible_trigger eligible_destination'.split()+['pass_A%02d'%j for j in range(1,11)]
  for k in ['sch_arrival_ist','sch_departure_ist','reliable_act_arrival_ist','reported_at_ist','earliest_downstream_report']:f[k]=f[k].astype('datetime64[us, Asia/Kolkata]')
  return f[cols]
 def pairs(f,tag):
