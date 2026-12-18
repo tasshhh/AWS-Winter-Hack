@@ -530,3 +530,62 @@ dialog p a,
     max-height: min(30svh, 210px);
   }
 }
+
+
+/* Onward commitment and risk UI, matching the existing dark filmstrip. */
+@media (min-width: 1051px) {
+  .fields { grid-template-columns: 1.5fr 1fr 1fr 1fr; }
+  .fields > .field:last-child { border-right: none; }
+}
+.commitment, .risk-panel {
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+  background: #0c1010;
+}
+.commitment legend { padding: 0 8px; font-size: 20px; color: #e4efeb; }
+.commitment-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.commitment-options label {
+  display: flex; gap: 9px; align-items: center; cursor: pointer;
+  border: 1px solid var(--line); padding: 10px 12px; border-radius: 6px;
+}
+.commitment-options .selected { border-color: #84efdd; background: #19312d; }
+.commitment input[type="radio"] { width: 16px; height: 16px; accent-color: #84efdd; flex: none; }
+.commitment-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 15px; }
+.commitment-fields label { display: grid; gap: 5px; color: #c2ceca; font-size: 14px; min-width: 0; }
+.commitment-fields input { border: 1px solid var(--line); padding: 9px 10px; border-radius: 6px; color: #f8f8f6; height: 42px; }
+.commitment input:focus-visible { outline: 2px solid #84efdd; outline-offset: 2px; }
+.commitment-help { color: #b9c6c2; font-size: 14px; margin-top: 12px; }
+.commitment-help svg, .priority-note svg, .risk-alerts svg { display: inline-block; vertical-align: text-bottom; margin-right: 5px; }
+.priority-note { margin-top: 12px; color: #ffbe65; }
+.priority-select { max-width: 410px; margin-top: 15px; }
+.priority-select input { accent-color: #84efdd; height: 28px; }
+.priority-select div { display: flex; justify-content: space-between; color: #a1aaaa; font-size: 13px; }
+.journey-submit { margin: 15px 0 0; width: 100%; }
+.risk-panel { width: min(90%,1160px); margin: 28px auto 0; }
+.risk-top { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.risk-top h2 { font-size: 24px; }
+.risk-top p, .risk-grid span { color: #aebdb8; }
+.risk-level { font-size: 14px; border-radius: 5px; padding: 4px 8px; color: #84efdd; background: #173630; }
+.risk-level.warning { color: #ffcf85; background: #392b18; }
+.risk-level.critical { color: #ffaaa6; background: #431e20; }
+.risk-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; margin: 14px 0; align-items: center; }
+.risk-grid meter { display:block; width: min(100%,380px); height: 12px; margin-top: 12px; accent-color:#84efdd; }
+.risk-grid p { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; flex-wrap: wrap; }
+.risk-grid b { white-space: normal; }
+.risk-advice { font-size: 18px; color: #f2e9d5; }
+.risk-alerts { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+.risk-alerts h3 { font-size: 17px; margin-bottom: 8px; }
+.risk-alerts p { font-size: 14px; margin: 8px 0; line-height: 1.8; }
+.risk-panel > svg { display:inline-block; margin-right: 5px; vertical-align: text-bottom; }
+@media (max-width: 1050px) {
+  .commitment-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .risk-panel { max-width: 680px; }
+}
+@media (max-width: 650px) {
+  .commitment-options, .commitment-fields, .risk-grid { grid-template-columns: 1fr; }
+  .commitment, .risk-panel { padding: 14px; }
+  .risk-panel { width: 88%; }
+  .risk-grid { gap: 10px; }
+}

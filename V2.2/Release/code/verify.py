@@ -1,7 +1,9 @@
 """Read the finished Parquets with a second engine. Rebuild pair membership independently."""
 import duckdb as db,os,json
 from pathlib import Path
+from features import feature_columns, validate_feature_allowlist
 os.chdir(Path(__file__).resolve().parents[1])
+validate_feature_allowlist(feature_columns)
 con=db.connect()
 def sql(q):return con.execute(q)
 sql("set threads=3;set memory_limit='4GB';set TimeZone='Asia/Kolkata'")
@@ -29,6 +31,9 @@ expected_ctx_cols=list(policy['tables']['prediction_context.parquet'])
 expected_tgt_cols=list(policy['tables']['prediction_targets.parquet'])
 prohibited_cols={c for vals in policy['denylist_prohibited_categories'].values() for c in vals}
 assert not (set(expected_ctx_cols)&prohibited_cols)
+fail("""select train_type,train_type_normalized from a where train_type_normalized is null or train_type_normalized<>case upper(trim(train_type)) when 'MAIL/EXPRESS' then 'MEX' when 'SUPERFAST' then 'SUF' when 'EMU - DELHI' then 'EMU' else upper(trim(train_type)) end""")
+fail("""select station_code,weather_mapping_valid from a where weather_mapping_valid is null or (eligible_trigger and weather_mapping_valid<>(station_code not in ('CKLA','SHGN'))) or (station_code in ('CKLA','SHGN') and weather_mapping_valid)""")
+print('scope, stale report, train_type normalization, weather mapping validity and boundaries verified',flush=True)
 total=0
 for file in sorted(Path('stage2a').glob('*.parquet')):
  name=file.name
@@ -53,6 +58,8 @@ for file in sorted(Path('stage2a').glob('*.parquet')):
  where c.cohort=i.split and t.cohort=i.split and j.split=i.split and x.journey_id=y.journey_id and c.journey_id=x.journey_id and j.journey_id=x.journey_id
  and c.trigger_id=x.observation_id and c.destination_event_id=y.observation_id and t.destination_event_id=y.observation_id
  and c.current_station_code=x.station_code and c.destination_station_code=y.station_code and c.train_no=x.train_no
+ and c.train_type=x.train_type and c.train_type_normalized=x.train_type_normalized
+ and c.weather_mapping_valid=x.weather_mapping_valid
  and x.eligible_trigger and x.reconstructed_seq<y.reconstructed_seq and i.sample_id=x.event_key*1000+y.reconstructed_seq
  and c.prediction_timestamp_ist=x.reported_at_ist and c.current_actual_arrival_ist=x.reliable_act_arrival_ist and c.current_scheduled_arrival_ist=x.sch_arrival_ist and c.destination_scheduled_arrival_ist=y.sch_arrival_ist
  and t.destination_reported_at_ist=y.reported_at_ist and t.destination_actual_arrival_ist=y.reliable_act_arrival_ist and x.reported_at_ist<y.reliable_act_arrival_ist
@@ -76,4 +83,10 @@ for train,x,y in [('12004','GZB','CNB'),('11124','BBK','LKO'),('12225','MLPR','O
  assert sql(f"select count(*) from context_all where train_no='{train}' and current_station_code='{x}' and destination_station_code='{y}' and journey_date='2025-12-01'").fetchone()[0]==1
 assert sql("select count(*),count(distinct (current_station_code,destination_station_code)) from context_all where train_no='12004'").fetchone()==(1268,21)
 fail("select * from context_all where train_no='12004' and (current_station_code in ('AMS','CPB','NDLS','LJN') or destination_station_code in ('AMS','CPB','NDLS','LJN'))")
+fail("select * from context_all where weather_mapping_valid<>(current_station_code not in ('CKLA','SHGN'))")
+assert sql("select count(*) from context_all where not weather_mapping_valid").fetchone()[0]==2492
+ctx_cols=[r[0] for r in sql("describe context_all").fetchall()]
+assert all(c in ctx_cols for c in feature_columns),set(feature_columns)-set(ctx_cols)
+null_checks=" or ".join(f"{c} is null" for c in feature_columns)
+fail(f"select * from context_all where {null_checks}")
 print('PASS',total,'pairs. IDs, values, temporal windows and passenger checks.')

@@ -65,6 +65,7 @@
       "train_no": "prediction_time_available",
       "journey_date": "prediction_time_available",
       "train_type": "schedule_assumption_required",
+      "train_type_normalized": "schedule_assumption_required",
       "current_station_code": "prediction_time_available",
       "destination_station_code": "schedule_assumption_required",
       "current_zone": "prediction_time_available",
@@ -79,7 +80,8 @@
       "reporting_latency_min": "prediction_time_available",
       "suspicious_arrival": "schedule_assumption_required",
       "scheduled_remaining_min": "schedule_assumption_required",
-      "scheduled_segment_duration_min": "schedule_assumption_required"
+      "scheduled_segment_duration_min": "schedule_assumption_required",
+      "weather_mapping_valid": "prediction_time_available"
     },
     "prediction_targets.parquet": {
       "sample_id": "identifier_only",
@@ -90,6 +92,24 @@
       "target_delay_change_min": "target_only",
       "actual_remaining_min": "target_only"
     }
+  },
+  "ml_feature_allowlist": {
+    "status": "provisional_starting_list_subject_to_live_input_availability",
+    "columns": [
+      "train_no",
+      "train_type_normalized",
+      "current_station_code",
+      "destination_station_code",
+      "current_delay_min",
+      "scheduled_segment_duration_min",
+      "current_zone",
+      "destination_zone"
+    ],
+    "allowed_roles": [
+      "prediction_time_available",
+      "schedule_assumption_required"
+    ],
+    "note": "Strict provisional ML predictor allowlist. Every column must be explicitly listed here and have an eligible role in prediction_context.parquet. Subject to live input availability checks before deployment."
   },
   "id_policy": "sample_id is int64, snapshot-local. Read identifiers as identifiers, never continuous predictors. Only allowlisted features after checking live timetable availability. All other files are audit or split metadata."
 }

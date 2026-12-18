@@ -21,6 +21,8 @@ import {
   today,
   dateLabel,
 } from "./services/journey";
+import { CommitmentFields, CommitmentRisk } from "./components/Commitment";
+import { REFRESH_MS, validateCommitment, normalizeCommitment } from "./services/commitment";
 import { Film, Credits } from "./components/Film";
 import "./style.css";
 
@@ -34,6 +36,7 @@ function JourneyForm({ submit }) {
     [from, F] = useState(""),
     [to, Z] = useState(""),
     [error, E] = useState("");
+  const [commitment, C] = useState({type:""});
   const list = match(train && query === label(train) ? "" : query);
   useEffect(() => {
     if (open)
@@ -105,28 +108,19 @@ function JourneyForm({ submit }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!train) {
-          if (query.trim() && list.length === 1) {
-            submit({
-              id: list[0].id,
-              date,
-              from: 0,
-              to: list[0].stops.length - 1,
-              start: Date.now(),
-            });
-            return;
-          }
-          E(
-            !query.trim()
-              ? "Enter a train name or number, or try the sample journey."
-              : list.length
-                ? "Multiple matches. Select a specific train from the list."
-                : "This demo has seven trains. Try 12004 or Lucknow Mail.",
-          );
+        const selected = train || (query.trim() && list.length === 1 ? list[0] : null);
+        if (!selected) {
+          E(!query.trim() ? "Enter a train name or number, or try the sample journey." :
+            list.length ? "Multiple matches. Select a specific train from the list." :
+            "This demo has seven trains. Try 12004 or Lucknow Mail.");
           O(false);
           return;
         }
-        submit({ id: train.id, date, from: +from, to: +to, start: Date.now() });
+        const issue = validateCommitment(commitment,date);
+        if (issue) { E(issue); return; }
+        submit({ id:selected.id, date, from:train ? +from : 0,
+          to:train ? +to : selected.stops.length-1, start:Date.now(),
+          commitment:normalizeCommitment(commitment) });
       }}
     >
       <div className="fields">
@@ -210,15 +204,17 @@ function JourneyForm({ submit }) {
             title="Boarding date"
             required
             value={date}
-            onChange={(e) => D(e.target.value)}
+            onChange={(e) => { D(e.target.value); if (commitment.date === date) C({...commitment,date:e.target.value}); }}
           />
         </label>
         {station(true)}
         {station(false)}
-        <button type="submit" className="primary">
-          Predict arrival <ArrowRight />
-        </button>
       </div>
+      <CommitmentFields value={commitment} change={C} date={date}
+        destination={train?.stops[+to]?.code} />
+      <button type="submit" className="primary journey-submit">
+        Predict arrival <ArrowRight />
+      </button>
       {error && (
         <p className="text-center mt-4 text-amber-300" role="alert">
           {error}
@@ -227,15 +223,12 @@ function JourneyForm({ submit }) {
       <button
         type="button"
         className="sample"
-        onClick={() =>
-          submit({
-            id: "12004",
-            date: date || today(),
-            from: 0,
-            to: 3,
-            start: Date.now(),
-          })
-        }
+        onClick={() => {
+          const sample = match("12004")[0];
+          choose(sample);
+          Z("3");
+          C({type:""});
+        }}
       >
         Try sample · 12004 · New Delhi → Kanpur Central
       </button>
@@ -319,11 +312,9 @@ function App() {
     function refresh() {
       N(Date.now());
     }
-    const timer = setInterval(refresh, 15000);
-    window.addEventListener("focus", refresh);
+    const timer = setInterval(refresh, REFRESH_MS);
     return () => {
       clearInterval(timer);
-      window.removeEventListener("focus", refresh);
     };
   }, [trip]);
   useEffect(() => {
@@ -371,6 +362,7 @@ function App() {
         {result ? (
           <>
             <Results data={data} date={trip.date} />
+            <CommitmentRisk key={trip.start} trip={trip} data={data} now={now} />
             <Film result />
           </>
         ) : (
@@ -409,3 +401,4 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
+
