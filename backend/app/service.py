@@ -69,7 +69,8 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
                             "Destination must come after the boarding station on this train's route.", train)
     origin_date, boarding_date = resolve_dates(train, b_idx, req)
 
-    warnings: list[str] = []
+    warnings: list[str] = []  # passenger-facing: data freshness, unavailable estimates and demo labels only
+    diag: list[str] = []  # internal technical notes (methods, heuristics, model availability)
     fixture = settings.data_mode == "fixture"
 
     replay: Optional[ReplayHint] = None
@@ -104,9 +105,10 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
     if fixture:
         warnings.append("Demonstration data; not live railway information.")
     if not train.verified_current_timetable:
-        warnings.append("Timetable is demonstration data, not a verified current schedule."
-                        if fixture else
-                        "Schedule is the railway provider's data for this run; not independently verified.")
+        if fixture:
+            warnings.append("Timetable is demonstration data, not a verified current schedule.")
+        else:
+            diag.append("Schedule is the railway provider's data for this run; not independently verified.")
 
     halts = {h.code: h for h in run.halts}
 
@@ -224,7 +226,9 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
     commitment_out, alerts_out = None, AlertsOut()
     if req.commitment.type != "none":
         commitment_out = await _assess_commitment(
-            req, services, dest.predicted_arrival, actual_arrival, completed, fallback_reason is not None, warnings
+            req, services, dest.predicted_arrival, actual_arrival, completed, fallback_reason is not None,
+            warnings, diag, primary_reliable=not stale, primary_as_of=run.as_of,
+            primary_overdue=any(p.state == "overdue" and p.station.code == dest_stop.code for p in predictions),
         )
         alerts_out = _alerts(req, services, commitment_out)
 
@@ -268,6 +272,7 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
             requested_mode=settings.data_mode, effective_mode=effective,
             delay_basis=run.delay_basis, current_arrival_delay_minutes=run.arrival_delay_min,
             observation_age_minutes=None if age is None else round(age, 1),
+            diagnostics=list(dict.fromkeys(diag)),
         ),
     )
 
@@ -299,7 +304,8 @@ def _advice(level: str, kind: str) -> str:
 
 async def _assess_commitment(
     req, services, predicted: Optional[dt.datetime], actual: Optional[dt.datetime], completed: bool,
-    fell_back: bool, warnings: list[str],
+    fell_back: bool, warnings: list[str], diag: list[str], *, primary_reliable: bool,
+    primary_as_of: dt.datetime, primary_overdue: bool,
 ) -> CommitmentOut:
     c = req.commitment
     sigma = services.settings.provisional_sigma_min
@@ -313,17 +319,19 @@ async def _assess_commitment(
         warning_margin_minutes=cut["warning_at_or_below_min"],
         critical_margin_minutes=cut["critical_at_or_below_min"],
     )
-    warnings.append(
+    diag.append(
         f"Risk levels are heuristic: deterministic margins derived from a provisional {sigma:g}-minute "
         "spread, not a calibrated or validated model."
     )
 
-    connection, departed = None, False
+    connection, dep = None, None
     if c.type == "connection":
         code = services.registry.resolve_station(c.connecting_station)
         sched = services.connections.lookup(c.connecting_train, code, c.date) if code else None
-        dep, dep_warnings = await estimate_departure(services, c.connecting_train, c.connecting_station, entered)
+        dep, dep_warnings, dep_diag = await estimate_departure(
+            services, c.connecting_train, c.connecting_station, entered)
         warnings.extend(dep_warnings)
+        diag.extend(dep_diag)
         if sched is not None:
             dep.scheduled, dep.scheduled_source, dep.scheduled_verified = sched.at, sched.source, True
         connection = ConnectionOut(
@@ -332,45 +340,52 @@ async def _assess_commitment(
             boarding_station_text=c.connecting_station.strip(),
             departure=dep,
         )
-        if dep.used_source == "live_estimate":
-            warnings.append(
-                f"Connection departure uses railway information ({dep.live_estimate_basis}); a single "
-                "labelled estimate with no uncertainty distribution."
-            )
-        else:
-            warnings.append("Connection departure is passenger-entered, not live.")
+        diag.append(f"Connection departure source: {dep.used_source}"
+                    + (f" ({dep.live_estimate_basis}); a single estimate with no uncertainty distribution."
+                       if dep.used_source == "live_estimate" else "."))
         entered = dep.used  # the deadline follows the best available departure estimate
-        departed = dep.already_departed
     deadline = entered - dt.timedelta(minutes=c.buffer_minutes)
+    state = dep.departure_state if dep else None
 
     out = CommitmentOut(
         type=c.type, available=False, priority=priority,
         commitment_time=entered_by_passenger, buffer_minutes=c.buffer_minutes, latest_safe_station_arrival=deadline,
         risk_level="unknown", sigma_minutes=sigma, thresholds=thresholds,
         advice=_advice("unknown", c.type), connection=connection,
-        connection_status=("departed" if departed else "pending") if c.type == "connection" else None,
+        connection_status={"departed": "departed", "unconfirmed": "unconfirmed"}.get(state, "pending")
+        if c.type == "connection" else None,
         actual_arrival=actual,
     )
 
-    # Settled outcomes first: nothing to forecast once the departure has happened or we have arrived.
-    if departed:
-        if actual is not None:
+    # The railway says the connecting train should have left but has not confirmed it: do not guess.
+    if state == "unconfirmed":
+        out.unavailable_reason = ("The connecting train's departure could not be confirmed. "
+                                  "Check its status with the railway.")
+        return out
+
+    # The connecting train has been observed leaving: a settled outcome, but only on reliable evidence.
+    if state == "departed":
+        if actual is not None:  # the primary train's actual arrival is a fact
             if actual <= deadline:
                 level = "feasible"
             elif actual > entered:
                 level = "missed"  # the connecting train left before our train arrived
             else:
                 level = "infeasible"  # arrived inside the buffer, before the train's actual departure time
-        elif not completed:
-            level = "missed"  # the train left and the primary train has not arrived yet
+            out.margin_minutes = round(minutes_between(deadline, actual), 1)
+        elif not completed and primary_reliable and not primary_overdue and primary_as_of >= entered:
+            # Fresh data that postdates the departure and still shows no arrival: it arrived after the train left.
+            level = "missed"
         else:
-            out.unavailable_reason = "The connecting train has left but the actual arrival was not reported."
+            out.unavailable_reason = ("The connecting train has left, but we cannot yet tell whether your train "
+                                      "arrived before it did.")
+            diag.append("Outcome left unknown: primary arrival is neither observed nor provably after the "
+                        "connecting departure (stale, overdue or not yet reported).")
             return out
         out.available, out.risk_level = True, level
         out.advice = _advice(level, c.type)
-        if actual is not None:
-            out.margin_minutes = round(minutes_between(deadline, actual), 1)
         return out
+
     if actual is not None:
         margin = minutes_between(deadline, actual)
         level = "feasible" if margin >= 0 else "infeasible"
@@ -397,7 +412,6 @@ async def _assess_commitment(
         out.probability_kind = "demo_simulated"
         warnings.append("Miss probability is simulated demo data; not calibrated.")
     return out
-
 
 def _alerts(req, services, assessed: CommitmentOut) -> AlertsOut:
     if assessed.risk_level == "unknown":

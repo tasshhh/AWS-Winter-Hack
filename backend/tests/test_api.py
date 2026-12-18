@@ -138,7 +138,7 @@ def test_connection_distinguishes_departure_sources():
     assert r["priority"] == 5 and r["connection"]["boarding_station"]["code"] == "CNB"
     assert d["used_source"] == "passenger_entered" and d["live_estimate"] is None
     assert d["scheduled"] is None  # demo timetable is not verified
-    assert "not live" in " ".join(c.post("/api/v1/predictions", json=body).json()["warnings"])
+    assert "passenger-entered" in d["live_estimate_note"] and d["departure_state"] == "not_checked"
 
 
 def test_commitment_validation():

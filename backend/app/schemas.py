@@ -183,6 +183,8 @@ class Thresholds(BaseModel):
 
 class DepartureOut(BaseModel):
     passenger_entered: dt.datetime
+    # not_checked | pending | departed (observed) | unconfirmed (should have left, not confirmed by the railway)
+    departure_state: str = "not_checked"
     # The railway's schedule disagrees with the entered time by more than 30 minutes.
     entered_time_suspect: bool = False
     entered_time_difference_minutes: Optional[float] = None  # railway schedule minus entered time
@@ -268,6 +270,8 @@ class DebugInfo(BaseModel):
     delay_basis: Optional[str] = None
     current_arrival_delay_minutes: Optional[float] = None
     observation_age_minutes: Optional[float] = None
+    # Technical notes (risk heuristics, estimation methods, model availability). Never shown to passengers.
+    diagnostics: list[str] = []
 
 
 class PredictionResponse(BaseModel):

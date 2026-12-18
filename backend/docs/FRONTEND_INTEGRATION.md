@@ -31,8 +31,12 @@ copy .env.example .env                          # once; keys stay server-side
    `LJN`, in the fixture inventory it is `LKO`; they are different stations and are never aliased.
 3. **All timestamps are ISO-8601 with `+05:30`.** Show them in IST. Compare instants, not `HH:MM` strings.
 4. **Do not run your own Monte Carlo, thresholds or alert dedup.** Render what the backend returns.
-5. **Never display `debug`.** It is for logs/evaluation only.
-6. Show `warnings[]`, `stale`, and null/unavailable states as they are. Never replace missing values with guesses.
+5. **Never display `debug`.** It holds internal technical information (prediction method, model version, fallback
+   reasons, risk heuristics, how a departure time was estimated, quota). It is for logs and evaluation only.
+6. **`warnings[]` is passenger-facing and safe to show verbatim.** It contains only things a passenger needs: stale or
+   missing railway data, unavailable estimates, a wrong-looking entered time, and demo-data labels. It never mentions
+   models, methods, heuristics, uncertainty, carry-forward estimates or API quota; those are in `debug.diagnostics`.
+   Show `stale` and null/unavailable states as they are. Never replace missing values with guesses.
 
 ## 3. Endpoints
 
@@ -163,7 +167,7 @@ Same object for `/predictions`, `/connections/assessments`, and inside tracking 
   "alerts":     { "...see 4.3..." : null },
   "stale": false, "refresh_after_seconds": 600,
   "warnings": ["Demonstration data; not live railway information.", "Timetable is demonstration data, not a verified current schedule."],
-  "debug": { "...never display...": null }
+  "debug": {"...never display; internal diagnostics for logs and evaluation...": null}
 }
 ```
 
@@ -180,7 +184,7 @@ Same object for `/predictions`, `/connections/assessments`, and inside tracking 
 | Provider's own ETA (optional) | `destination.provider_estimated_arrival` | Comparison only; it is not our prediction |
 | Weather ahead | `weather.points[]` | Fixture only for now; live mode returns `[]` plus a warning. `visibility_m` is never invented |
 | Freshness | `stale`, `railway_source.observation_age_minutes`, `railway_source.freshness` | `stale: true` when the provider's own last update is older than 30 min |
-| Data labels | `data_mode`, `warnings[]` | Show demo/live labels and warnings verbatim |
+| Data labels | `data_mode`, `warnings[]` | Show demo/live labels and warnings verbatim (they are already passenger-safe) |
 
 `prediction_interval` is always `null` until validated uncertainty exists; do not draw uncertainty bands.
 `delay_basis` says whether `delay_minutes` came from the last arrival or departure event; arrival and departure
@@ -205,10 +209,11 @@ delays are returned separately.
     "boarding_station": {"code": "GZB", "name": "Ghaziabad"}, "boarding_station_text": "GZB",
     "departure": {
       "passenger_entered": "2026-12-18T21:40:00+05:30",
+      "departure_state": "pending",
       "entered_time_suspect": false, "entered_time_difference_minutes": null, "already_departed": false,
       "scheduled": "2026-12-18T21:40:00+05:30", "scheduled_source": "railradar", "scheduled_verified": false,
       "live_estimate": "2026-12-18T21:48:00+05:30", "live_estimate_basis": "provider_predicted",
-      "live_estimate_note": "Provider's predicted departure.", "connecting_delay_minutes": 26.0,
+      "live_estimate_note": "The railway's predicted departure.", "connecting_delay_minutes": 26.0,
       "used": "2026-12-18T21:48:00+05:30", "used_source": "live_estimate",
       "live_check": "performed", "monitoring_window_minutes": 180,
       "model_support": {"supported": false, "reason": "Model coverage for this train has not been verified."},
@@ -219,31 +224,46 @@ delays are returned separately.
 }
 ```
 
-- **`risk_level`**: forecasts are `normal` | `warning` | `critical`; `unknown` means no estimate is available (show
-  `unavailable_reason`). Settled outcomes, computed from the **actual arrival**, are final and carry no forecast:
+- **`risk_level`**: forecasts are `normal` | `warning` | `critical`; `unknown` means the outcome cannot be established
+  (show `unavailable_reason`; see the cases below). Settled outcomes are final and carry no forecast:
   `feasible` (arrived by the latest safe time), `infeasible` (arrived after it, but before the connecting train left;
   personal commitments use the same two) and `missed` (connections only: the connecting train had already left before
-  our train arrived). **`feasible` means the transfer or commitment was theoretically possible. It does not confirm
+  our train arrived). A definitive outcome is only returned on reliable evidence: an observed arrival, or fresh
+  primary-train data that postdates an observed departure. Stale, overdue or insufficient primary-train data gives
+  `unknown`, never `missed`. **`feasible` means the transfer or commitment was theoretically possible. It does not confirm
   the passenger boarded the connecting train or attended**, so never word it as "you made it"; the backend advice text
   already says so, use it.
-- **Heuristic, not calibrated.** `risk_level` comes from `margin_minutes` (latest safe arrival minus predicted arrival)
-  and the priority thresholds. Priority only picks thresholds; it never changes the arrival estimate.
-  Label it as an estimate/heuristic. `calibrated` is `false` until the model team provides validated uncertainty.
+- **Estimate, not a guarantee.** `risk_level` comes from `margin_minutes` (latest safe arrival minus predicted arrival)
+  and the priority thresholds. Priority only picks thresholds; it never changes the arrival estimate. The risk method
+  is not explained to passengers (no "heuristic", "provisional" or "model" wording in the UI or in `warnings`); present
+  it as an estimate. `calibrated` is `false` (machine-readable) until the model team provides validated uncertainty;
+  use it to decide whether to ever show a percentage, not as text to display.
 - **`miss_probability_percent`** is `null` unless `probability_kind == "demo_simulated"` (fixture mode). When present,
   label it "demo". It is never shown after a model fallback, and live modes return `null`.
-- Connection departure, in order of preference (`departure.used_source` / `live_estimate_basis` tell you which):
+- Connection departure, in order of preference (`departure.used_source` / `live_estimate_basis` tell you which; do not
+  show these labels to passengers, show `live_estimate_note` instead):
   1. `live_estimate` with basis `trained_model_dwell_approx` (off until the approximation is validated),
-  2. `provider_predicted` / `observed_departure` / `carry_forward_delay` (railway's data; carry-forward is the
-     scheduled departure plus the connecting train's latest delay),
+  2. `live_estimate` with basis `provider_predicted` / `observed_departure` / `carry_forward_delay`,
   3. `passenger_entered` (fallback, when live data is missing, stale, too early, rejected, or on a different date).
+- **`departure.departure_state`** says how firmly the connecting departure is known:
+  `not_checked` (using the entered time), `pending` (a live estimate still in the future), `departed` (the railway
+  **observed** the train leaving), `unconfirmed` (the estimate or the provider says it should have left, but the railway
+  has not confirmed it). For `unconfirmed` the backend returns `risk_level: "unknown"` and an `unavailable_reason`
+  ("could not be confirmed"); show that and suggest checking the train status. Never turn it into feasible or missed
+  yourself. `commitment.connection_status` mirrors it (`pending` | `departed` | `unconfirmed`).
 - `live_check`: `performed`, `not_yet_due` (we only query the railway `monitoring_window_minutes` before departure, to
   save quota; show `live_estimate_note`), `unavailable`, `not_attempted`.
 - **`entered_time_suspect: true`** means the passenger's time differs from the railway's schedule by more than 30
-  minutes. Show a clear "please check the departure time you entered" message (the warning text is also in `warnings`);
-  the railway's time is used for the assessment. `scheduled_verified` is `false` until a verified timetable exists.
-- **`already_departed: true`** (`connection_status: "departed"`): show that the connecting train has left; the outcome
-  is `feasible` if our train arrived by the latest safe time, `infeasible` if it arrived inside the buffer but before the
-  departure, and `missed` if it arrived after the train left (or has not arrived yet). No further risk is computed.
+  minutes (and the train, station and date match). Show a clear "please check the departure time you entered" message
+  (the same text is in `warnings`). The warning states which time is actually used: "The railway's time is being used"
+  when `used_source == "live_estimate"`, or "Your entered time is being used for now" when the railway data was too old
+  or unavailable (`used_source == "passenger_entered"`). Never both. `scheduled_verified` is `false` until a verified
+  timetable exists.
+- **`already_departed: true`** (`departure_state: "departed"`, an observed departure): show that the connecting train has
+  left. The outcome is `feasible` if our train arrived by the latest safe time, `infeasible` if it arrived inside the
+  buffer but before the departure, and `missed` if it arrived after the train left. If our train has not arrived yet,
+  `missed` is returned only when fresh primary-train data postdating the departure still shows no arrival; otherwise
+  the outcome is `unknown` ("cannot yet tell whether your train arrived before it did"). No forecast is computed.
 - `commitment_time` is always what the passenger entered; `latest_safe_station_arrival` follows the time actually used.
 
 ### 4.3 `alerts`
@@ -259,7 +279,8 @@ delays are returned separately.
 - Alert levels: `warning`, `critical`, `infeasible`, `missed` (these four raise an alert), `normal` (risk eased) and `feasible` (never alerts on its own). Settled levels alert once per session.
 - Deduplication is server-side per session: alert on level change; while elevated, re-alert if the probability moves
   by 10+ points (when a probability exists) or the margin moves by 15+ minutes (heuristic-only). Do not add your own.
-- `message` is passenger-ready text. Do not mention models or methods.
+- `message` is passenger-ready text. It never mentions models or methods; do not add any.
+- `unknown` outcomes never raise an alert.
 
 ## 5. Session IDs
 
@@ -350,6 +371,6 @@ the live timetable), so a valid-looking index can never resolve to a different s
 - [ ] Send `boarding_date`; render `origin_date` / `boarding_date` from the response.
 - [ ] Create, persist, refresh and delete a tracking session (§5); handle 404 by recreating.
 - [ ] Remove the client-side Monte Carlo (`demoRisk`), thresholds and alert dedup; render `commitment` and `alerts`.
-- [ ] Render states: `risk_level` (`feasible`/`infeasible`/`missed`/`unknown`), `already_departed`, `entered_time_suspect`, `overdue`,
+- [ ] Render states: `risk_level` (`feasible`/`infeasible`/`missed`/`unknown`), `departure_state` (`unconfirmed`), `already_departed`, `entered_time_suspect`, `overdue`,
       `journey_status: "completed"`, `stale`, `warnings`, and 422/503 errors.
-- [ ] Label demo data (`data_mode`, `probability_kind`) and never display `debug`.
+- [ ] Label demo data (`data_mode`, `probability_kind`), show `warnings[]` verbatim, and never display `debug` or any method/heuristic/model wording.

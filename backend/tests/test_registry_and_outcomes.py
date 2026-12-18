@@ -103,7 +103,8 @@ def test_connection_arrived_inside_buffer_is_infeasible_not_missed():
 def test_connection_arrived_after_departure_is_missed():
     c = settled_client(conn_departed=True, arrival=at(14, 35))
     com = c.post("/api/v1/predictions", json=conn_body()).json()["commitment"]
-    assert com["risk_level"] == "missed" and "already left" in com["advice"].lower() or "had already left" in com["advice"]
+    assert com["risk_level"] == "missed"
+    assert "had already left" in com["advice"]
 
 
 def test_settled_levels_alert_once_and_feasible_never_alerts():

@@ -180,8 +180,9 @@ def test_model_failure_falls_back_to_observed_delay_without_passenger_noise_or_p
     assert r["commitment"]["miss_probability_percent"] is None and r["commitment"]["probability_kind"] is None
     assert not any("baseline" in w.lower() or "fallback" in w.lower() or "exploded" in w or "ML" in w
                    for w in r["warnings"])  # no ML-failure or method chatter (the heuristic-risk label stays)
-    assert any("heuristic" in w.lower() for w in r["warnings"])
+    assert not any("heuristic" in w.lower() or "provisional" in w.lower() for w in r["warnings"])
     dbg = r["debug"]
+    assert any("heuristic" in d.lower() and "provisional" in d.lower() for d in dbg["diagnostics"])
     assert dbg["prediction_fallback_reason"] == "model exploded" and dbg["effective_mode"] == "live_baseline"
     assert dbg["requested_mode"] == "live_ml" and dbg["prediction_method"] == "baseline_carry_forward"
 

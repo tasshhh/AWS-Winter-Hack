@@ -98,7 +98,10 @@ def test_inside_window_uses_provider_predicted_departure_and_labels_sources():
     # boarding at GZB: GZB is a verified destination, so support is reported; model use still needs live_ml.
     assert dep["model_support"]["supported"] is True
     assert dep["status_source"]["observation_age_minutes"] == 1.8
-    assert any("railway information" in w and "no uncertainty distribution" in w for w in resp["warnings"])
+    # passengers see no method/uncertainty chatter; it is kept internally
+    assert not any("uncertainty" in w or "heuristic" in w.lower() or "carry-forward" in w for w in resp["warnings"])
+    assert any("provider_predicted" in d and "no uncertainty distribution" in d for d in resp["debug"]["diagnostics"])
+    assert dep["departure_state"] == "pending"
 
 
 def test_connecting_status_shared_across_passengers_and_polls():
@@ -151,7 +154,10 @@ def test_provider_failure_or_quota_falls_back_to_entered_time():
     assert dep_of(c.post("/api/v1/predictions", json=body()).json())["live_check"] == "unavailable"
     c2, r2, hits2 = client(quota_mode="development", reserve=500)
     dep2 = dep_of(c2.post("/api/v1/predictions", json=body()).json())
-    assert dep2["live_check"] == "unavailable" and hits2 == [] and "budget" in dep2["live_estimate_note"]
+    assert dep2["live_check"] == "unavailable" and hits2 == []
+    assert "budget" not in dep2["live_estimate_note"].lower()  # quota is an internal matter
+    internal = c2.post("/api/v1/predictions", json=body()).json()["debug"]["diagnostics"]
+    assert any("budget" in d.lower() for d in internal)
 
 
 def test_unknown_station_text_falls_back_without_request():
