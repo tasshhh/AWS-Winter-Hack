@@ -1,0 +1,2 @@
+train_no,date,reconstructed_seq,station_code,reported_at_ist,_row_id,trigger_id,cutoff_utc,hour,cell_id,location_status,temperature_2m,dew_point_2m,relative_humidity_2m,wind_speed_10m,precipitation,retrospective_only,prediction_time_available
+14730,2025-12-01,2,CKLA,2025-12-01 09:07:16.570418+05:30,243633,14730|2025-12-01|2|CKLA,2025-12-01 03:37:16.570418+00:00,2025-12-01 03:00:00+00:00,,unresolved_no_assignment,,,,,,True,False

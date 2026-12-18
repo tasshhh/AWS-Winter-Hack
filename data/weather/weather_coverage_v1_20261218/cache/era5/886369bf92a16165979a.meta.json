@@ -1,0 +1,52 @@
+{
+  "coordinates": [
+    [
+      24.25,
+      78.25
+    ],
+    [
+      31.5,
+      74.75
+    ],
+    [
+      29.75,
+      78.5
+    ],
+    [
+      24.5,
+      83.0
+    ],
+    [
+      33.25,
+      75.0
+    ],
+    [
+      29.25,
+      76.0
+    ],
+    [
+      29.25,
+      75.75
+    ],
+    [
+      29.5,
+      75.75
+    ]
+  ],
+  "start_date": "2025-11-30",
+  "end_date": "2026-02-04",
+  "model": "era5",
+  "variables": [
+    "temperature_2m",
+    "dew_point_2m",
+    "relative_humidity_2m",
+    "wind_speed_10m",
+    "precipitation"
+  ],
+  "variable_version": "v1",
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=24.25%2C31.5%2C29.75%2C24.5%2C33.25%2C29.25%2C29.25%2C29.5&longitude=78.25%2C74.75%2C78.5%2C83.0%2C75.0%2C76.0%2C75.75%2C75.75&start_date=2025-11-30&end_date=2026-02-04&hourly=temperature_2m%2Cdew_point_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cprecipitation&models=era5&cell_selection=nearest&timezone=UTC&temperature_unit=celsius&wind_speed_unit=kmh&precipitation_unit=mm",
+  "status": 200,
+  "retrieved_at": "2026-12-18 06:21:01.258700+00:00",
+  "sha256": "531e4409eb8d7166670a7d3598d145e7fec109fd213c87704e849853f1bba2df",
+  "bytes": 523724
+}

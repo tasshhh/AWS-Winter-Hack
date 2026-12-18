@@ -1,0 +1,31 @@
+{
+  "stations": [
+    "VEBN",
+    "VIAG",
+    "VIAH",
+    "VIAL",
+    "VIAR",
+    "VIBN",
+    "VIBY",
+    "VICG",
+    "VIDD",
+    "VIDN",
+    "VIDP",
+    "VIJP",
+    "VIJU",
+    "VILD",
+    "VILK",
+    "VIMB",
+    "VIND",
+    "VIPT",
+    "VISM",
+    "VISP"
+  ],
+  "start_inclusive": "2026-02-03 00:00:00+00:00",
+  "end_exclusive": "2026-02-05 00:00:00+00:00",
+  "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=VEBN&station=VIAG&station=VIAH&station=VIAL&station=VIAR&station=VIBN&station=VIBY&station=VICG&station=VIDD&station=VIDN&station=VIDP&station=VIJP&station=VIJU&station=VILD&station=VILK&station=VIMB&station=VIND&station=VIPT&station=VISM&station=VISP&data=vsby&data=wxcodes&data=tmpc&data=dwpc&data=sknt&data=metar&sts=2026-02-03T00%3A00%3A00%2B00%3A00&ets=2026-02-05T00%3A00%3A00%2B00%3A00&tz=Etc%2FUTC&format=onlycomma&latlon=yes&elev=no&missing=M&trace=T&direct=no&report_type=3&report_type=4",
+  "status": 200,
+  "retrieved_at": "2026-12-18 06:23:24.257651+00:00",
+  "sha256": "dfe7da60fe96ed0cd155c6bfa631d11beca0d3309746a481733826aacede1604",
+  "bytes": 60130
+}

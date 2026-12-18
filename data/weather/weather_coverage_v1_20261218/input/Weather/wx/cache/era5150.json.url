@@ -1,0 +1,1 @@
+https://archive-api.open-meteo.com/v1/archive?latitude=25.5&longitude=82.25&start_date=2025-11-30&end_date=2026-02-02&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,wind_speed_10m,precipitation&models=era5&cell_selection=nearest

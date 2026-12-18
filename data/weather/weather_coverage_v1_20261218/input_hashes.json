@@ -1,0 +1,290 @@
+{
+  "archive_sha256": "d057a853f3f386de89a3c6e2299a3c5778d6ea57ab488feacec4c95937f36032",
+  "files": [
+    {
+      "path": "input/Weather/Fog_Mode_Weather_Prompt.md",
+      "bytes": 7104,
+      "sha256": "892aa408bb79f7895d63a7d25b4682cb27bfa6f88a929e71b725d1da42aa7461"
+    },
+    {
+      "path": "input/Weather/trigger_weather_keys.parquet",
+      "bytes": 6013251,
+      "sha256": "32a1f380df1c009121d02f1c83c89b5bbd5f5b9bfd2547e1c0e880bf1d1aa4e1"
+    },
+    {
+      "path": "input/Weather/unknown_sequenced.csv",
+      "bytes": 212,
+      "sha256": "c54e3d6dece6af8abbdee8b6d2c57b1959c433a1b5378f6d756d5de9322d5190"
+    },
+    {
+      "path": "input/Weather/weather_grids.csv",
+      "bytes": 7646,
+      "sha256": "3e0d5f83c686a2cecff21449c38e9c56c7f32f3f9b2770ffae1ea18f74d22d8b"
+    },
+    {
+      "path": "input/Weather/weather_stations_final.csv",
+      "bytes": 393162,
+      "sha256": "e85aa6312a24f4265f6d0ed0aa100ec533447890e1b72fd610fa630031d18af1"
+    },
+    {
+      "path": "input/Weather/wx/airport_check.csv",
+      "bytes": 351721,
+      "sha256": "d4c9c1caf0e10c9e4b4f58680c522f2a9ebc0b431a37ed15d8a18c724f4545d1"
+    },
+    {
+      "path": "input/Weather/wx/cache/airports.json",
+      "bytes": 439458,
+      "sha256": "d4047c4a5d865e963ab54d4a93963772a48084e12a4baed218c394ff92c4dec2"
+    },
+    {
+      "path": "input/Weather/wx/cache/airports.json.url",
+      "bytes": 339,
+      "sha256": "374ca4737c5be602f2b6c0463dfc965cfbd69d2a4be5eff2ea0f243895738541"
+    },
+    {
+      "path": "input/Weather/wx/cache/era50.json",
+      "bytes": 1910458,
+      "sha256": "eac1bdd0c5929c8404e42e04ed7f2634dc45eded17e73a2b205eb493c2277465"
+    },
+    {
+      "path": "input/Weather/wx/cache/era50.json.url",
+      "bytes": 557,
+      "sha256": "d4f7447354d5b286b87336b2897ee4ce7d8c52e6de0b949dfb6613177abe2540"
+    },
+    {
+      "path": "input/Weather/wx/cache/era5120.json",
+      "bytes": 1903103,
+      "sha256": "18429f7faee6bbc49f765352daf0de96d2f5e273c3a6ab6d84d4ee7ac90a4bed"
+    },
+    {
+      "path": "input/Weather/wx/cache/era5120.json.url",
+      "bytes": 555,
+      "sha256": "00767a599901dd33dfe91a43af81e4b061ad50ce3ec6cb7db2e0a3c5f8e00cab"
+    },
+    {
+      "path": "input/Weather/wx/cache/era5150.json",
+      "bytes": 64008,
+      "sha256": "5af72bf6e3253680ee58e443989653aefd0a67dea1171a518c98e2f24d8d9fd6"
+    },
+    {
+      "path": "input/Weather/wx/cache/era5150.json.url",
+      "bytes": 237,
+      "sha256": "89891826805ee3500eca9e6ac939100c95ac71d8a262bf61f5a8ef86c04772f6"
+    },
+    {
+      "path": "input/Weather/wx/cache/era530.json",
+      "bytes": 1907152,
+      "sha256": "325991a37106730d69e8e509d9c04b45fc41a33453015ead0f7add05831196c9"
+    },
+    {
+      "path": "input/Weather/wx/cache/era530.json.url",
+      "bytes": 564,
+      "sha256": "0232a7a6e53af8ffcd9b9869590ecb968da547e4647d5c7ab6ea1d762b60d947"
+    },
+    {
+      "path": "input/Weather/wx/cache/era560.json",
+      "bytes": 1909452,
+      "sha256": "0369de12154b1028d5a8c0d72a64bc0e3b4e7060b1737d19230ad3e211490a9e"
+    },
+    {
+      "path": "input/Weather/wx/cache/era560.json.url",
+      "bytes": 558,
+      "sha256": "f4f9b176fa44d04be3f39bccdb906ef2d202782032189a6f2b20e164898ffaa5"
+    },
+    {
+      "path": "input/Weather/wx/cache/era590.json",
+      "bytes": 1908742,
+      "sha256": "0108be3ee48adfc91ec59e74d8913e02739fd7aece05ace924ca28eccc6165b1"
+    },
+    {
+      "path": "input/Weather/wx/cache/era590.json.url",
+      "bytes": 555,
+      "sha256": "f8c982f411a1abd7c53b61598e9638960ee7cd02dda0091fd57fc8d8bed8d50a"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless0.json",
+      "bytes": 1318431,
+      "sha256": "53bf094e46016e075aa4acb7ded9560351963db27da66fb1141b1edb70e4a43f"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless0.json.url",
+      "bytes": 798,
+      "sha256": "9db6cbad0c652565f3f08e6fa0f6b940fbde77c8b9772e8ef127737614104496"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless120.json",
+      "bytes": 1318416,
+      "sha256": "3b53b7c476604f56cf21500652ba1bcb4349a4dc084cc58cac15eedd7832acdc"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless120.json.url",
+      "bytes": 784,
+      "sha256": "ddf389e4963eef1af20d8523016c64d56239bace4e12a2f8bdf04b0a56eabf89"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless150.json",
+      "bytes": 1318455,
+      "sha256": "57ea1b30a894a658092a9a61a0d516bbc67a418fa9d1a6fed629fc46fe993ef9"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless150.json.url",
+      "bytes": 804,
+      "sha256": "8c014db8e370702dca111729d8e8eda87336c7d275784c6e1c3e7d43dbb4b545"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless180.json",
+      "bytes": 1318461,
+      "sha256": "794da0f4c72146697819b187c84123f97ace2504b1cad10b19e1d8576f515420"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless180.json.url",
+      "bytes": 792,
+      "sha256": "ea00aba9204957a4736d4e3b0e14b2fab9b7c736db4d436714b37800e3219c11"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless210.json",
+      "bytes": 1318539,
+      "sha256": "60f06a7dc05a5929e4895ead26c3ad0aaa5407924c9ad881d3cca542016a79c8"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless210.json.url",
+      "bytes": 769,
+      "sha256": "23ac623a37933569d441e694735cd95a8d8cd08e98b0ed5015eaf8bd60806a5c"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless240.json",
+      "bytes": 1318466,
+      "sha256": "10604ec283ab19a4215b2a1bfe5e7ad049a16570a2a282a65c1b8268ca087437"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless240.json.url",
+      "bytes": 784,
+      "sha256": "f821b51ab9ab4be9c2495761b5d1095347f23ea023ca28d8c6a62e9f30023ab1"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless270.json",
+      "bytes": 966797,
+      "sha256": "e728674b90963d0d63381f37bd31b227713c288ddfafd0ada35bde34eaba09fe"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless270.json.url",
+      "bytes": 619,
+      "sha256": "e198247aa6b18d2cf261048ca1fdc7dc61f460eda73b230a0c3adadfeb86f457"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless30.json",
+      "bytes": 1318487,
+      "sha256": "bec3065ae440e0b50e23c1755197fbdb48da1281f6078be7924d28b13f05950a"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless30.json.url",
+      "bytes": 771,
+      "sha256": "7079552c5b31f2c2cd3d2aa600a0578005741ae8d6dcb5c0645071c6f9df9746"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless60.json",
+      "bytes": 1318431,
+      "sha256": "ac64b343aedaf2b3b735484419f885665c2f10d6af674906b34272925d622532"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless60.json.url",
+      "bytes": 828,
+      "sha256": "eb1ba546a84615f96357b8f67386f7bba0e2a1d54da31e9e951ba2411b823c94"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless90.json",
+      "bytes": 1318450,
+      "sha256": "ef56fc75dfcd1113df2fd840ebc4dfe46d2971212895f285060abfbaf3c69f3a"
+    },
+    {
+      "path": "input/Weather/wx/cache/gfs_seamless90.json.url",
+      "bytes": 780,
+      "sha256": "e27a88da87ee121324db5c7a84549a1ffb239a35995cb5ea737d790402b0d116"
+    },
+    {
+      "path": "input/Weather/wx/cache/iem.csv",
+      "bytes": 1967706,
+      "sha256": "dd19c40ece43eca8b4cbab5ac1338f48a3ea166fe03b1f3d25790dbe5327fc27"
+    },
+    {
+      "path": "input/Weather/wx/cache/iem.csv.url",
+      "bytes": 555,
+      "sha256": "aaced03d5cbe95d8fa40d628035449ac8a014be856889fd819a8448e2dab234c"
+    },
+    {
+      "path": "input/Weather/wx/cache/test.json",
+      "bytes": 35970,
+      "sha256": "b17b3d3d95e0e27d67352ca2bec3c077ea1f5a3f015c75e7253e23fc540cd962"
+    },
+    {
+      "path": "input/Weather/wx/cache/test.json.url",
+      "bytes": 148,
+      "sha256": "0b29d372784b92925322913a38d8d20bc06b56d5776b4755519aeb45f5165ba2"
+    },
+    {
+      "path": "input/Weather/wx/check.py",
+      "bytes": 1659,
+      "sha256": "67a3c251858d73be491ca4ee3a00a56f6fbaf457c5940027e334156d821798b0"
+    },
+    {
+      "path": "input/Weather/wx/coverage.txt",
+      "bytes": 1526,
+      "sha256": "9f194e9e02d8b359f9665b4d0ce199c3e819656207a0becadf0b06e841e12edf"
+    },
+    {
+      "path": "input/Weather/wx/era5.parquet",
+      "bytes": 1040839,
+      "sha256": "82c8e634e56fa71a2ef3e397bf5b3458d7cf6cc41ff1d5a8818155e5bdd52a10"
+    },
+    {
+      "path": "input/Weather/wx/era5_points.csv",
+      "bytes": 3887,
+      "sha256": "3b67ea7ef5e6260bec797061c8d61be5c59b601592d0d67149c3b8495ac67af5"
+    },
+    {
+      "path": "input/Weather/wx/get.py",
+      "bytes": 1953,
+      "sha256": "e23e102d00b91e543ecafdba967fb465c93d7c52ecea2dae8a49736f77397587"
+    },
+    {
+      "path": "input/Weather/wx/gfs_seamless.parquet",
+      "bytes": 139738,
+      "sha256": "483dee0ece4855b7e4e694d81deac3e569f4acaebe1f6a8ee931f07d31f08a92"
+    },
+    {
+      "path": "input/Weather/wx/gfs_seamless_points.csv",
+      "bytes": 12511,
+      "sha256": "58e51a7fdb7ffbac27136b7a9918d22af5d1c08d0767b5391a0497cd90aa0e79"
+    },
+    {
+      "path": "input/Weather/wx/join.py",
+      "bytes": 3784,
+      "sha256": "b135daced36386c921528544c777d7a5fd8f4a67feeedc730ed16914658e8f11"
+    },
+    {
+      "path": "input/Weather/wx/observations.parquet",
+      "bytes": 498388,
+      "sha256": "a597b71edc5d63ee2359fbd3de2279f089531915c01c3bece691e5be54865c4f"
+    },
+    {
+      "path": "input/Weather/wx/README.md",
+      "bytes": 4050,
+      "sha256": "0b57b0236513f5b90b1f0293c34f6e6d23f952cb65333bee61689025f01256de"
+    },
+    {
+      "path": "input/Weather/wx/validation.txt",
+      "bytes": 433,
+      "sha256": "f39cef2a68f4954296510e551db664070d6bac8bee61dfe33ca3a73a70fed07b"
+    },
+    {
+      "path": "input/Weather/wx/weather_by_report.parquet",
+      "bytes": 1158098,
+      "sha256": "958cd2d7c56e339c83a005ddc008bc0f87175957aee1ebcc62b4f0552ff4cabf"
+    },
+    {
+      "path": "input/Weather/wx/within30.csv",
+      "bytes": 2042,
+      "sha256": "26794ebc3fd7805d72d778a6619b3f0c0719437990653fe5a6b5aad740c85cbe"
+    }
+  ]
+}

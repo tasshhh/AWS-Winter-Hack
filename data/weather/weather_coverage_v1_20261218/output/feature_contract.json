@@ -1,0 +1,42 @@
+{
+  "causal_feature_file": "causal_features.parquet",
+  "allowed_predictor_columns": [
+    "temperature_2m",
+    "dew_point_2m",
+    "relative_humidity_2m",
+    "wind_speed_10m",
+    "precipitation",
+    "observed_visibility_m"
+  ],
+  "join_only_column": "trigger_id",
+  "never_predictors": [
+    "train_no",
+    "date",
+    "reconstructed_seq",
+    "station_code",
+    "j",
+    "source_batch",
+    "split",
+    "downstream_pairs",
+    "pair",
+    "trigger_id"
+  ],
+  "causal_gap": "No per-record historical publication/receipt evidence. All causal values missing.",
+  "audit_only": [
+    "retrospective_audit.parquet",
+    "observed_visibility_audit.parquet",
+    "station_hourly.parquet",
+    "grid_hourly.parquet"
+  ],
+  "visibility": "No humidity/GFS imputation. Low visibility is not confirmed fog.",
+  "source_urls": {
+    "era5_docs": "https://open-meteo.com/en/docs/historical-weather-api",
+    "forecast_docs": "https://open-meteo.com/en/docs/historical-forecast-api",
+    "single_runs_docs": "https://open-meteo.com/en/docs/single-runs-api",
+    "model_updates": "https://open-meteo.com/en/docs/model-updates",
+    "free_api_terms": "https://open-meteo.com/en/pricing",
+    "iem_download": "https://mesonet.agron.iastate.edu/request/download.phtml",
+    "iem_dataset": "https://mesonet.agron.iastate.edu/info/datasets/metar.html",
+    "iem_api": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?help"
+  }
+}

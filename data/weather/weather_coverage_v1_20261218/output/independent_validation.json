@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "method": "Independent implementation and output reload, not an external human review.",
+  "trigger_rows": 675372,
+  "grid_cell_hours": 609432,
+  "station_hour_rows": 2563152,
+  "unresolved_trigger_rows": 137,
+  "missing_planned_cell_hours": 0,
+  "before": {
+    "temperature_2m": 402309,
+    "dew_point_2m": 402309,
+    "relative_humidity_2m": 402309,
+    "wind_speed_10m": 402309,
+    "precipitation": 402309,
+    "era5_complete": 402309,
+    "observation_event": 69012,
+    "observed_visibility_numeric": 69005,
+    "observed_visibility_valid": 69012,
+    "prediction_time_available": 0
+  },
+  "after": {
+    "temperature_2m": 675235,
+    "dew_point_2m": 675235,
+    "relative_humidity_2m": 675235,
+    "wind_speed_10m": 675235,
+    "precipitation": 675235,
+    "era5_complete": 675235,
+    "observation_event": 69119,
+    "observed_visibility_numeric": 69112,
+    "observed_visibility_valid": 69119,
+    "prediction_time_available": 0
+  },
+  "checks": [
+    "All original input bytes and SHA-256 hashes preserved",
+    "Every original key, string train number and nanosecond IST cutoff retained",
+    "Unresolved cells unassigned; (1,1) rejected; WLA point joins withheld",
+    "All ERA5 raw responses, coordinates, units, old values, unique hours and pending intervals checked",
+    "Every retrospective trigger value recomputed by independent coordinate/hour indexing",
+    "Every trigger METAR independently selected by binary search and a second distance formula",
+    "All before/after feature, station, split, overlapping-region and 12004 coverage counts recomputed",
+    "Causal feature values all withheld, audit fields isolated, no rows or splits excluded/changed",
+    "Every station-hour row and its weather/observation pointers independently rechecked",
+    "13 focused boundary/missingness/key regression tests passed"
+  ],
+  "unit_tests": 13
+}

@@ -235,3 +235,6 @@ __marimo__/
 
 # Editor configuration
 .vscode/
+!data/
+!data/weather/
+!data/weather/**

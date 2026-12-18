@@ -1,0 +1,18 @@
+{
+  "stations": [
+    "VAKJ",
+    "VEAB",
+    "VECT",
+    "VERB",
+    "VIGG",
+    "VIGR",
+    "VISR"
+  ],
+  "start_inclusive": "2025-11-30 00:00:00+00:00",
+  "end_exclusive": "2026-02-05 00:00:00+00:00",
+  "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=VAKJ&station=VEAB&station=VECT&station=VERB&station=VIGG&station=VIGR&station=VISR&data=vsby&data=wxcodes&data=tmpc&data=dwpc&data=sknt&data=metar&sts=2025-11-30T00%3A00%3A00%2B00%3A00&ets=2026-02-05T00%3A00%3A00%2B00%3A00&tz=Etc%2FUTC&format=onlycomma&latlon=yes&elev=no&missing=M&trace=T&direct=no&report_type=3&report_type=4",
+  "status": 200,
+  "retrieved_at": "2026-12-18 06:23:18.881741+00:00",
+  "sha256": "da1a15ae7ff8aef8878afe89d8d3b2f1e8e32e07d513e4b5f8f871748080b9d0",
+  "bytes": 126354
+}
