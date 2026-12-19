@@ -30,6 +30,10 @@ Parameters:
   ApiBurst:
     Type: Number
     Default: 20
+  ModelPath:
+    Type: String
+    Default: ""
+    Description: Path of the bundled read-only SQLite model inside the Lambda package (/var/task/models/h4_v1.sqlite). It is used only when DataMode is live_ml.
   RailRadarApiKey:
     Type: String
     NoEcho: true
@@ -108,6 +112,7 @@ Resources:
           FOG_DYNAMODB_TABLE: !Ref TableName
           FOG_CACHE_DIR: /tmp
           CORS_ORIGINS: !Ref CorsOrigins
+          FOG_MODEL_PATH: !Ref ModelPath
           RAILRADAR_API_KEY: !Ref RailRadarApiKey
           OPENWEATHER_API_KEY: !Ref OpenWeatherApiKey
       Tags:
@@ -132,6 +137,7 @@ Resources:
           FOG_STORAGE: dynamodb
           FOG_DYNAMODB_TABLE: !Ref TableName
           FOG_CACHE_DIR: /tmp
+          FOG_MODEL_PATH: !Ref ModelPath
           RAILRADAR_API_KEY: !Ref RailRadarApiKey
           OPENWEATHER_API_KEY: !Ref OpenWeatherApiKey
       Tags:

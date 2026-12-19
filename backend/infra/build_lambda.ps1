@@ -1,5 +1,6 @@
 # Builds backend\dist\fogmode-lambda.zip for AWS Lambda (python3.12, x86_64). Offline: nothing is uploaded.
-# Run from the repository root:  backend\infra\build_lambda.ps1
+# Run from the repository root:  backend\infra\build_lambda.ps1 [-ModelPath path\to\h4_v1.sqlite]
+param([string]$ModelPath = "")  # optional read-only SQLite model, bundled as /var/task/models/h4_v1.sqlite
 $ErrorActionPreference = "Stop"
 $backend = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $backend "dist"
@@ -17,6 +18,11 @@ $deps = @("fastapi==0.168.3", "pydantic==2.14.4", "httpx==0.29.0", "tzdata==2026
 if ($LASTEXITCODE -ne 0) { throw "pip failed" }
 
 Copy-Item (Join-Path $backend "app") (Join-Path $stage "app") -Recurse
+if ($ModelPath) {
+    if (-not (Test-Path $ModelPath)) { throw "model file not found: $ModelPath" }
+    New-Item -ItemType Directory -Force (Join-Path $stage "models") | Out-Null
+    Copy-Item $ModelPath (Join-Path $stage "models\h4_v1.sqlite")
+}
 Get-ChildItem $stage -Recurse -Directory -Filter "__pycache__" | Remove-Item -Recurse -Force
 Get-ChildItem $stage -Recurse -Directory -Filter "*.dist-info" | Remove-Item -Recurse -Force
 
