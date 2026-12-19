@@ -402,24 +402,28 @@ class DynamoTrackingStore:
             return Begin("created", record=TrackingRecord(new_sid, req, now, lease_until, key, confirmed=False))
         return Begin("in_progress")
 
-    def confirm(self, key: str, session_id: str) -> bool:
+    def confirm(self, key: str, session_id: str, record: Optional[TrackingRecord] = None) -> bool:
+        """See TrackingStore.confirm. On success the caller's `record` gets the real 24 h expiry."""
         now = self.clock()
         try:
-            record = TrackingRecord(session_id, self._pending_request(key, session_id), now, now + self.ttl, key)
+            confirmed = TrackingRecord(session_id, self._pending_request(key, session_id), now, now + self.ttl, key)
         except LookupError:
             return False
         name = self.table.name
-        return _transact(self.table, [
+        ok = _transact(self.table, [
             {"Update": {"TableName": name, "Key": _ser(self._idem_key(key)),
                         "UpdateExpression": "SET #s = :active, expires_at = :e, #t = :ttl",
                         "ConditionExpression": "session_id = :sid AND #s = :creating",
                         "ExpressionAttributeNames": {"#s": "state", "#t": TTL_ATTRIBUTE},
                         "ExpressionAttributeValues": _ser({":active": "active", ":creating": "creating",
-                                                           ":sid": session_id, ":e": _iso(record.expires_at),
-                                                           ":ttl": _epoch(record.expires_at)})}},
-            {"Put": {"TableName": name, "Item": _ser(self._meta_item(record))}},
-            {"Put": {"TableName": name, "Item": _ser(self._active_item(record))}},
+                                                           ":sid": session_id, ":e": _iso(confirmed.expires_at),
+                                                           ":ttl": _epoch(confirmed.expires_at)})}},
+            {"Put": {"TableName": name, "Item": _ser(self._meta_item(confirmed))}},
+            {"Put": {"TableName": name, "Item": _ser(self._active_item(confirmed))}},
         ])
+        if ok and record is not None:
+            record.confirmed, record.expires_at = True, confirmed.expires_at
+        return ok
 
     def _pending_request(self, key: str, session_id: str) -> PredictionRequest:
         item = self.table.get_item(Key=self._idem_key(key), ConsistentRead=True).get("Item")

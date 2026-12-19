@@ -112,11 +112,15 @@ class TrackingStore:
         self._keys[key] = _Key(fingerprint, record.session_id, "creating", now + self.lease, now + self.ttl, request)
         return Begin("created", record=record)
 
-    def confirm(self, key: str, session_id: str) -> bool:
+    def confirm(self, key: str, session_id: str, record: Optional[TrackingRecord] = None) -> bool:
         """The first attempt succeeded: make the session live. False if this attempt no longer owns the key
-        (it expired and a retry took over, or the session was stopped meanwhile)."""
+        (it expired and a retry took over, or the session was stopped meanwhile). On success `record` (the
+        caller's copy, still carrying the short creation lease) is updated to the real session expiry."""
         with self._lock:
-            return self._confirm(key, session_id)
+            ok = self._confirm(key, session_id)
+            if ok and record is not None:
+                record.confirmed, record.expires_at = True, self._data[session_id].expires_at
+            return ok
 
     def _confirm(self, key: str, session_id: str) -> bool:
         k, record = self._keys.get(key), self._data.get(session_id)

@@ -256,7 +256,7 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
                 services.alerts.forget(record.session_id)
                 return _unsupported_state(record, assessment)
             try:
-                confirmed = services.tracking.confirm(key, record.session_id)
+                confirmed = services.tracking.confirm(key, record.session_id, record)
             except BaseException:
                 # e.g. a database error while registering the session: it must not stay behind
                 services.tracking.fail(key, record.session_id)

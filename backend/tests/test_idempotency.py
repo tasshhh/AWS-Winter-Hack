@@ -368,3 +368,28 @@ def test_dynamodb_failed_first_attempt_leaves_no_session_and_the_key_is_reusable
     rail.fail = False
     ok = post(c)
     assert ok.status_code == 200 and len(services.tracking.list_active()) == 1
+
+# ---- the expiry reported to the frontend is the real 24 h session expiry, not the 90 s creation lease ---------------
+def _expiry_checks(c, services):
+    first = post(c).json()
+    assert datetime.fromisoformat(first["expires_at"]) == NOW + timedelta(hours=24)  # 12:00 -> 12:00 tomorrow
+    assert datetime.fromisoformat(first["created_at"]) == NOW
+    refreshed = c.get(f"/api/v1/tracking/{first['session_id']}").json()
+    assert datetime.fromisoformat(refreshed["expires_at"]) == NOW + timedelta(hours=24)
+    retry = post(c).json()
+    assert retry["replayed"] is True and datetime.fromisoformat(retry["expires_at"]) == NOW + timedelta(hours=24)
+    stored = services.tracking.get(first["session_id"], touch=False)
+    assert stored.expires_at == NOW + timedelta(hours=24)
+
+
+def test_expiry_returned_on_keyed_creation_is_24_hours_not_the_lease():
+    _expiry_checks(*make())
+
+
+def test_expiry_returned_on_keyed_creation_is_24_hours_in_dynamodb(table):
+    _expiry_checks(*make(table=table))
+
+
+def test_expiry_without_a_key_is_unchanged():
+    c, _ = make()
+    assert datetime.fromisoformat(post(c, key=None).json()["expires_at"]) == NOW + timedelta(hours=24)
