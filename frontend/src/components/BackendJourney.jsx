@@ -6,7 +6,7 @@ import { CommitmentFields } from "./Commitment";
 import { formatIst, updateTransferStations } from "../services/commitment.js";
 import { today } from "../services/journey.js";
 import { createBackendApi, downstreamDestinations, istToday, JourneyError, liveBoardingWindow,
-  mapTrackingRequest, riskAdvice, riskLabels, validateSelection } from "../services/backend.js";
+  mapTrackingRequest, riskAdvice, riskLabels, TrainLookupError, validateSelection } from "../services/backend.js";
 import { activeRecord, createTracker, TRACKING_KEY } from "../services/tracking.js";
 
 const when = value => value ? formatIst(Date.parse(value)) : "Unavailable";
@@ -16,7 +16,7 @@ const statusLabels = { active: "Tracking while this page is visible", creating: 
   stopping: "Confirming stop", conflict: "Tracking updates paused",
   limit_reached: "Monitoring limit reached - outcome unconfirmed", unsupported: "Assessment unavailable" };
 
-function BackendForm({ api, inventory, busy, submit, reload, live }) {
+function BackendForm({ api, inventory, addTrain, busy, submit, reload, live }) {
   const [train, setTrain] = useState("");
   const [date, setDate] = useState(() => live ? istToday() : today());
   const [now, setNow] = useState(Date.now);
@@ -26,12 +26,63 @@ function BackendForm({ api, inventory, busy, submit, reload, live }) {
   const [stations, setStations] = useState([]);
   const [stationError, setStationError] = useState("");
   const [error, setError] = useState("");
+  const [lookupNumber, setLookupNumber] = useState("");
+  const [lookingUp, setLookingUp] = useState(false);
+  const [lookupMessage, setLookupMessage] = useState("");
+  const [lookupError, setLookupError] = useState("");
+  const [reloading, setReloading] = useState(false);
+  const lookupRequest = useRef(null);
+  const reloadRequest = useRef(false);
+  const selectionRevision = useRef(0);
   const selected = inventory?.trains.find(t => t.number === train);
   const destinations = downstreamDestinations(selected?.stops, from);
   const dateWindow = live ? liveBoardingWindow(selected?.stops.find(s => s.code === from), now) : null;
   const dateIssue = live && selected && from && (!dateWindow ?
     "Boarding-date information is unavailable for this station. Reload the train list before tracking." :
     date < dateWindow.min || date > dateWindow.max ? new JourneyError("date_out_of_range").message : "");
+  useEffect(() => () => {
+    selectionRevision.current++;
+    lookupRequest.current?.abort();
+  }, []);
+  function edited() {
+    selectionRevision.current++;
+    setLookupMessage("");
+    setLookupError("");
+  }
+  async function lookUp() {
+    if (lookupRequest.current || reloadRequest.current || busy) return;
+    edited();
+    if (!/^\d{5}$/.test(lookupNumber)) {
+      setLookupError(new TrainLookupError("invalid_request").message);
+      return;
+    }
+    const revision = selectionRevision.current;
+    const controller = new AbortController();
+    lookupRequest.current = controller;
+    setLookingUp(true);
+    try {
+      const found = await api.lookup(lookupNumber, controller.signal);
+      if (revision !== selectionRevision.current || controller.signal.aborted) return;
+      addTrain(found);
+      choose(found.number, found);
+      setLookupMessage(`Loaded ${found.number} · ${found.name}. Choose your stations and boarding date.`);
+    } catch (issue) {
+      if (revision === selectionRevision.current && !controller.signal.aborted) {
+        setLookupError(issue instanceof TrainLookupError ? issue.message : new TrainLookupError("unavailable").message);
+      }
+    } finally {
+      lookupRequest.current = null;
+      if (!controller.signal.aborted) setLookingUp(false);
+    }
+  }
+  async function reloadTrains() {
+    if (reloadRequest.current) return;
+    edited();
+    reloadRequest.current = true;
+    setReloading(true);
+    try { await reload(); }
+    finally { reloadRequest.current = false; setReloading(false); }
+  }
   useEffect(() => {
     if (!live) return;
     const update = () => setNow(Date.now());
@@ -57,8 +108,9 @@ function BackendForm({ api, inventory, busy, submit, reload, live }) {
     }, 250);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [api, commitment.type, commitment.station]);
-  function choose(number) {
-    const t = inventory.trains.find(item => item.number === number);
+  function choose(number, found) {
+    edited();
+    const t = found || inventory.trains.find(item => item.number === number);
     setTrain(number);
     setFrom(t?.stops[0]?.code || "");
     setTo(downstreamDestinations(t?.stops, t?.stops[0]?.code).at(-1)?.code || "");
@@ -68,6 +120,7 @@ function BackendForm({ api, inventory, busy, submit, reload, live }) {
     return <label className="field"><MapPin />
       <select aria-label={start ? "From" : "To"} required disabled={!selected || busy}
         value={start ? from : to} onChange={e => {
+          edited();
           const next = start ? downstreamDestinations(selected.stops, e.target.value).at(-1)?.code || "" : e.target.value;
           if (start) setFrom(e.target.value);
           setTo(next);
@@ -81,6 +134,7 @@ function BackendForm({ api, inventory, busy, submit, reload, live }) {
   }
   return <form onSubmit={e => {
     e.preventDefault();
+    edited();
     try {
       if (!selected) throw new Error("Select a train from the available inventory.");
       validateSelection(selected, from, to, date, live);
@@ -90,6 +144,22 @@ function BackendForm({ api, inventory, busy, submit, reload, live }) {
     } catch (issue) { setError(issue.message); }
   }}>
     <fieldset disabled={busy}>
+      {live && <div className="train-lookup">
+        <div className="train-lookup-controls">
+          <label className="field"><Search />
+            <input aria-label="Five-digit train number" aria-describedby="train-lookup-help"
+              aria-invalid={!!lookupError} type="text" inputMode="numeric" autoComplete="off"
+              placeholder="Five-digit train number" value={lookupNumber}
+              onChange={e => { edited(); setLookupNumber(e.target.value); }}
+              onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }} />
+          </label>
+          <button type="button" className="primary" disabled={lookingUp || reloading || !inventory || busy}
+            onClick={lookUp}>{lookingUp ? "Looking up..." : "Look up train"}</button>
+        </div>
+        <p id="train-lookup-help" className="commitment-help">Not in the list? Load a route for today's origin date (IST). Tracking starts separately.</p>
+        {lookupError && <p className="form-error" role="alert">{lookupError}</p>}
+        <p className="commitment-help" role="status">{lookupMessage || (lookingUp ? "Looking up train. Please wait." : "")}</p>
+      </div>}
       <div className="fields">
         <label className="field"><Search />
           <select aria-label="Train name or number" value={train} required onChange={e => choose(e.target.value)}
@@ -101,6 +171,7 @@ function BackendForm({ api, inventory, busy, submit, reload, live }) {
         <label className="field"><input aria-label="Boarding date" type="date" required
           min={live ? dateWindow?.min : "2020-01-01"} max={live ? dateWindow?.max : "2100-12-31"}
           value={date} onChange={e => {
+            edited();
             setDate(e.target.value);
             if (commitment.date === date) setCommitment({ ...commitment, date: e.target.value });
           }} /></label>
@@ -110,14 +181,14 @@ function BackendForm({ api, inventory, busy, submit, reload, live }) {
       {selected && !destinations.length && <p className="form-error" role="alert">
         No supported destination is available after this boarding station. Choose another boarding station or train.</p>}
       {dateIssue && <p className="form-error" role="alert">{dateIssue}</p>}
-      <CommitmentFields value={commitment} change={setCommitment} date={date} destination={to}
+      <CommitmentFields value={commitment} change={value => { edited(); setCommitment(value); }} date={date} destination={to}
         integrated stations={stations} stationError={stationError} />
       <button type="submit" className="primary journey-submit"
         disabled={!inventory || busy || (selected && !destinations.length) || !!dateIssue}>
         {busy ? "Please wait..." : "Start tracking"} <ArrowRight />
       </button>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button type="button" className="sample" onClick={reload}>Reload available trains</button>
+      <button type="button" className="sample" disabled={reloading} onClick={reloadTrains}>Reload available trains</button>
     </fieldset>
   </form>;
 }
@@ -299,6 +370,9 @@ export function BackendApp({ config }) {
       {result ? <><BackendResults record={record} /><Film result /></> :
         <><h1 className="text-center">See through the fog.</h1><Film />
           <BackendForm api={api} inventory={inventory} busy={busy} reload={loadInventory} live={config.backendMode === "live"}
+            addTrain={found => setInventory(current => ({ ...current,
+              trains: current.trains.some(t => t.number === found.number) ?
+                current.trains.map(t => t.number === found.number ? found : t) : [...current.trains, found] }))}
             submit={request => activeRecord(record) ? setPending(request) : start(request)} /></>}
     </main>
     <footer><span>{config.backendMode === "fixture" ? "Fixture demo" : "Live"}</span>

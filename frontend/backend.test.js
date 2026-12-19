@@ -1,10 +1,93 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { configuration, createBackendApi, downstreamDestinations, istToday, JourneyError, liveBoardingWindow,
-  mapTrackingRequest, passengerAssessment, validateSelection } from "./src/services/backend.js";
+  lookupTrain, mapTrackingRequest, passengerAssessment, validateSelection } from "./src/services/backend.js";
 import { activeRecord, createTracker, TRACKING_KEY } from "./src/services/tracking.js";
 import { assessment, inventory, request, tracking } from "./test-fixtures/backend.js";
 import { liveInventory } from "./test-fixtures/live-inventory.js";
+import { lookupSchedule } from "./test-fixtures/lookup.js";
+
+test("lookup sends one unkeyed POST without a date and normalizes the ordered discovered route", async () => {
+  const calls = [];
+  const raw = lookupSchedule();
+  const api = createBackendApi({ ...config, backendMode: "live" }, async (url, options) => {
+    calls.push({ url, ...options });
+    return Response.json(raw);
+  });
+  const found = await api.lookup("12309");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, config.apiBase + "/api/v1/trains/lookup");
+  assert.equal(calls[0].method, "POST");
+  assert.deepEqual(JSON.parse(calls[0].body), { train_number: "12309" });
+  assert.deepEqual(calls[0].headers, { "Content-Type": "application/json" });
+  assert.deepEqual(found.stops, raw.stops.map(s => ({ ...s.station,
+    coverage: s.coverage, boarding_day_offset: s.boarding_day_offset })));
+  assert.equal(downstreamDestinations(found.stops, found.stops[0].code).at(-1).coverage, "terminal_carry_forward");
+});
+
+test("invalid lookup syntax and fixture/standalone modes never call the network", async () => {
+  let calls = 0;
+  const fetcher = () => { calls++; throw new Error("must not fetch"); };
+  for (const number of ["", "1234", "123456", "12a09", "12309 ", "１２３０９"]) {
+    await assert.rejects(createBackendApi({ ...config, backendMode: "live" }, fetcher).lookup(number),
+      e => e.code === "invalid_request");
+  }
+  for (const c of [config, { ...config, mode: "standalone", backendMode: "live" }]) {
+    await assert.rejects(createBackendApi(c, fetcher).lookup("12309"));
+  }
+  assert.equal(calls, 0);
+});
+
+test("malformed lookup metadata never fabricates a train or route", () => {
+  const mutations = [raw => { raw.train.number = "12310"; }, raw => { raw.train.name = ""; },
+    raw => { raw.stops = []; }, raw => { delete raw.stops[0].station.name; },
+    raw => { delete raw.stops[0].boarding_day_offset; }, raw => { raw.stops[0].boarding_day_offset = -1; },
+    raw => { delete raw.stops[0].coverage; }, raw => { raw.stops[0].coverage = "unknown"; },
+    raw => { raw.stops[1].station = raw.stops[0].station; }, raw => { raw.train.stops++; },
+    raw => { raw.train.origin = { code: "WRONG", name: "Wrong station" }; }];
+  for (const mutate of mutations) {
+    const raw = lookupSchedule();
+    mutate(raw);
+    assert.throws(() => lookupTrain(raw, "12309"), e => e.code === "malformed");
+  }
+  for (const raw of [null, {}, { train: {} }]) assert.throws(() => lookupTrain(raw, "12309"), /incomplete/);
+});
+
+test("lookup errors and lost responses have safe copy and are never retried", async () => {
+  for (const [status, code] of [[404, "unsupported_train"], [409, "train_cancelled"], [400, "date_out_of_range"],
+    [422, "invalid_request"], [503, "provider_unavailable"], [503, "provider_timeout"],
+    [503, "provider_rate_limited"], [503, "quota_exhausted"], [502, "unknown"], [0, "network"]]) {
+    let calls = 0;
+    const api = createBackendApi({ ...config, backendMode: "live" }, async () => {
+      calls++;
+      if (!status) throw new TypeError("INTERNAL lost response");
+      return Response.json({ error: { code, message: "INTERNAL secret" } }, { status });
+    });
+    await assert.rejects(api.lookup("12309"), error => {
+      assert.doesNotMatch(error.message, /INTERNAL|quota|provider|model/i);
+      return true;
+    });
+    assert.equal(calls, 1);
+  }
+});
+
+test("lookup timeout and unmount abort cancel transport without retry", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const external of [false, true]) {
+    let calls = 0;
+    const controller = new AbortController();
+    const api = createBackendApi({ ...config, backendMode: "live" }, async (_, options) => {
+      calls++;
+      return new Promise((_, reject) => options.signal.addEventListener("abort", () => reject(new Error("aborted"))));
+    });
+    const rejected = assert.rejects(api.lookup("12309", controller.signal), /not retried/);
+    if (external) controller.abort();
+    else t.mock.timers.tick(35000);
+    await rejected;
+    t.mock.timers.tick(120000);
+    assert.equal(calls, 1);
+  }
+});
 
 const config = { ...configuration(), mode: "backend" };
 const connection = { type: "connection", date: "2026-12-19", time: "16:00", buffer: "45",

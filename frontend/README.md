@@ -42,6 +42,72 @@ The live-mode corrections use remote main `1ba9add6ddce6cfcbd9f0b5aa46b057eb39cb
 
 The passenger-copy follow-up removes timetable/entry disclaimers, the blanket unverified-information notice, routine pending-departure/entered-time prose and delivery-channel explanatory notes. Actual stale-data notices, unavailable values, errors, server-owned risk/outcomes and demo/live labels remain. Removing explanatory copy does not enable or promise background notifications.
 
+### Explicit train-number lookup (local review)
+
+Backend-live mode keeps the supported-train dropdown and adds a separate five-digit
+field with **Look up train**. Typing, focus and Enter in the field never perform
+lookup or submit a journey; activate the button (mouse or keyboard) explicitly.
+Each activation sends at most one `POST /api/v1/trains/lookup` with only
+`{"train_number":"12309"}`. The first lookup deliberately omits the optional origin
+date and never supplies a tracking idempotency key. Backend ranges remain
+authoritative; a five-digit number is not a guarantee of support.
+
+The request is serialized, disabled in flight, times out after 35 seconds and is
+never automatically retried. Editing the number or journey while it is pending
+invalidates its result; leaving the form aborts its transport. Aborting cannot
+undo a server request already received. A later deliberate retry may spend
+another provider call. This UI does not promise free tracking on different dates
+or outside the backend's status-cache window.
+
+Successful `ScheduleOut` responses are checked for matching train identity,
+station names/codes, unique ordered stops, coverage and boarding offsets before
+being selected and added without duplicate train numbers. No eligible downstream
+destination blocks tracking. Invalid responses and safe fixed error messages
+leave the prior selection intact; raw warning/error diagnostics are not rendered.
+Lookup does not create, cancel, replace or persist a tracking session. Passengers
+keep their selected boarding date, with departure-offset live bounds applied once
+the stops are available. Tracking still sends the original `boarding_date` payload.
+No alternative-origin-date retry UI was added.
+
+Standalone remains the separate seven-train offline demo; backend-fixture also
+retains its seven-train inventory without exposing network lookup. The new feature
+is only enabled in backend-live mode after its inventory has loaded successfully.
+
+**Final contract provenance:** frontend base
+`eba7701abed0aa58955dde5ffd0af90e07027e4f` (freshly fetched `origin/main`).
+Backend pin `57c18ece3ef871adb0db556c7f5fe55624e4e4c9` on
+`tasshhh-any-train-lookup`, not merged or deployed at verification on
+20 December 2026 IST. Compared read-only against the original uncommitted
+snapshot: request/response schemas are unchanged. Final route/cache changes add
+stale-cache consistency, atomic per-date negative caching, malformed-upstream
+503 behavior and explicit-date validation before cached returns. No frontend
+logic or mock changes were necessary. SHA-256 of committed file bytes:
+
+| Backend file | SHA-256 |
+| --- | --- |
+| `app/main.py` | `5d33b6b85ea6291cdc9add202c17f0f885219154d0551ac0eb860e286892b6f7` |
+| `app/schemas.py` | `6d8b3fddfb02f22d9b4dfbc435bf6b270bde5ae7710224a9effd71d9476f821e` |
+| `app/discovery.py` | `d28411ddcc8bf9a870e7355a3a602b557af90daab3674252ad4b43ebc6cca0db` |
+| `docs/FRONTEND_INTEGRATION.md` (Addendum 2) | `5fe0dc0f96238afdcb137aa1a7ce531b5c34c0b784101597bcdc6449e3706bed` |
+
+The lookup fixture is an **offline mock**, relabelling the checked-out recorded
+12420 route as 12309 (not a real 12309 timetable), following the owner tests'
+approach and the inspected response schema. Run
+`npx.cmd playwright test --config integration/playwright.config.js --project lookup-mocked --project live-mocked`
+against local backend-live Vite with API base `http://127.0.0.1:8000`. API traffic is
+intercepted and other non-local origins denied. It needs no real lookup endpoint.
+A separate session-only export of the exact backend pin was also executed with
+external sockets blocked, memory storage and injected `httpx.MockTransport`
+recorded railway responses. The actual local app successfully performed
+lookup -> 17 returned halts -> keyed tracking -> stop, using one mock railway call
+for lookup and same-origin-date tracking combined. Read-only pre-discovery GET,
+unsupported range rejection, repeated404 negative caching and explicit
+out-of-window dates on a cached train were checked through the real handlers.
+These are actual local handlers/parser with a **mock provider**, distinct from the
+fully intercepted browser responses above; no real railway/weather/AWS traffic.
+The backend owner's worktree was not executed or changed. Ordinary fixture
+regressions still use the unchanged backend from this frontend base.
+
 ### Tracking and recovery
 
 One backend journey is coordinated across tabs on the same browser profile **and origin** with Web Locks and `fog-mode.backend.tracking.v1`. Use a consistent hostname/port: localhost and 127.0.0.1 are separate browser origins. Storage or Web Locks failure blocks new tracking rather than risking duplicate sessions. Demo storage is not reused.

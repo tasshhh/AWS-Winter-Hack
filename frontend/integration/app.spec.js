@@ -8,12 +8,16 @@ const postTracking = r => r.url() === `${apiBase}/api/v1/tracking` && r.request(
 const requestBody = { train_number: "12004", boarding_date: "2026-12-19",
   boarding_station: "NDLS", destination_station: "CNB", commitment: { type: "none" } };
 
-test.beforeEach(async ({ page, request }) => {
+test.beforeEach(async ({ page, context, request }) => {
+  await context.route("**/*", route => ["http://localhost:5173", apiBase].includes(new URL(route.request().url()).origin) ?
+    route.continue() : route.abort("blockedbyclient"));
   expect(await (await request.get("http://127.0.0.1:8000/health")).json())
     .toMatchObject({ status: "ok", data_mode: "fixture", live_railway_configured: false });
   await page.goto("/");
   await expect(page.getByText("Backend fixture", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole("option", { name: /12004/ })).toBeAttached();
+  await expect(page.getByRole("button", { name: "Look up train", exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Train name or number").locator("option")).toHaveCount(8);
 });
 
 async function capture(page, testInfo, name) {
