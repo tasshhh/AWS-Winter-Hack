@@ -43,7 +43,11 @@ TABLE_SPEC = {
 def get_table(table_name: str, region: str):
     import boto3  # imported lazily so memory mode needs no AWS libraries at runtime
 
-    return boto3.resource("dynamodb", region_name=region).Table(table_name)
+    from botocore.config import Config
+
+    # Short, bounded waits: a stuck database call must not eat the whole 29 s request.
+    cfg = Config(connect_timeout=2, read_timeout=4, retries={"max_attempts": 2, "mode": "standard"})
+    return boto3.resource("dynamodb", region_name=region, config=cfg).Table(table_name)
 
 
 def _epoch(value: datetime) -> int:

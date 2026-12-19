@@ -63,6 +63,12 @@ class Settings:
     app_weather_call_cap: int = 0
     # A retry of "start tracking" whose first attempt is still running waits up to this long for it to finish.
     idempotency_wait_s: float = 15.0
+    # One request must finish well inside the API Lambda timeout (29 s). Optional steps get small caps so that
+    # a slow weather or connecting-train lookup can never cost the passenger an otherwise valid railway prediction.
+    request_budget_s: float = 24.0
+    primary_budget_s: float = 18.0
+    weather_budget_s: float = 4.0
+    connection_budget_s: float = 8.0
 
     def __post_init__(self):
         # Simulated probabilities exist only in fixture mode, whatever the flag says.
@@ -117,6 +123,10 @@ class Settings:
             observation_max_age_min=int(get("FOG_OBSERVATION_MAX_AGE_MIN", "30")),
             future_tolerance_min=int(get("FOG_FUTURE_TOLERANCE_MIN", "5")),
             monitor_window_min=int(get("FOG_MONITOR_WINDOW_MIN", "60")),
+            request_budget_s=float(get("FOG_REQUEST_BUDGET_S", "24")),
+            primary_budget_s=float(get("FOG_PRIMARY_BUDGET_S", "18")),
+            weather_budget_s=float(get("FOG_WEATHER_BUDGET_S", "4")),
+            connection_budget_s=float(get("FOG_CONNECTION_BUDGET_S", "8")),
             app_rail_call_cap=int(get("FOG_APP_RAIL_CALL_CAP", "0")),
             app_weather_call_cap=int(get("FOG_APP_WEATHER_CALL_CAP", "0")),
         )

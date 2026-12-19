@@ -1,32 +1,70 @@
-# Builds backend\dist\fogmode-lambda.zip for AWS Lambda (python3.12, x86_64). Offline: nothing is uploaded.
-# Run from the repository root:  backend\infra\build_lambda.ps1 [-ModelPath path\to\h4_v1.sqlite]
-param([string]$ModelPath = "")  # optional read-only SQLite model, bundled as /var/task/models/h4_v1.sqlite
+# Builds backend\dist\fogmode-lambda.zip for AWS Lambda (python3.12, x86_64). Offline except for downloading the
+# pinned Linux wheels from PyPI: nothing is uploaded to AWS and no provider is called.
+#
+# Run from the repository root:
+#   backend\infra\build_lambda.ps1 [-ModelPath <h4_v1.sqlite>] [-ModelSha256 <hex>] [-ModelIdentity <hex>]
+#
+#   -ModelPath      the read-only SQLite model (from backend\scripts\convert_h4_to_sqlite.py). It is validated BEFORE
+#                   anything is touched, and is bundled as models/h4_v1.sqlite (= /var/task/models/h4_v1.sqlite).
+#                   The file is only ever READ. It may live anywhere, including backend\dist.
+#   -ModelSha256    optional: SHA-256 of the file (the converter prints it as "sqlite_sha256"). The build fails on mismatch.
+#   -ModelIdentity  optional: manifest SHA-256 (the converter prints it as "model_identity"). The build fails on mismatch.
+#
+# Only generated output is cleaned: backend\dist\package (staging) and the previous fogmode-lambda.zip. Nothing
+# else under backend\dist is ever deleted.
+param(
+    [string]$ModelPath = "",
+    [string]$ModelSha256 = "",
+    [string]$ModelIdentity = ""
+)
 $ErrorActionPreference = "Stop"
 $backend = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $backend "dist"
 $stage = Join-Path $dist "package"
 $zip = Join-Path $dist "fogmode-lambda.zip"
+$report = Join-Path $dist "fogmode-lambda.build.json"
 $python = Join-Path $backend ".venv\Scripts\python.exe"
+$verify = Join-Path $PSScriptRoot "verify_package.py"
+if (-not (Test-Path $python)) { throw "backend\.venv is missing: create it first (python -m venv backend\.venv; install requirements)." }
 
-if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
+# 1. Validate the model BEFORE any destructive step.
+$model = $null
+$modelInfo = $null
+if ($ModelPath) {
+    if (-not (Test-Path -LiteralPath $ModelPath -PathType Leaf)) { throw "model file not found: $ModelPath" }
+    $model = (Resolve-Path -LiteralPath $ModelPath).Path
+    $vmodel = @($verify, "model", $model, "--forbid-under", $stage)  # a model inside the staging folder would be wiped by the build
+    if ($ModelSha256) { $vmodel += @("--sha256", $ModelSha256) }
+    if ($ModelIdentity) { $vmodel += @("--identity", $ModelIdentity) }
+    $json = & $python @vmodel
+    if ($LASTEXITCODE -ne 0) { throw "model validation failed (see message above); nothing was changed" }
+    $modelInfo = $json | ConvertFrom-Json
+    "model OK: sha256 $($modelInfo.sha256)  identity $($modelInfo.model_identity)  $($modelInfo.size_bytes) bytes"
+}
+
+# 2. Clean only what this script generates. Guard the paths so a wrong variable can never delete something else.
+New-Item -ItemType Directory -Force $dist | Out-Null
+if ((Split-Path -Leaf $stage) -ne "package" -or (Split-Path -Parent $stage) -ne $dist) { throw "unexpected staging path: $stage" }
+if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+foreach ($old in @($zip, $report)) { if (Test-Path $old) { Remove-Item $old -Force } }
 New-Item -ItemType Directory -Force $stage | Out-Null
 
-# Runtime dependencies only, as Linux wheels (pydantic-core is compiled). boto3 is already in the Lambda runtime.
+# 3. Runtime dependencies only, as Linux wheels (pydantic-core is compiled). boto3 is already in the Lambda runtime.
 $deps = @("fastapi==0.168.3", "pydantic==2.14.4", "httpx==0.29.0", "tzdata==2026.6", "mangum==0.22.0")
 & $python -m pip install --quiet --target $stage --platform manylinux2014_x86_64 --implementation cp `
     --python-version 3.12 --only-binary=:all: --upgrade @deps
 if ($LASTEXITCODE -ne 0) { throw "pip failed" }
 
 Copy-Item (Join-Path $backend "app") (Join-Path $stage "app") -Recurse
-if ($ModelPath) {
-    if (-not (Test-Path $ModelPath)) { throw "model file not found: $ModelPath" }
+if ($model) {
     New-Item -ItemType Directory -Force (Join-Path $stage "models") | Out-Null
-    Copy-Item $ModelPath (Join-Path $stage "models\h4_v1.sqlite")
+    Copy-Item -LiteralPath $model (Join-Path $stage "models\h4_v1.sqlite")  # a COPY: the source is never moved or deleted
 }
 Get-ChildItem $stage -Recurse -Directory -Filter "__pycache__" | Remove-Item -Recurse -Force
 Get-ChildItem $stage -Recurse -Directory -Filter "*.dist-info" | Remove-Item -Recurse -Force
 
-# Python's zipfile writes forward-slash paths (Windows PowerShell's Compress-Archive writes backslashes, which Linux cannot import).
+# 4. Zip. Python's zipfile writes forward-slash paths (Windows PowerShell's Compress-Archive writes backslashes, which
+#    Linux cannot import).
 & $python -c "import os, sys, zipfile
 root, out = sys.argv[1], sys.argv[2]
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
@@ -35,4 +73,17 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             full = os.path.join(d, name)
             z.write(full, os.path.relpath(full, root).replace(os.sep, '/'))" $stage $zip
 if ($LASTEXITCODE -ne 0) { throw "zip failed" }
-"{0}  ({1:N1} MB)" -f $zip, ((Get-Item $zip).Length / 1MB)
+
+# 5. Verify the real ZIP: the model is inside and byte-for-byte identical to the source (or absent when not requested).
+$vzip = @($verify, "zip", $zip)
+if ($model) { $vzip += $model }
+$zipJson = & $python @vzip
+if ($LASTEXITCODE -ne 0) { throw "package verification failed; do not deploy this ZIP" }
+$zipInfo = $zipJson | ConvertFrom-Json
+$zipSha = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+[pscustomobject]@{
+    zip = $zip; zip_sha256 = $zipSha; zip_bytes = (Get-Item $zip).Length
+    model = $modelInfo; verified = $zipInfo
+} | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 $report
+"{0}  ({1:N1} MB)  sha256 {2}" -f $zip, ((Get-Item $zip).Length / 1MB), $zipSha
+if ($model) { "verified: models/h4_v1.sqlite in the ZIP is byte-identical to $model" } else { "built WITHOUT a model (fixture/baseline only)" }

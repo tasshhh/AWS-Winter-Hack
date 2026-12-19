@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from .adapters.frontend_v13 import FrontendTrip, to_prediction_request
+from . import budget
 from .config import Settings
 from .deps import Services, build_services
 from .errors import AppError, InvalidRequest, ProviderUnavailable, RunNotAvailable
@@ -86,6 +87,7 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
     fixture = services.settings.data_mode == "fixture"
     app = FastAPI(title="Fog Mode API", version="0.4.0")
     app.state.services = services
+    app.add_middleware(budget.RequestBudgetMiddleware, total_s=services.settings.request_budget_s)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(services.settings.cors_origins),
@@ -221,7 +223,8 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
         """The first attempt (or a takeover) for an Idempotency-Key. The session stays invisible until its first
         assessment succeeded AND this attempt still owns the key; nothing here ever deletes a session that a
         retry might be relying on."""
-        deadline = asyncio.get_running_loop().time() + services.settings.idempotency_wait_s
+        wait_s = min(services.settings.idempotency_wait_s, max(1.0, (budget.remaining() or 99.0) - 8.0))
+        deadline = asyncio.get_running_loop().time() + wait_s
         while True:
             begun = services.tracking.begin(key, fingerprint, request)
             if begun.kind == "conflict":
