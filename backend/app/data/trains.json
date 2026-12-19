@@ -490,5 +490,41 @@
     "coverage": "none"
    }
   ]
+ },
+ "12034": {
+  "name": "New Delhi - Kanpur Central Shatabdi Express",
+  "source": "railradar_recorded_20261221",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 940
+   },
+   {
+    "code": "GZB",
+    "name": "Ghaziabad",
+    "arr": 972,
+    "dep": 974
+   },
+   {
+    "code": "ALJN",
+    "name": "Aligarh Jn",
+    "arr": 1038,
+    "dep": 1040
+   },
+   {
+    "code": "ETW",
+    "name": "Etawah Jn",
+    "arr": 1145,
+    "dep": 1147
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1250,
+    "dep": null
+   }
+  ]
  }
 }

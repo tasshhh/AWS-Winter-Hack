@@ -269,3 +269,17 @@ def test_12302_not_started_recording_overnight_and_limited_coverage():
     assert train.boarding_day_offset(train.index_of("PRYJ")) == 0 and train.boarding_day_offset(train.index_of("DDU")) == 1
     assert train.pair_supported("CNB", "PRYJ")
     assert train.stops[train.index_of("GAYA")].coverage == "none"
+
+
+def test_12034_cancelled_and_future_recordings_are_unavailable_not_errors():
+    import datetime as dt
+    import pytest
+    from app.errors import ProviderUnavailable
+    from app.providers.railradar_parser import parse_live_status
+    fx = __import__("pathlib").Path(__file__).parent / "fixtures"
+    for name, day in (("railradar_live_12034_cancelled_20261219.json", dt.date(2026, 12, 19)),
+                      ("railradar_live_12034_notstarted_20261221.json", dt.date(2026, 12, 21))):
+        with pytest.raises(ProviderUnavailable):
+            parse_live_status(json.loads((fx / name).read_text("utf-8")), "12034", day)
+    train = Registry.from_files().get("12034")
+    assert [s.code for s in train.stops] == ["NDLS", "GZB", "ALJN", "ETW", "CNB"] and train.pair_supported("GZB", "ETW")
