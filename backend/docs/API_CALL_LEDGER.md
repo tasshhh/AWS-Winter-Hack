@@ -14,5 +14,6 @@ Provider counter (`x-ratelimit-remaining-month`, 500/month) is the cross-check.
 | 7 | 2026-12-19 16:09 | `trains/12302/live?date=2026-12-19` | yes | inventory expansion (run not started yet) | `tests/fixtures/railradar_live_12302_notstarted_20261219.json` | 490 |
 | 8 | 2026-12-19 16:13 | `trains/12034/live?date=2026-12-19` | yes | inventory expansion; **returned status cancelled, no route, so no inventory data** | `tests/fixtures/railradar_live_12034_cancelled_20261219.json` | 489 |
 | 9 | 2026-12-19 16:19 | `trains/12034/live?date=2026-12-21` | yes (date chosen by owner) | inventory expansion; future-date schedule returned, nothing observed yet | `tests/fixtures/railradar_live_12034_notstarted_20261221.json` | 488 |
+| 10 | 2026-12-19 16:21 | `trains/12419/live?date=2026-12-19` | yes | inventory expansion (completed run: delay peaked 49 min, recovered to +1 at NDLS) | `tests/fixtures/railradar_live_12419_completed_20261219.json` | 487 |
 
-**Used: 9 of 30. Remaining: 21.** No weather calls made.
+**Used: 10 of 30. Remaining: 20.** No weather calls made.

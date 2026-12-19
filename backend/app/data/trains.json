@@ -526,5 +526,113 @@
     "dep": null
    }
   ]
+ },
+ "12419": {
+  "name": "Gomti Express",
+  "source": "railradar_recorded_20261219",
+  "stops": [
+   {
+    "code": "LKO",
+    "name": "Lucknow Charbagh",
+    "arr": null,
+    "dep": 345
+   },
+   {
+    "code": "ON",
+    "name": "Unnao Jn",
+    "arr": 405,
+    "dep": 407
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 451,
+    "dep": 456
+   },
+   {
+    "code": "PNKD",
+    "name": "Panki Dham",
+    "arr": 476,
+    "dep": 477
+   },
+   {
+    "code": "RURA",
+    "name": "Rura",
+    "arr": 500,
+    "dep": 501
+   },
+   {
+    "code": "JJK",
+    "name": "Jhinjhak",
+    "arr": 515,
+    "dep": 516
+   },
+   {
+    "code": "PHD",
+    "name": "Phaphund",
+    "arr": 530,
+    "dep": 531
+   },
+   {
+    "code": "BNT",
+    "name": "Bharthana",
+    "arr": 555,
+    "dep": 556
+   },
+   {
+    "code": "ETW",
+    "name": "Etawah Jn",
+    "arr": 574,
+    "dep": 576
+   },
+   {
+    "code": "SKB",
+    "name": "Shikohabad Jn",
+    "arr": 607,
+    "dep": 609
+   },
+   {
+    "code": "FZD",
+    "name": "Firozabad",
+    "arr": 626,
+    "dep": 628
+   },
+   {
+    "code": "TDL",
+    "name": "Tundla Jn",
+    "arr": 664,
+    "dep": 666
+   },
+   {
+    "code": "HRS",
+    "name": "Hathras Jn",
+    "arr": 704,
+    "dep": 706
+   },
+   {
+    "code": "ALJN",
+    "name": "Aligarh Jn",
+    "arr": 726,
+    "dep": 731
+   },
+   {
+    "code": "KRJ",
+    "name": "Khurja Jn",
+    "arr": 759,
+    "dep": 761
+   },
+   {
+    "code": "GZB",
+    "name": "Ghaziabad",
+    "arr": 853,
+    "dep": 855
+   },
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": 900,
+    "dep": null
+   }
+  ]
  }
 }

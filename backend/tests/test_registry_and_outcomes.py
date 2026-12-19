@@ -283,3 +283,13 @@ def test_12034_cancelled_and_future_recordings_are_unavailable_not_errors():
             parse_live_status(json.loads((fx / name).read_text("utf-8")), "12034", day)
     train = Registry.from_files().get("12034")
     assert [s.code for s in train.stops] == ["NDLS", "GZB", "ALJN", "ETW", "CNB"] and train.pair_supported("GZB", "ETW")
+
+
+def test_12419_completed_recording_parses_with_recovery_and_origin_without_observation():
+    import datetime as dt
+    from app.providers.railradar_parser import parse_live_status
+    raw = json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "railradar_live_12419_completed_20261219.json").read_text("utf-8"))
+    run = parse_live_status(raw, "12419", dt.date(2026, 12, 19))
+    assert run.run_state == "completed" and run.last_station_code == "NDLS" and run.delay_min == 1  # recovered from 49
+    train = Registry.from_files().get("12419")
+    assert train.stops[0].code == "LKO" and train.stops[-1].code == "NDLS" and train.coverage_verified
