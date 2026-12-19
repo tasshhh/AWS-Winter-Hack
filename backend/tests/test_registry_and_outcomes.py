@@ -262,3 +262,10 @@ def test_12420_recorded_response_parses_and_pairs_are_forward_only():
     assert run.last_station_code == "HRS" and run.delay_basis == "departure"  # predicted halts are never treated as observed
     assert train.pair_supported("HRS", "CNB") and not train.pair_supported("CNB", "HRS")
     assert all(train.index_of(a) < train.index_of(b) for a, b in train.ml_pairs)
+
+
+def test_12302_not_started_recording_overnight_and_limited_coverage():
+    train = Registry.from_files().get("12302")
+    assert train.boarding_day_offset(train.index_of("PRYJ")) == 0 and train.boarding_day_offset(train.index_of("DDU")) == 1
+    assert train.pair_supported("CNB", "PRYJ")
+    assert train.stops[train.index_of("GAYA")].coverage == "none"

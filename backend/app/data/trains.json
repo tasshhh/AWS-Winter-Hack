@@ -424,5 +424,71 @@
     "dep": null
    }
   ]
+ },
+ "12302": {
+  "name": "New Delhi - Howrah Rajdhani Express",
+  "source": "railradar_recorded_20261219",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 1010
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1290,
+    "dep": 1295
+   },
+   {
+    "code": "PRYJ",
+    "name": "Prayagraj Jn",
+    "arr": 1421,
+    "dep": 1423
+   },
+   {
+    "code": "DDU",
+    "name": "Pt. Deen Dayal Upadhyaya Jn",
+    "arr": 1533,
+    "dep": 1540,
+    "coverage": "none"
+   },
+   {
+    "code": "GAYA",
+    "name": "Gaya Jn",
+    "arr": 1677,
+    "dep": 1680,
+    "coverage": "none"
+   },
+   {
+    "code": "PNME",
+    "name": "Parasnath",
+    "arr": 1783,
+    "dep": 1785,
+    "coverage": "none"
+   },
+   {
+    "code": "DHN",
+    "name": "Dhanbad Jn",
+    "arr": 1833,
+    "dep": 1838,
+    "coverage": "none"
+   },
+   {
+    "code": "ASN",
+    "name": "Asansol Jn",
+    "arr": 1878,
+    "dep": 1880,
+    "coverage": "none"
+   },
+   {
+    "code": "HWH",
+    "name": "Howrah Jn",
+    "arr": 2035,
+    "dep": null,
+    "coverage": "none"
+   }
+  ]
  }
 }
