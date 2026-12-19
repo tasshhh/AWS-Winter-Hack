@@ -1,0 +1,21 @@
+# Local inputs, fitted tables and generated reports
+/data/
+/artifacts/
+/reports/
+/inference/outputs*/
+/evaluation/outputs*/
+/training/training_report.md
+*.parquet
+*.py[cod]
+__pycache__/
+.pytest_cache/
+*.duckdb*
+*.log
+*.zip
+.env
+.env.*
+!.env.example
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

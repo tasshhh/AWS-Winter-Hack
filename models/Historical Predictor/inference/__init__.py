@@ -1,0 +1,43 @@
+"""Inference package for Fog Mode Stage 3B historical fallback and shrinkage models."""
+
+from models.historical.inference.predictor import (
+    APPROVED_PREDICTOR_COLUMNS,
+    CONTRACT_VERSION,
+    DEFAULT_K,
+    DEFAULT_MIN_SUPPORT,
+    DELAY_EDGES,
+    DURATION_EDGES,
+    EXPECTED_TRAINING_ROWS,
+    FEATURE_COLUMNS,
+    HistoricalPredictor,
+    KEYS,
+    LEVELS,
+    LOOKUP_OUTPUT_COLUMNS,
+    PREDICTION_OUTPUT_COLUMNS,
+    RELEASE_NAME,
+    TRAINING_SPLIT,
+    VARIANTS,
+    compute_delay_bucket,
+    compute_duration_bucket,
+)
+
+__all__ = [
+    "APPROVED_PREDICTOR_COLUMNS",
+    "CONTRACT_VERSION",
+    "DEFAULT_K",
+    "DEFAULT_MIN_SUPPORT",
+    "DELAY_EDGES",
+    "DURATION_EDGES",
+    "EXPECTED_TRAINING_ROWS",
+    "FEATURE_COLUMNS",
+    "HistoricalPredictor",
+    "KEYS",
+    "LEVELS",
+    "LOOKUP_OUTPUT_COLUMNS",
+    "PREDICTION_OUTPUT_COLUMNS",
+    "RELEASE_NAME",
+    "TRAINING_SPLIT",
+    "VARIANTS",
+    "compute_delay_bucket",
+    "compute_duration_bucket",
+]

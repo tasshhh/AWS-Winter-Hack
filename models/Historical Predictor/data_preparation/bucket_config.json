@@ -1,0 +1,48 @@
+{
+  "contract_version": "3B-v1",
+  "release": "V2.2",
+  "config_version": "1.0.0",
+  "interval_policy": "lower_inclusive_right_insertion_bisect_right",
+  "notes": "Uses bisect_right on sorted boundaries. Boundary value x == edge maps to the upper bucket [edge, next_edge). Values strictly below the first edge map to bucket 0.",
+  "buckets": {
+    "delay_bucket": {
+      "source_column": "current_delay_min",
+      "output_column": "delay_bucket",
+      "output_dtype": "int8",
+      "units": "minutes",
+      "edges": [0, 15, 30, 60, 120, 240],
+      "codes": [0, 1, 2, 3, 4, 5, 6],
+      "labels": [
+        "(-inf, 0)",
+        "[0, 15)",
+        "[15, 30)",
+        "[30, 60)",
+        "[60, 120)",
+        "[120, 240)",
+        "[240, +inf)"
+      ],
+      "allow_negative": true,
+      "min_value": null,
+      "require_finite": true
+    },
+    "duration_bucket": {
+      "source_column": "scheduled_segment_duration_min",
+      "output_column": "duration_bucket",
+      "output_dtype": "int8",
+      "units": "minutes",
+      "edges": [30, 60, 120, 240, 480],
+      "codes": [0, 1, 2, 3, 4, 5],
+      "labels": [
+        "[0, 30)",
+        "[30, 60)",
+        "[60, 120)",
+        "[120, 240)",
+        "[240, 480)",
+        "[480, +inf)"
+      ],
+      "allow_negative": false,
+      "min_value": 0.0,
+      "require_finite": true
+    }
+  }
+}

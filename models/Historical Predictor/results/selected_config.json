@@ -1,0 +1,50 @@
+{
+  "contract_version": "3B-v1",
+  "release": "V2.2",
+  "fixture_mode": false,
+  "exploratory_validation_selection": true,
+  "model_manifest_sha256": "fe262467bc763770b7e58019a7baf91f545353b569346d51021af1b66d170428",
+  "error_sign_convention": "actual_delay_min - predicted_delay_min",
+  "recommend_retain_m0": false,
+  "selected": {
+    "config_id": "H4_s1_k10",
+    "variant": "H4",
+    "min_support": 1,
+    "k": 10.0,
+    "rank": 1,
+    "mae_min": 19.735183596970657,
+    "recomputed_mae_min": 19.73518359697065,
+    "bias_min": 4.264857045052988,
+    "rmse_min": 35.106860738890575,
+    "p90_ae_min": 48.63692593307868,
+    "journey_mae_min": 15.86856193676446,
+    "fallback_rate": 0.0,
+    "gain_vs_m0_min": 8.51832660557914,
+    "gain_vs_m0_pct": 30.149622275289484
+  },
+  "best_historical_candidate": {
+    "config_id": "H4_s1_k10",
+    "variant": "H4",
+    "min_support": 1,
+    "k": 10.0,
+    "mae_min": 19.735183596970657,
+    "gain_vs_m0_min": 8.51832660557914
+  },
+  "paired_journey_bootstrap_95ci": {
+    "point_gain_min": 8.51832660557915,
+    "ci_low_min": 8.113102989465528,
+    "ci_high_min": 8.934839860931321,
+    "n_journeys": 15702,
+    "n_samples": 1518787,
+    "n_replicates": 1000,
+    "seed": 42,
+    "note": "Clustered by journey_id only; validation-selected configuration estimates can be optimistic."
+  },
+  "tie_breaking_rule": [
+    "lower unrounded pair MAE",
+    "lower p90 absolute error",
+    "simpler variant M0 -> H1 -> H2 -> H3 -> H4",
+    "smaller min_support",
+    "smaller k"
+  ]
+}
