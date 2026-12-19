@@ -1,0 +1,27 @@
+# Local outputs and packaged results bundles
+/local/
+*.zip
+
+# Python bytecode and caches
+__pycache__/
+*.py[codz]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local arrays and temporary files
+*.npz
+*.npy
+*.parquet
+*.duckdb*
+*.log
+*.tmp
+*.bak
+.staging_*
+
+# OS clutter
+.DS_Store
+Thumbs.db
