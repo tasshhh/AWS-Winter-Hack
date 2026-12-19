@@ -230,5 +230,91 @@
     "coverage": "none"
    }
   ]
+ },
+ "12454": {
+  "name": "New Delhi - Ranchi Rajdhani Express",
+  "source": "railradar_recorded_20261219",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 970
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1250,
+    "dep": 1255
+   },
+   {
+    "code": "PRYJ",
+    "name": "Prayagraj Jn",
+    "arr": 1378,
+    "dep": 1380
+   },
+   {
+    "code": "SBDR",
+    "name": "Sonbhadra",
+    "arr": 1538,
+    "dep": 1540
+   },
+   {
+    "code": "CPU",
+    "name": "Chopan",
+    "arr": 1605,
+    "dep": 1610,
+    "coverage": "none"
+   },
+   {
+    "code": "RNQ",
+    "name": "Renukut",
+    "arr": 1645,
+    "dep": 1647,
+    "coverage": "none"
+   },
+   {
+    "code": "NUQ",
+    "name": "Nagar Untari",
+    "arr": 1693,
+    "dep": 1695,
+    "coverage": "none"
+   },
+   {
+    "code": "GHD",
+    "name": "Garwa Road Jn",
+    "arr": 1740,
+    "dep": 1745,
+    "coverage": "none"
+   },
+   {
+    "code": "DTO",
+    "name": "Daltonganj",
+    "arr": 1780,
+    "dep": 1782,
+    "coverage": "none"
+   },
+   {
+    "code": "LTHR",
+    "name": "Latehar",
+    "arr": 1837,
+    "dep": 1839,
+    "coverage": "none"
+   },
+   {
+    "code": "LAD",
+    "name": "Lohardaga Bs",
+    "arr": 1933,
+    "dep": 1935,
+    "coverage": "none"
+   },
+   {
+    "code": "RNC",
+    "name": "Ranchi",
+    "arr": 2025,
+    "dep": null,
+    "coverage": "none"
+   }
+  ]
  }
 }

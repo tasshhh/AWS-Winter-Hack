@@ -238,3 +238,16 @@ def test_12398_recorded_response_parses_and_matches_inventory():
     assert train.index_of(run.last_station_code) is not None and run.last_station_code == "ALJN"
     assert train.pair_supported("CNB", "PRYJ") and not train.pair_supported("NDLS", "PRYJ")
     assert train.stops[train.index_of("DDU")].coverage == "none"  # beyond the verified pairs: no prediction
+
+
+def test_12454_not_started_recording_is_a_clean_unavailable_and_inventory_is_valid():
+    import datetime as dt
+    import pytest
+    from app.errors import ProviderUnavailable
+    from app.providers.railradar_parser import parse_live_status
+    raw = json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "railradar_live_12454_notstarted_20261219.json").read_text("utf-8"))
+    with pytest.raises(ProviderUnavailable):  # nothing observed yet: no delay can be reported
+        parse_live_status(raw, "12454", dt.date(2026, 12, 19))
+    train = Registry.from_files().get("12454")
+    assert train.boarding_day_offset(train.index_of("SBDR")) == 1  # overnight: past midnight
+    assert train.pair_supported("CNB", "SBDR") and train.stops[train.index_of("CPU")].coverage == "none"
