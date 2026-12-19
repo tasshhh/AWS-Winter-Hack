@@ -30,3 +30,6 @@ Pause background monitoring with `MonitorState=DISABLED`.
 Lambda (1M requests + 400k GB-s/month), HTTP API (1M requests/month for 12 months), DynamoDB (25 RCU/WCU always free),
 EventBridge schedules and CloudWatch Logs (5 GB) all cover this: the monitor is ~4,320 invocations/month (about 100 ms each
 in fixture mode).
+## Provider keys (live modes only)
+
+The template has two optional NoEcho parameters, `RailRadarApiKey` and `OpenWeatherApiKey` (empty by default, so fixture mode carries no keys). At cut-over, pass them from the local `backend/.env` on the command line; never commit them. The monitor stays DISABLED (`MonitorState=DISABLED`) until the owner re-enables it. Values are stored as Lambda environment variables (visible to AWS account admins); Secrets Manager was not used because it is not free.
