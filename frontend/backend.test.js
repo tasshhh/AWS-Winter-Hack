@@ -27,7 +27,7 @@ function harness(overrides = {}) {
     cancel: async () => { calls.push("DELETE"); },
     ...overrides,
   };
-  const tracker = createTracker({ api, config, storage, locks });
+  const tracker = createTracker({ api, config, storage, locks, wait: async () => {} });
   return { tracker, api, storage, locks, calls };
 }
 
@@ -43,7 +43,7 @@ test("strict request mapping uses boarding date and station codes, manual connec
     connecting_train: "99999", connecting_station: "LJN",
   } });
   assert.deepEqual(mapTrackingRequest({ ...form, commitment: { type: "none" } }), request);
-  for (const priority of [1, 5]) {
+  for (const priority of [1, 2, 3, 4, 5]) {
     assert.deepEqual(mapTrackingRequest({ ...form, commitment: { ...connection, type: "personal", priority } }).commitment,
       { type: "personal", date: connection.date, time: connection.time, buffer_minutes: 45, priority });
   }
@@ -70,9 +70,11 @@ test("API sends only exact tracking payload, masks provider errors, and handles 
     return options.method === "DELETE" ? new Response(null, { status: 204 }) :
       new Response(JSON.stringify(tracking(JSON.parse(options.body))));
   });
-  await api.create(request); await api.cancel("trk_one");
+  const key = crypto.randomUUID();
+  await api.create(request, key); await api.cancel("trk_one");
   assert.equal(seen[0].url, "http://127.0.0.1:8000/api/v1/tracking");
   assert.deepEqual(JSON.parse(seen[0].body), request);
+  assert.equal(seen[0].headers["Idempotency-Key"], key);
   assert.equal(seen[1].method, "DELETE");
   const failing = createBackendApi(config, async () => new Response(JSON.stringify({
     error: { code: "provider_unavailable", message: "SECRET raw trace", details: ["secret"] },
@@ -134,7 +136,9 @@ test("replacement requires confirmation and successful cancellation; New Search 
   const before = h.storage.getItem(TRACKING_KEY);
   h.api.cancel = async () => { throw new JourneyError("unavailable", 503); };
   await assert.rejects(h.tracker.start(request, true));
-  assert.equal(h.storage.getItem(TRACKING_KEY), before);
+  assert.deepEqual(h.tracker.read().assessment, JSON.parse(before).assessment);
+  assert.equal(h.tracker.read().status, "stopping");
+  assert.equal(h.tracker.read().stopRequested, true);
   assert.equal(h.calls.filter(c => c === "POST").length, 1);
   h.api.cancel = async () => h.calls.push("DELETE");
   await h.tracker.start(request, true);
@@ -146,12 +150,19 @@ test("replacement requires confirmation and successful cancellation; New Search 
   assert.equal(h.calls.at(-1), "DELETE");
 });
 
-test("ambiguous creation is never retried, including after reload; unsupported sessions are not saved", async () => {
+test("interrupted creation reuses its persisted request and key after reload; unsupported sessions are not saved", async () => {
   const h = harness({ create: async () => { throw new JourneyError("unavailable", 503); } });
   await assert.rejects(h.tracker.start(request), /could not be confirmed/);
   assert.equal(h.tracker.read().status, "uncertain");
-  await assert.rejects(h.tracker.refresh(), /could not be confirmed/);
-  await assert.rejects(h.tracker.start(request, true), /could not be confirmed/);
+  const key = h.tracker.read().idempotencyKey;
+  h.api.create = async (body, retryKey) => {
+    assert.equal(retryKey, key);
+    assert.deepEqual(body, request);
+    return { ...tracking(body), replayed: true, new_session: false };
+  };
+  const restored = createTracker({ api: h.api, config, storage: h.storage, locks: h.locks });
+  assert.equal((await restored.refresh()).status, "active");
+  assert.equal(restored.read().idempotencyKey, key);
   const other = harness({ create: async () => ({ ...tracking(), assessment: { ...assessment(), supported: false } }) });
   assert.equal((await other.tracker.start(request)).status, "unsupported");
   assert.equal(other.tracker.read(), null);
@@ -238,14 +249,107 @@ test("server final_by is retained, uncertain connection stays active until the s
   assert.equal(h.calls.includes("DELETE"), false);
 });
 
-test("structured POST503 is safe to retry after confirmed backend cleanup; lost responses are not", async () => {
+test("structured POST503 preserves the operation for a same-key retry", async () => {
   const h = harness({ create: async () => { throw new JourneyError("provider_unavailable", 503); } });
-  await assert.rejects(h.tracker.start(request), /temporarily unavailable/);
-  assert.equal(h.tracker.read(), null);
-  h.api.create = async () => tracking();
-  assert.equal((await h.tracker.start(request)).status, "active");
+  await assert.rejects(h.tracker.start(request), /could not be confirmed/);
+  const key = h.tracker.read().idempotencyKey;
+  h.api.create = async (_, retryKey) => { assert.equal(retryKey, key); return tracking(); };
+  assert.equal((await h.tracker.refresh()).status, "active");
   const missing = harness({ create: async () => ({ ...tracking(), monitoring: null }) });
   await assert.rejects(missing.tracker.start(request), /tracking state/);
   assert.equal(missing.tracker.read().sessionId, "trk_offline_test");
   await missing.tracker.stop();
+});
+
+test("request and unique key are atomically saved before POST; new operations get fresh keys", async () => {
+  const h = harness();
+  const keys = [];
+  h.api.create = async (body, key) => {
+    assert.match(key, /^[A-Za-z0-9_-]{16,128}$/);
+    assert.equal(h.tracker.read().idempotencyKey, key);
+    assert.deepEqual(h.tracker.read().request, body);
+    keys.push(key);
+    return tracking(body);
+  };
+  await h.tracker.start(request);
+  await h.tracker.start(request, true);
+  assert.notEqual(keys[0], keys[1]);
+});
+
+test("in-progress retries are bounded, retain the key after exhaustion, and allow later recovery", async () => {
+  const keys = [];
+  const h = harness({ create: async (_, key) => {
+    keys.push(key);
+    throw new JourneyError("request_in_progress", 409);
+  } });
+  await assert.rejects(h.tracker.start(request), e => e.code === "request_in_progress");
+  assert.equal(keys.length, 3);
+  assert.equal(new Set(keys).size, 1);
+  assert.equal(h.tracker.read().idempotencyKey, keys[0]);
+  h.api.create = async (_, key) => {
+    assert.equal(key, keys[0]);
+    return { ...tracking(), replayed: true, assessment: { ...assessment(), alerts: { new: [], recent: [] } } };
+  };
+  assert.equal((await h.tracker.refresh()).assessment.alerts.new.length, 0);
+});
+
+test("stopped and finished keyed retries are final, including after a missing-session GET", async () => {
+  for (const finished of [false, true]) {
+    const h = harness();
+    await h.tracker.start(request);
+    const key = h.tracker.read().idempotencyKey;
+    h.api.refresh = async () => { throw new JourneyError("tracking_session_not_found", 404); };
+    h.api.create = async (_, retryKey) => {
+      assert.equal(retryKey, key);
+      if (!finished) throw new JourneyError("tracking_stopped", 409);
+      return { ...tracking(), replayed: true,
+        monitoring: { state: "final", reason: "journey_completed", session_closed: true } };
+    };
+    assert.equal((await h.tracker.refresh()).status, finished ? "completed" : "stopped");
+    h.api.create = h.api.refresh = async () => assert.fail("must not restart");
+    await h.tracker.refresh();
+  }
+});
+
+test("key conflicts block retries and replacement without dropping or changing the operation", async () => {
+  const h = harness({ create: async () => { throw new JourneyError("idempotency_key_conflict", 409); } });
+  await assert.rejects(h.tracker.start(request), e => e.code === "idempotency_key_conflict");
+  const before = h.storage.getItem(TRACKING_KEY);
+  await assert.rejects(h.tracker.refresh(), e => e.code === "idempotency_key_conflict");
+  await assert.rejects(h.tracker.start({ ...request, train_number: "12003" }, true));
+  assert.equal(h.storage.getItem(TRACKING_KEY), before);
+});
+
+test("legacy ambiguous operations stay blocked; expires_at never ends server-active monitoring", async () => {
+  const h = harness();
+  h.storage.setItem(TRACKING_KEY, JSON.stringify({ apiBase: config.apiBase, request, status: "uncertain" }));
+  await assert.rejects(h.tracker.refresh(), e => e.code === "uncertain");
+  assert.equal(h.calls.length, 0);
+  h.storage.removeItem(TRACKING_KEY);
+  h.api.create = async () => ({ ...tracking(), expires_at: "2020-01-01T00:00:00+05:30" });
+  assert.equal((await h.tracker.start(request)).status, "active");
+  await h.tracker.refresh();
+  assert.equal(h.calls.at(-1), "GET");
+});
+
+test("interrupted stop persists intent and repeats DELETE after reload, never POST or GET", async () => {
+  const h = harness();
+  await h.tracker.start(request);
+  h.api.cancel = async () => { throw new JourneyError("unavailable"); };
+  await assert.rejects(h.tracker.stop());
+  assert.equal(h.tracker.read().status, "stopping");
+  h.api.cancel = async () => h.calls.push("DELETE");
+  h.api.create = h.api.refresh = async () => assert.fail("stop must not restart");
+  const restored = createTracker({ api: h.api, config, storage: h.storage, locks: h.locks });
+  assert.equal((await restored.refresh()).status, "stopped");
+});
+
+test("stop during pending recovery survives another lost response", async () => {
+  const h = harness({ create: async () => { throw new JourneyError("unavailable"); } });
+  await assert.rejects(h.tracker.start(request));
+  await assert.rejects(h.tracker.stop());
+  assert.equal(h.tracker.read().stopRequested, true);
+  h.api.create = async () => tracking();
+  assert.equal((await h.tracker.refresh()).status, "stopped");
+  assert.equal(h.calls.at(-1), "DELETE");
 });

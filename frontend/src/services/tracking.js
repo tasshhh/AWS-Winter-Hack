@@ -1,15 +1,18 @@
 import { JourneyError, modeFamily, passengerAssessment } from "./backend.js";
 
 export const TRACKING_KEY = "fog-mode.backend.tracking.v1";
-export const activeRecord = record => ["active", "paused", "creating", "uncertain"].includes(record?.status);
+export const activeRecord = record => ["active", "paused", "creating", "uncertain", "stopping", "conflict"].includes(record?.status);
 
-export function createTracker({ api, config, storage, locks, now = Date.now }) {
+export function createTracker({ api, config, storage, locks, now = Date.now,
+  newKey = () => globalThis.crypto.randomUUID(), wait = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
   function read() {
     let record;
     try { record = JSON.parse(storage.getItem(TRACKING_KEY)); }
     catch { throw new JourneyError("saved"); }
     if (!record) return null;
-    if (!record.request || !["active", "paused", "creating", "uncertain", "stopped", "completed", "limit_reached"].includes(record.status)) {
+    if (!record.request || !["active", "paused", "creating", "uncertain", "stopping", "conflict",
+      "stopped", "completed", "limit_reached"].includes(record.status) ||
+        (record.idempotencyKey != null && !/^[A-Za-z0-9_-]{16,128}$/.test(record.idempotencyKey))) {
       throw new JourneyError("saved");
     }
     return record;
@@ -34,7 +37,14 @@ export function createTracker({ api, config, storage, locks, now = Date.now }) {
   }
   async function cancel(record, status = "stopped") {
     checkEndpoint(record);
-    if (!record.sessionId) throw new JourneyError("uncertain");
+    if (record.status === "conflict") throw new JourneyError("idempotency_key_conflict");
+    record = write({ ...record, stopRequested: true });
+    if (!record.sessionId) {
+      record = await recover(record);
+      if (!activeRecord(record)) return record;
+    }
+    // An interrupted DELETE must be retried as a stop, never as a missing-session restart.
+    record = write({ ...record, status: "stopping" });
     try { await api.cancel(record.sessionId); }
     catch (error) {
       if (!(error.status === 404 && error.code === "tracking_session_not_found")) throw error;
@@ -70,24 +80,33 @@ export function createTracker({ api, config, storage, locks, now = Date.now }) {
       status: monitoring.state === "final" ?
         monitoring.reason === "monitoring_window_ended" ? "limit_reached" : "completed" : "active" });
   }
-  async function create(request, previous = null) {
-    const record = write({ apiBase: config.apiBase, request, status: "creating",
-      sessionId: null, assessment: null, previous: previous ? { ...previous, previous: null } : null,
-      startedAt: now() });
-    let response;
-    try { response = await api.create(request); }
-    catch (error) {
-      // cd7953e guarantees cleanup before a structured POST error is returned.
-      // A timeout, lost response or proxy error is still ambiguous.
-      if (error.confirmedRejection) {
-        if (previous) write(previous);
-        else storage.removeItem(TRACKING_KEY);
-        throw error;
+  async function recover(record) {
+    if (record.status === "conflict") throw new JourneyError("idempotency_key_conflict");
+    // A legacy ambiguous POST cannot retroactively be made idempotent.
+    if (!record.idempotencyKey) throw new JourneyError("uncertain");
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let response;
+      try { response = await api.create(record.request, record.idempotencyKey); }
+      catch (error) {
+        if (error.code === "tracking_stopped") return write({ ...record, status: "stopped" });
+        if (error.code === "idempotency_key_conflict") {
+          write({ ...record, status: "conflict" });
+          throw error;
+        }
+        write({ ...record, status: "uncertain" });
+        if (error.code === "request_in_progress" && attempt < 2) {
+          await wait((attempt + 1) * 1000);
+          continue;
+        }
+        throw error.code === "unavailable" ? new JourneyError("retry_tracking") : error;
       }
-      write({ ...record, status: "uncertain" });
-      throw new JourneyError("uncertain");
+      return accept(response, record);
     }
-    return accept(response, record);
+  }
+  async function create(request) {
+    const record = write({ apiBase: config.apiBase, request: structuredClone(request), status: "creating",
+      idempotencyKey: newKey(), sessionId: null, assessment: null, startedAt: now() });
+    return recover(record);
   }
   return {
     read,
@@ -100,20 +119,23 @@ export function createTracker({ api, config, storage, locks, now = Date.now }) {
       }
       // A metadata-only handshake prevents creating sessions against the wrong mode.
       await api.inventory();
-      return create(request, record);
+      return create(request);
     }),
     refresh: () => exclusive(async () => {
       const record = read();
       checkEndpoint(record);
       if (!record || !activeRecord(record)) return record;
       if (record.monitoring?.state === "final") return record;
-      if (!record.sessionId) throw new JourneyError("uncertain");
+      if (record.status === "conflict") throw new JourneyError("idempotency_key_conflict");
+      if (record.status === "stopping" || record.stopRequested) return cancel(record);
+      if (!record.sessionId) return recover(record);
       let response;
       try { response = await api.refresh(record.sessionId); }
       catch (error) {
         if (error.status === 404 && error.code === "tracking_session_not_found") {
           await api.inventory();
-          return create(record.request, { ...record, status: "stopped" });
+          // The same key can distinguish an externally stopped/final journey from expiry.
+          return record.idempotencyKey ? recover(record) : create(record.request);
         }
         throw error;
       }

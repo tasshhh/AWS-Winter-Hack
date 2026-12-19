@@ -1,0 +1,91 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Callable
+
+from .cache import CachedFetcher, MemoryCache
+from .config import Settings
+from .connections import ConnectionSchedule, RegistryConnectionSchedule
+from .engine import BaselineEngine, PredictionEngine, TrainedModelEngine
+from .providers.base import RailProvider, WeatherProvider
+from .providers.fixture import FixtureRailProvider, FixtureWeatherProvider, UnavailableWeatherProvider
+from .providers.railradar import RailRadarProvider
+from .providers.railradar_parser import parse_live_status
+from .quota import QuotaTracker
+from .registry import Registry
+from .risk import AlertStore
+from .timeutil import now_ist
+from .tracking import TrackingStore
+
+
+@dataclass
+class Services:
+    settings: Settings
+    registry: Registry
+    rail: RailProvider
+    weather: WeatherProvider
+    connections: ConnectionSchedule
+    alerts: AlertStore
+    quota: QuotaTracker
+    fetcher: CachedFetcher
+    clock: Callable[[], datetime]
+    tracking: TrackingStore
+
+    def select_engine(self) -> PredictionEngine:
+        if self.settings.data_mode == "live_ml":
+            return TrainedModelEngine(self.settings.model_path)
+        return BaselineEngine()
+
+
+def build_services(
+    settings: Settings,
+    *,
+    registry: Registry | None = None,
+    rail: RailProvider | None = None,
+    weather: WeatherProvider | None = None,
+    clock: Callable[[], datetime] = now_ist,
+    table=None,
+) -> Services:
+    registry = registry or (Registry() if settings.data_mode == "fixture" else Registry.from_files())
+    cache_dir = Path(settings.cache_dir)
+    if not cache_dir.is_absolute():
+        cache_dir = Path(__file__).resolve().parents[1] / cache_dir
+    seed = dict(reset_day=settings.quota_reset_day, seed_used=settings.quota_seed_used,
+                seed_period=settings.quota_seed_period)
+    if settings.storage == "dynamodb":
+        from .storage.dynamo import (
+            DynamoAlertStore, DynamoCacheBackend, DynamoLock, DynamoQuotaStore, DynamoTrackingStore, get_table,
+        )
+
+        table = table or get_table(settings.dynamodb_table, settings.aws_region)
+        fetcher = CachedFetcher(DynamoCacheBackend(table), clock, DynamoLock(table, clock))
+        quota = QuotaTracker(
+            settings.monthly_quota, settings.quota_reserve, settings.quota_mode, None, clock,
+            store=DynamoQuotaStore(table), **seed,
+        )
+        alerts = DynamoAlertStore(table, margin_step_min=settings.alert_margin_step_min)
+        tracking = DynamoTrackingStore(table, clock)
+    else:
+        fetcher = CachedFetcher(MemoryCache(), clock)
+        quota = QuotaTracker(
+            settings.monthly_quota, settings.quota_reserve, settings.quota_mode, cache_dir / "quota.json", clock, **seed,
+        )
+        alerts = AlertStore(margin_step_min=settings.alert_margin_step_min)
+        tracking = TrackingStore(clock)
+    fixture = settings.data_mode == "fixture"
+    if rail is None:
+        rail = (
+            FixtureRailProvider(registry)
+            if fixture
+            else RailRadarProvider(
+                settings.railradar_api_key, fetcher, quota, settings.status_ttl_s, parser=parse_live_status
+            )
+        )
+    if weather is None:
+        weather = FixtureWeatherProvider() if fixture else UnavailableWeatherProvider()
+    return Services(
+        settings, registry, rail, weather, RegistryConnectionSchedule(registry),
+        alerts, quota, fetcher, clock, tracking,
+    )

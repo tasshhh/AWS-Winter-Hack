@@ -1,0 +1,45 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Fog Mode state table (hackathon MVP). One DynamoDB table holds the railway cache, tracking sessions,
+  alert de-duplication state, the short-lived fetch locks and the shared railway-API quota counter.
+  Provisioned 10/10 capacity (sizing in docs/DYNAMODB.md) stays
+  inside the always-free allowance (25 read / 25 write capacity units, 25 GB). No paid features.
+
+Parameters:
+  TableName:
+    Type: String
+    Default: fogmode-state
+
+Resources:
+  StateTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: !Ref TableName
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 10
+        WriteCapacityUnits: 10
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      # Cleanup only. Freshness is always checked in code; TTL deletion is asynchronous.
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      # Point-in-time recovery and deletion protection are deliberately off (PITR is a paid feature).
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: false
+      DeletionProtectionEnabled: false
+      Tags:
+        - { Key: project, Value: fogmode }
+
+Outputs:
+  TableName:
+    Value: !Ref StateTable
+  TableArn:
+    Value: !GetAtt StateTable.Arn

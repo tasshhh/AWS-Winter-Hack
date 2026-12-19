@@ -1,4 +1,4 @@
-# Fog Mode · Filmstrip B · frontend V1.4 milestone 1
+# Fog Mode · Filmstrip B · frontend/backend integration
 
 Run `npm ci`, then `npm run dev` from this directory using Node 24. On Windows with restricted PowerShell execution policy, use `npm.cmd` instead. `npm test`, `npm run lint` and `npm run build` validate and bundle the app. Vite defaults to localhost:5173; pass `-- --port 5173 --strictPort` to choose the port explicitly. No AWS account or API keys belong in the frontend.
 
@@ -28,9 +28,9 @@ The monitoring window is configured **on the backend** with `FOG_MONITOR_WINDOW_
 
 The service chooses the actual mode through `data_mode` (`fixture`, `live_baseline`, `live_ml`). The frontend validates this against the configured expectation both when loading inventory and when accepting an assessment. Changing browser configuration does not turn fixtures into live data. Mode mismatches are blocked; the last result and cancellation handle remain available. Backend builds must be served over HTTP(S), not `file://`.
 
-**Development safety:** use offline mocked HTTP responses (as in `test-fixtures/backend.js`) or an independently verified local backend with `FOG_DATA_MODE=fixture` and `FOG_STORAGE=memory`. The backend at `ebf2bc0` implements both memory and DynamoDB storage; frontend mode alone does not prove which storage the server uses. Do not connect an unverified service or call live railway/AWS endpoints for frontend development.
+**Development safety:** use offline mocked HTTP responses (as in `test-fixtures/backend.js`) or an independently verified local backend with `FOG_DATA_MODE=fixture` and `FOG_STORAGE=memory`. Frontend mode alone does not prove which storage the server uses. Do not connect an unverified service or call live railway/AWS endpoints for frontend development.
 
-The initial contract was checked against backend commit `ebf2bc00eb69df46556d0e1251a524c323034b3e`, specifically `FRONTEND_INTEGRATION.md`, `ADDING_TRAINS.md`, schemas, inventory and tracking handlers. During implementation the backend owner supplied `cd7953e1f930a14ef94757786bc239046337dfaf`; its monitoring and failure-cleanup contract was rechecked and adopted. **Backend integration now expects that revision or later.** This worktree does not include or modify the backend branch.
+This isolated integration uses frontend base `e3dd8abc904e6301b10fd88201c9bb48304898a8` and the approved backend snapshot `431de8e24fa991debe830cb96b457acd0cf64702`, including its keyed-creation expiry fix. Only the backend tree was copied into this worktree; neither source branch was merged or modified. The later `e8c3b2f` quota-calendar change is intentionally excluded pending approval. The actual handlers, storage implementation and `backend/docs/FRONTEND_INTEGRATION.md` section 5.0 were inspected for the retry contract.
 
 - Inventory uses `GET /api/v1/trains?include_stops=true`, including the returned ordered stops. Requests send station codes, never demo indices. `LKO` and `LJN` remain distinct. The boarding picker is the passenger's boarding date; the backend resolves the train's origin date, including overnight runs.
 - Connections accept manual five-digit train numbers and 1–8 character station codes outside the primary inventory. `GET /api/v1/stations?q=` supplies suggestions, not a restriction. The backend decides assessment availability.
@@ -44,9 +44,11 @@ The passenger-copy follow-up removes timetable/entry disclaimers, the blanket un
 
 One backend journey is coordinated across tabs on the same browser profile **and origin** with Web Locks and `fog-mode.backend.tracking.v1`. Use a consistent hostname/port: localhost and 127.0.0.1 are separate browser origins. Storage or Web Locks failure blocks new tracking rather than risking duplicate sessions. Demo storage is not reused.
 
-Reload restores via `GET /api/v1/tracking/{id}`, not POST. Only a confirmed `404 tracking_session_not_found` for a non-final session allows recreation. Other failures retain the last result and request. A creation request is recorded before POST. Structured backend POST errors (including 500/503) can be retried explicitly: `cd7953e` guarantees cleanup before returning them. An ambiguous timeout, lost response or proxy/network failure is **not retried automatically**, including after reload. The backend owner confirmed there is no idempotency key or create-recovery endpoint, so the user cannot safely cancel/recreate an ambiguous request without a handle. Recovery/idempotency remains a follow-up; no speculative contract is implemented.
+Each genuinely new tracking operation gets a random UUID `Idempotency-Key`. The immutable request and key are saved together before POST. Lost responses, timeouts, reloads and explicit **Retry tracking** use that same saved pair; failure never discards it. POST waits up to 35 seconds, allowing the backend's approximately 25-second duplicate wait to return normally. `409 request_in_progress` retries at most twice (after 1 and 2 seconds); exhaustion preserves the operation for a later retry. Network and other errors wait for an explicit retry or reload instead of looping.
 
-New search does not cancel. Submitting a replacement requires explicit confirmation and successful DELETE of the previous session before a new POST. Failed cancellation retains the previous recovery record and result. Explicit Stop tracking sends DELETE and retains the result. Unsupported sessions are not persisted (the backend closes them).
+Once a handle is known, reload restores via `GET /api/v1/tracking/{id}`. A confirmed `404 tracking_session_not_found` retries POST with the **same key**, allowing the backend to distinguish expiry from a stopped or finished journey. `409 tracking_stopped` is final and never silently starts a new session. Replayed final responses remain final. A key/body conflict pauses recovery and replacement without changing the saved operation. Legacy saved sessions without keys can still refresh by handle; legacy *ambiguous* creations without a handle remain blocked because a new key cannot make an old unknown POST safe.
+
+New search does not cancel. Submitting a replacement requires explicit confirmation and successful cancellation before a fresh keyed POST. An ambiguous keyed creation is recovered first so it can be cancelled. Stop intent is persisted before recovery/DELETE; an interrupted stop is retried as a stop after reload, never as a missing-session restart. Failed cancellation retains the result and recovery record. Explicit Stop tracking retains the result. Unsupported sessions are not persisted (the backend closes them).
 
 While visible, the page refreshes on the server's `refresh_after_seconds` (minimum 60 seconds), serializes overlapping requests, and refreshes when returning to the tab. No background delivery is promised.
 
@@ -54,18 +56,61 @@ Server-owned stopping policy:
 
 - Every tracking POST/GET supplies `monitoring.state`, `reason`, `final_by`, `session_closed`. The frontend does not infer finality from arrival time or commitment risk. Missing monitoring metadata blocks acceptance while preserving a cancellation handle.
 - `state=final` stops polling and persists the final result. No cleanup GET/DELETE or recreation is performed. This includes `journey_completed`, `commitment_assessed` and `connection_outcome_established`.
+- `expires_at` is storage metadata, not a frontend stopping deadline.
 - `active/connection_uncertain` keeps polling even after primary arrival; its server-provided deadline is shown. `final/monitoring_window_ended` stops and retains an explicitly unconfirmed outcome. No missed/feasible outcome is invented.
 - A theoretically feasible transfer never claims the passenger boarded. Browser suspension is not background monitoring.
 
 The backend's pre-departure `monitoring_window_minutes` is not reused as a stopping timeout. SNS and EventBridge remain mandatory for the final MVP but are not implemented or advertised here.
 
-### Validation and known backend dependencies
+### Local run and verification
 
-`npm test` includes the original demo/commitment tests plus offline request, sanitization, inventory, persistence, cancellation, replacement, cross-tab exclusion, unavailable/unsupported responses, mode drift and bounded-finalization tests. Tests use no real backend, railway service or AWS.
+From the repository root, start the backend in one PowerShell window (no `.env` copy is needed):
 
-The owner reports all six audited contract corrections resolved in `cd7953e`: stop departure/boarding metadata, uncovered destinations, passenger-safe warnings, fixture-only probabilities, unknown-outcome alert history and failed POST cleanup. `destination.prediction_status` now distinguishes available/overdue/completed/unavailable; the UI follows it. These contracts are exercised through offline mocks, not a real backend in this milestone.
+```powershell
+Set-Location backend
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:FOG_DATA_MODE = "fixture"
+$env:FOG_STORAGE = "memory"
+$env:RAILRADAR_API_KEY = ""
+$env:OPENWEATHER_API_KEY = ""
+$env:FOG_MODEL_PATH = ""
+$env:AWS_EC2_METADATA_DISABLED = "true"
+$env:CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-Next integration gate: run against a verified local fixture/memory server at `cd7953e` or later. Fixture replay does not simulate connecting-train live status; connection-uncertain/final monitoring states must continue to use offline mocks. Lost-POST idempotency/recovery, real live-provider validation, AWS deployment and SNS/EventBridge delivery remain future work requiring approval.
+In a second window, from the repository root:
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+$env:VITE_JOURNEY_MODE = "backend"
+$env:VITE_BACKEND_MODE = "fixture"
+$env:VITE_API_BASE = "http://127.0.0.1:8000"
+npm.cmd run dev -- --host localhost --port 5173 --strictPort
+```
+
+Open `http://localhost:5173`. Stop only your own servers with Ctrl+C. Keep the hostname consistent for shared tracking storage.
+
+| Check | Command (frontend directory unless noted) | Coverage |
+| --- | --- | --- |
+| Offline frontend | `npm.cmd test` | Demo/commitment regressions, projection, keyed recovery, bounded retries, stop intent, mocked final/uncertain states |
+| Lint / build | `npm.cmd run lint`; `npm.cmd run build` | React source / single-file production bundle |
+| Real HTTP | `npm.cmd run test:api` | Requires verified fixture/memory backend on 8000; inventory, priorities 1–5, connections, overnight dates, alerts, replay, stop, failures |
+| Browser service contract | `npx.cmd playwright install chromium`; `npm.cmd run test:browser` | Requires backend; **stop Vite first** so the isolated native-ES-module test host can own localhost:5173. Actual browser CORS, Web Locks, storage, lost real response recovery; injected409 is labelled separately. This is not React-app E2E |
+| React app E2E | `npm.cmd run test:e2e` | Requires actual backend and Vite app in backend mode; form/results, priorities, transfers, tabs, replacement, fault recovery, desktop/mobile screenshots, restoration, 600-second timer with real GET. Also runs against `npm.cmd exec vite -- preview --host localhost --port 5173 --strictPort` after a backend-mode build |
+| Clock-controlled fixture E2E | `npm.cmd run test:fixture-clock` | With the ordinary backend stopped, run `backend\.venv\Scripts\python.exe frontend\integration\fixture_clock_server.py` from the repository root. Real FastAPI fixture/memory logic with only its clock controlled, on8000; app remains on5173. Covers final arrival/commitment and bounded uncertain monitoring. Test host only, not a production command |
+| Standalone offline E2E | `npm.cmd run test:standalone` | Build with `VITE_JOURNEY_MODE=standalone` first; opens `dist/index.html` using `file://` in an offline browser context. Tests restoration, stop and final demo replay with no HTTP requests |
+| Backend offline | `.\.venv\Scripts\python.exe -m pytest -q` (backend directory) | Existing offline backend suite, including storage fakes; set fixture/memory as above |
+
+App screenshots go into ignored `frontend/test-results`, or the directory named by `FOG_EVIDENCE_DIR`. The timer test advances only the browser clock, not fixture data or backend decisions. Browser tests use fresh isolated profiles, not user browser data.
+
+**Verified integration:** 34 frontend unit tests, lint, 221 backend offline tests, nine real HTTP tests, four browser service-contract tests, 13 React-app E2E cases on both development and production servers, three server-clock-controlled final/uncertain monitoring cases on both builds, and two standalone production offline cases pass. Both standard production builds pass. The earlier Windows Application Control denial was resolved after the user independently changed Smart App Control; no security setting, binary or build dependency workaround was made by the agent.
+
+**User-accepted MVP limitation (deferred, not fixed):** in the approved memory-store fixture backend, a same-key replay after a completed GET returns final monitoring but re-predicts the initial journey (`journey_status=in_progress`, missing actual arrival). Reproduction: clock harness at minute0; keyed12004 NDLS-CNB POST; advance to minute240; GET yields actual15:15; same POST/key yields predicted15:00 and no actual arrival. This matters if the final response was lost. The frontend obeys final monitoring and does not restart or fabricate an arrival. The user explicitly accepted this limitation for the MVP; it is not a release blocker or a required Sonnet escalation. No backend fix or frontend workaround was made. Exact HTTP reproduction evidence remains in the integration handoff.
+
+Fixture replay does not reproduce live observed connecting departures. Server clock controls verify fixture finality and an unconfirmed connection window; confirmed-departure outcomes, unavailable live data and mode drift retain offline mock coverage. Transport loss/503/409 injections are distinguished from ordinary fixture responses in the tests and handoff. No live-provider, AWS, model, SNS or EventBridge integration is included.
 
 ## Credits
 

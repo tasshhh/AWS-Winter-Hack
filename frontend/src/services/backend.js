@@ -26,6 +26,10 @@ export class JourneyError extends Error {
       busy: "Another journey update is in progress. Please wait and try again.",
       replacement_required: "A journey is already being tracked. Confirm replacement first.",
       uncertain: "Tracking creation could not be confirmed. Do not start another journey yet; the request may have reached the service.",
+      retry_tracking: "Tracking could not be confirmed. Retry tracking to recover the saved journey.",
+      request_in_progress: "Tracking is still being confirmed. Retry tracking in a few seconds.",
+      tracking_stopped: "Tracking for this journey has stopped.",
+      idempotency_key_conflict: "The saved tracking request does not match the service record. Tracking is paused; do not start another journey until it has been recovered.",
       storage: "Browser storage is unavailable. Tracking cannot start safely. Enable site storage and try again.",
       browser: "This browser cannot safely coordinate tracking across tabs. Use a current browser on localhost or HTTPS.",
       endpoint: "A saved journey belongs to a different service address. Restore that configuration to stop it before starting another.",
@@ -35,10 +39,6 @@ export class JourneyError extends Error {
     super(messages[code] || messages.unavailable);
     this.code = Object.hasOwn(messages, code) ? code : "unavailable";
     this.status = status;
-    this.confirmedRejection = status >= 400 && status < 600 && [
-      "invalid_request", "unsupported_train", "provider_unavailable", "quota_exhausted",
-      "provider_data_invalid", "provider_mapping_unverified", "internal_error",
-    ].includes(code);
   }
 }
 
@@ -150,12 +150,13 @@ export function passengerAssessment(raw) {
 }
 
 export function createBackendApi(config, fetcher = globalThis.fetch) {
-  async function request(path, method = "GET", body) {
+  async function request(path, method = "GET", body, key) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
+    // A keyed duplicate can wait 25 seconds on the server before returning 409.
+    const timer = setTimeout(() => controller.abort(), method === "POST" ? 35000 : 15000);
     try {
       const response = await fetcher(config.apiBase + path, { method, signal: controller.signal,
-        headers: body ? { "Content-Type": "application/json" } : undefined,
+        headers: body ? { "Content-Type": "application/json", ...(key ? { "Idempotency-Key": key } : {}) } : undefined,
         body: body ? JSON.stringify(body) : undefined });
       if (response.status === 204) return null;
       let data;
@@ -182,7 +183,7 @@ export function createBackendApi(config, fetcher = globalThis.fetch) {
       if (!Array.isArray(data.stations)) throw new JourneyError("unavailable");
       return data.stations.map(station);
     },
-    create: body => request("/api/v1/tracking", "POST", body),
+    create: (body, key) => request("/api/v1/tracking", "POST", body, key),
     refresh: id => request("/api/v1/tracking/" + encodeURIComponent(id)),
     cancel: id => request("/api/v1/tracking/" + encodeURIComponent(id), "DELETE"),
   };

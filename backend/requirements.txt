@@ -1,0 +1,9 @@
+fastapi==0.168.3
+uvicorn==0.58.0
+httpx==0.29.0
+pydantic==2.14.4
+tzdata==2026.6
+boto3==1.45.3
+# dev / test
+pytest==9.2.0
+moto==5.2.7

@@ -12,6 +12,7 @@ const when = value => value ? formatIst(Date.parse(value)) : "Unavailable";
 const stationName = s => s ? `${s.name || s.code} (${s.code})` : "Unavailable";
 const statusLabels = { active: "Tracking while this page is visible", creating: "Confirming tracking",
   paused: "Tracking updates paused", uncertain: "Tracking not confirmed", stopped: "Tracking stopped", completed: "Final journey result",
+  stopping: "Confirming stop", conflict: "Tracking updates paused",
   limit_reached: "Monitoring limit reached - outcome unconfirmed", unsupported: "Assessment unavailable" };
 
 function BackendForm({ api, inventory, busy, submit, reload }) {
@@ -254,8 +255,13 @@ export function BackendApp({ config }) {
     {inventoryError && search && <div className="journey-notice form-error" role="alert">{inventoryError}</div>}
     {activeRecord(record) && <div className="tracking-bar">
       <span>{statusLabels[record.status]}{search && " · New search does not cancel it"}</span>
-      <button disabled={busy || !record.sessionId} onClick={() => run(() => tracker.stop())}>Stop tracking</button>
-      {record.sessionId && <button disabled={busy} onClick={() => run(() => tracker.refresh())}>Refresh now</button>}
+      <button disabled={busy || record.status === "conflict" || (!record.sessionId && !record.idempotencyKey)}
+        onClick={() => run(() => tracker.stop())}>Stop tracking</button>
+      {(record.sessionId || record.idempotencyKey) && <button disabled={busy || record.status === "conflict"}
+        onClick={async () => {
+          const next = await run(() => tracker.refresh());
+          if (!record.sessionId && next?.assessment) setSearch(false);
+        }}>{record.sessionId ? "Refresh now" : "Retry tracking"}</button>}
       {record.monitoring?.reason === "connection_uncertain" && <span>Awaiting connection confirmation
         {record.monitoring.final_by && ` · Monitoring until ${when(record.monitoring.final_by)}`}</span>}
     </div>}
