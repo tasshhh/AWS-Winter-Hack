@@ -176,7 +176,7 @@ def test_v22_pair_support_data_is_loaded_for_integration_trains():
     assert not t.pair_supported("NDLS", "CNB")  # origin is not a trigger in the training data
     assert reg.get("12003").pair_supported("ON", "GZB")
     data = json.loads((__import__("pathlib").Path(__file__).parents[1] / "app" / "data" / "ml_pairs.json").read_text("utf-8"))
-    assert set(data["trains"]) == {"12004", "12003"} and all(len(v) == 21 for v in data["trains"].values())
+    assert {"12004", "12003"} <= set(data["trains"]) and all(len(data["trains"][n]) == 21 for n in ("12004", "12003"))
 
 
 # ---- boarding_date resolution uses the boarding stop's departure day -----------------------------------
@@ -227,3 +227,69 @@ def test_inventory_loader_rejects_bad_data_and_supports_adding_a_train(tmp_path)
     (tmp_path / "dup.json").write_text(json.dumps(dup), "utf-8")
     with pytest.raises(ValueError):
         Registry.from_files(tmp_path / "dup.json", tmp_path / "none.json")
+
+
+def test_12398_recorded_response_parses_and_matches_inventory():
+    import datetime as dt
+    from app.providers.railradar_parser import parse_live_status
+    raw = json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "railradar_live_12398_inprogress_20261219.json").read_text("utf-8"))
+    run = parse_live_status(raw, "12398", dt.date(2026, 12, 19))
+    train = Registry.from_files().get("12398")
+    assert train.index_of(run.last_station_code) is not None and run.last_station_code == "ALJN"
+    assert train.pair_supported("CNB", "PRYJ") and not train.pair_supported("NDLS", "PRYJ")
+    assert train.stops[train.index_of("DDU")].coverage == "none"  # beyond the verified pairs: no prediction
+
+
+def test_12454_not_started_recording_is_a_clean_unavailable_and_inventory_is_valid():
+    import datetime as dt
+    import pytest
+    from app.errors import ProviderUnavailable
+    from app.providers.railradar_parser import parse_live_status
+    raw = json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "railradar_live_12454_notstarted_20261219.json").read_text("utf-8"))
+    with pytest.raises(ProviderUnavailable):  # nothing observed yet: no delay can be reported
+        parse_live_status(raw, "12454", dt.date(2026, 12, 19))
+    train = Registry.from_files().get("12454")
+    assert train.boarding_day_offset(train.index_of("SBDR")) == 1  # overnight: past midnight
+    assert train.pair_supported("CNB", "SBDR") and train.stops[train.index_of("CPU")].coverage == "none"
+
+
+def test_12420_recorded_response_parses_and_pairs_are_forward_only():
+    import datetime as dt
+    from app.providers.railradar_parser import parse_live_status
+    raw = json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "railradar_live_12420_inprogress_20261219.json").read_text("utf-8"))
+    run = parse_live_status(raw, "12420", dt.date(2026, 12, 19))
+    train = Registry.from_files().get("12420")
+    assert run.last_station_code == "HRS" and run.delay_basis == "departure"  # predicted halts are never treated as observed
+    assert train.pair_supported("HRS", "CNB") and not train.pair_supported("CNB", "HRS")
+    assert all(train.index_of(a) < train.index_of(b) for a, b in train.ml_pairs)
+
+
+def test_12302_not_started_recording_overnight_and_limited_coverage():
+    train = Registry.from_files().get("12302")
+    assert train.boarding_day_offset(train.index_of("PRYJ")) == 0 and train.boarding_day_offset(train.index_of("DDU")) == 1
+    assert train.pair_supported("CNB", "PRYJ")
+    assert train.stops[train.index_of("GAYA")].coverage == "none"
+
+
+def test_12034_cancelled_and_future_recordings_are_unavailable_not_errors():
+    import datetime as dt
+    import pytest
+    from app.errors import ProviderUnavailable
+    from app.providers.railradar_parser import parse_live_status
+    fx = __import__("pathlib").Path(__file__).parent / "fixtures"
+    for name, day in (("railradar_live_12034_cancelled_20261219.json", dt.date(2026, 12, 19)),
+                      ("railradar_live_12034_notstarted_20261221.json", dt.date(2026, 12, 21))):
+        with pytest.raises(ProviderUnavailable):
+            parse_live_status(json.loads((fx / name).read_text("utf-8")), "12034", day)
+    train = Registry.from_files().get("12034")
+    assert [s.code for s in train.stops] == ["NDLS", "GZB", "ALJN", "ETW", "CNB"] and train.pair_supported("GZB", "ETW")
+
+
+def test_12419_completed_recording_parses_with_recovery_and_origin_without_observation():
+    import datetime as dt
+    from app.providers.railradar_parser import parse_live_status
+    raw = json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "railradar_live_12419_completed_20261219.json").read_text("utf-8"))
+    run = parse_live_status(raw, "12419", dt.date(2026, 12, 19))
+    assert run.run_state == "completed" and run.last_station_code == "NDLS" and run.delay_min == 1  # recovered from 49
+    train = Registry.from_files().get("12419")
+    assert train.stops[0].code == "LKO" and train.stops[-1].code == "NDLS" and train.coverage_verified

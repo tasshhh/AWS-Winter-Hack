@@ -182,3 +182,12 @@ def test_weather_appears_in_a_live_prediction_without_technical_wording():
     pts = r["weather"]["points"]
     assert pts and {p["sky"] for p in pts} == {"Fog"} and r["weather"]["source"]["source"] == "openweather"
     assert not any("eather" in w for w in r["warnings"])
+
+
+def test_real_recorded_openweather_response_parses():
+    import json
+    from pathlib import Path
+    from app.providers.openweather import parse_current
+    raw = json.loads((Path(__file__).parent / "fixtures" / "openweather_current_NDLS_20261219.json").read_text("utf-8"))
+    p = parse_current(raw, "NDLS")
+    assert (p.sky, p.temperature_c, p.visibility_m) == ("Haze", 21.99, 2800.0)

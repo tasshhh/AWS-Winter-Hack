@@ -255,7 +255,7 @@ def test_inventory_endpoints_report_source_and_stops():
     assert any(s["code"] == "NDLS" for s in c.get("/api/v1/stations?q=delhi").json()["stations"])
     live = TestClient(create_app(build_services(Settings(data_mode="live_baseline", cache_dir=tempfile.mkdtemp(prefix="fog-test-")))))
     lr = live.get("/api/v1/trains").json()
-    assert lr["inventory_source"] == "railradar_recorded" and {t["number"] for t in lr["trains"]} == {"12004", "12003"}
+    assert lr["inventory_source"] == "railradar_recorded" and {"12004", "12003"} <= {t["number"] for t in lr["trains"]}
     assert all(t["model_coverage_verified"] for t in lr["trains"])  # 12004 and 12003 have pair coverage
 
 

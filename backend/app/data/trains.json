@@ -118,5 +118,521 @@
     "dep": null
    }
   ]
+ },
+ "12398": {
+  "name": "Mahabodhi Express",
+  "source": "railradar_recorded_20261219",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 745
+   },
+   {
+    "code": "ALJN",
+    "name": "Aligarh Jn",
+    "arr": 845,
+    "dep": 847
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1075,
+    "dep": 1080
+   },
+   {
+    "code": "BRE",
+    "name": "Bharwari",
+    "arr": 1174,
+    "dep": 1175
+   },
+   {
+    "code": "PRYJ",
+    "name": "Prayagraj Jn",
+    "arr": 1225,
+    "dep": 1230
+   },
+   {
+    "code": "BDL",
+    "name": "Vindhyachal",
+    "arr": 1298,
+    "dep": 1300
+   },
+   {
+    "code": "DDU",
+    "name": "Pt. Deen Dayal Upadhyaya Jn",
+    "arr": 1398,
+    "dep": 1405,
+    "coverage": "none"
+   },
+   {
+    "code": "CDMR",
+    "name": "Chandauli Mjhwr",
+    "arr": 1423,
+    "dep": 1425,
+    "coverage": "none"
+   },
+   {
+    "code": "BBU",
+    "name": "Bhabua Road",
+    "arr": 1446,
+    "dep": 1448,
+    "coverage": "none"
+   },
+   {
+    "code": "KTQ",
+    "name": "Kudra",
+    "arr": 1464,
+    "dep": 1466,
+    "coverage": "none"
+   },
+   {
+    "code": "SSM",
+    "name": "Sasaram",
+    "arr": 1485,
+    "dep": 1487,
+    "coverage": "none"
+   },
+   {
+    "code": "DOS",
+    "name": "Dehri on Sone",
+    "arr": 1502,
+    "dep": 1504,
+    "coverage": "none"
+   },
+   {
+    "code": "AUBR",
+    "name": "Anugraha N Road",
+    "arr": 1518,
+    "dep": 1520,
+    "coverage": "none"
+   },
+   {
+    "code": "RFJ",
+    "name": "Rafiganj",
+    "arr": 1540,
+    "dep": 1542,
+    "coverage": "none"
+   },
+   {
+    "code": "GRRU",
+    "name": "Guraru",
+    "arr": 1554,
+    "dep": 1556,
+    "coverage": "none"
+   },
+   {
+    "code": "GAYA",
+    "name": "Gaya Jn",
+    "arr": 1615,
+    "dep": null,
+    "coverage": "none"
+   }
+  ]
+ },
+ "12454": {
+  "name": "New Delhi - Ranchi Rajdhani Express",
+  "source": "railradar_recorded_20261219",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 970
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1250,
+    "dep": 1255
+   },
+   {
+    "code": "PRYJ",
+    "name": "Prayagraj Jn",
+    "arr": 1378,
+    "dep": 1380
+   },
+   {
+    "code": "SBDR",
+    "name": "Sonbhadra",
+    "arr": 1538,
+    "dep": 1540
+   },
+   {
+    "code": "CPU",
+    "name": "Chopan",
+    "arr": 1605,
+    "dep": 1610,
+    "coverage": "none"
+   },
+   {
+    "code": "RNQ",
+    "name": "Renukut",
+    "arr": 1645,
+    "dep": 1647,
+    "coverage": "none"
+   },
+   {
+    "code": "NUQ",
+    "name": "Nagar Untari",
+    "arr": 1693,
+    "dep": 1695,
+    "coverage": "none"
+   },
+   {
+    "code": "GHD",
+    "name": "Garwa Road Jn",
+    "arr": 1740,
+    "dep": 1745,
+    "coverage": "none"
+   },
+   {
+    "code": "DTO",
+    "name": "Daltonganj",
+    "arr": 1780,
+    "dep": 1782,
+    "coverage": "none"
+   },
+   {
+    "code": "LTHR",
+    "name": "Latehar",
+    "arr": 1837,
+    "dep": 1839,
+    "coverage": "none"
+   },
+   {
+    "code": "LAD",
+    "name": "Lohardaga Bs",
+    "arr": 1933,
+    "dep": 1935,
+    "coverage": "none"
+   },
+   {
+    "code": "RNC",
+    "name": "Ranchi",
+    "arr": 2025,
+    "dep": null,
+    "coverage": "none"
+   }
+  ]
+ },
+ "12420": {
+  "name": "Gomti Express",
+  "source": "railradar_recorded_20261219",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 775
+   },
+   {
+    "code": "GZB",
+    "name": "Ghaziabad",
+    "arr": 809,
+    "dep": 811
+   },
+   {
+    "code": "KRJ",
+    "name": "Khurja Jn",
+    "arr": 856,
+    "dep": 858
+   },
+   {
+    "code": "ALJN",
+    "name": "Aligarh Jn",
+    "arr": 886,
+    "dep": 891
+   },
+   {
+    "code": "HRS",
+    "name": "Hathras Jn",
+    "arr": 908,
+    "dep": 910
+   },
+   {
+    "code": "TDL",
+    "name": "Tundla Jn",
+    "arr": 955,
+    "dep": 957
+   },
+   {
+    "code": "FZD",
+    "name": "Firozabad",
+    "arr": 973,
+    "dep": 975
+   },
+   {
+    "code": "SKB",
+    "name": "Shikohabad Jn",
+    "arr": 995,
+    "dep": 997
+   },
+   {
+    "code": "ETW",
+    "name": "Etawah Jn",
+    "arr": 1030,
+    "dep": 1032
+   },
+   {
+    "code": "BNT",
+    "name": "Bharthana",
+    "arr": 1050,
+    "dep": 1051
+   },
+   {
+    "code": "PHD",
+    "name": "Phaphund",
+    "arr": 1074,
+    "dep": 1075
+   },
+   {
+    "code": "JJK",
+    "name": "Jhinjhak",
+    "arr": 1089,
+    "dep": 1090
+   },
+   {
+    "code": "RURA",
+    "name": "Rura",
+    "arr": 1105,
+    "dep": 1106
+   },
+   {
+    "code": "PNKD",
+    "name": "Panki Dham",
+    "arr": 1140,
+    "dep": 1142
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1185,
+    "dep": 1190
+   },
+   {
+    "code": "ON",
+    "name": "Unnao Jn",
+    "arr": 1216,
+    "dep": 1218
+   },
+   {
+    "code": "LKO",
+    "name": "Lucknow Charbagh",
+    "arr": 1290,
+    "dep": null
+   }
+  ]
+ },
+ "12302": {
+  "name": "New Delhi - Howrah Rajdhani Express",
+  "source": "railradar_recorded_20261219",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 1010
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1290,
+    "dep": 1295
+   },
+   {
+    "code": "PRYJ",
+    "name": "Prayagraj Jn",
+    "arr": 1421,
+    "dep": 1423
+   },
+   {
+    "code": "DDU",
+    "name": "Pt. Deen Dayal Upadhyaya Jn",
+    "arr": 1533,
+    "dep": 1540,
+    "coverage": "none"
+   },
+   {
+    "code": "GAYA",
+    "name": "Gaya Jn",
+    "arr": 1677,
+    "dep": 1680,
+    "coverage": "none"
+   },
+   {
+    "code": "PNME",
+    "name": "Parasnath",
+    "arr": 1783,
+    "dep": 1785,
+    "coverage": "none"
+   },
+   {
+    "code": "DHN",
+    "name": "Dhanbad Jn",
+    "arr": 1833,
+    "dep": 1838,
+    "coverage": "none"
+   },
+   {
+    "code": "ASN",
+    "name": "Asansol Jn",
+    "arr": 1878,
+    "dep": 1880,
+    "coverage": "none"
+   },
+   {
+    "code": "HWH",
+    "name": "Howrah Jn",
+    "arr": 2035,
+    "dep": null,
+    "coverage": "none"
+   }
+  ]
+ },
+ "12034": {
+  "name": "New Delhi - Kanpur Central Shatabdi Express",
+  "source": "railradar_recorded_20261221",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 940
+   },
+   {
+    "code": "GZB",
+    "name": "Ghaziabad",
+    "arr": 972,
+    "dep": 974
+   },
+   {
+    "code": "ALJN",
+    "name": "Aligarh Jn",
+    "arr": 1038,
+    "dep": 1040
+   },
+   {
+    "code": "ETW",
+    "name": "Etawah Jn",
+    "arr": 1145,
+    "dep": 1147
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1250,
+    "dep": null
+   }
+  ]
+ },
+ "12419": {
+  "name": "Gomti Express",
+  "source": "railradar_recorded_20261219",
+  "stops": [
+   {
+    "code": "LKO",
+    "name": "Lucknow Charbagh",
+    "arr": null,
+    "dep": 345
+   },
+   {
+    "code": "ON",
+    "name": "Unnao Jn",
+    "arr": 405,
+    "dep": 407
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 451,
+    "dep": 456
+   },
+   {
+    "code": "PNKD",
+    "name": "Panki Dham",
+    "arr": 476,
+    "dep": 477
+   },
+   {
+    "code": "RURA",
+    "name": "Rura",
+    "arr": 500,
+    "dep": 501
+   },
+   {
+    "code": "JJK",
+    "name": "Jhinjhak",
+    "arr": 515,
+    "dep": 516
+   },
+   {
+    "code": "PHD",
+    "name": "Phaphund",
+    "arr": 530,
+    "dep": 531
+   },
+   {
+    "code": "BNT",
+    "name": "Bharthana",
+    "arr": 555,
+    "dep": 556
+   },
+   {
+    "code": "ETW",
+    "name": "Etawah Jn",
+    "arr": 574,
+    "dep": 576
+   },
+   {
+    "code": "SKB",
+    "name": "Shikohabad Jn",
+    "arr": 607,
+    "dep": 609
+   },
+   {
+    "code": "FZD",
+    "name": "Firozabad",
+    "arr": 626,
+    "dep": 628
+   },
+   {
+    "code": "TDL",
+    "name": "Tundla Jn",
+    "arr": 664,
+    "dep": 666
+   },
+   {
+    "code": "HRS",
+    "name": "Hathras Jn",
+    "arr": 704,
+    "dep": 706
+   },
+   {
+    "code": "ALJN",
+    "name": "Aligarh Jn",
+    "arr": 726,
+    "dep": 731
+   },
+   {
+    "code": "KRJ",
+    "name": "Khurja Jn",
+    "arr": 759,
+    "dep": 761
+   },
+   {
+    "code": "GZB",
+    "name": "Ghaziabad",
+    "arr": 853,
+    "dep": 855
+   },
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": 900,
+    "dep": null
+   }
+  ]
  }
 }

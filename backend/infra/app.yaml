@@ -30,6 +30,16 @@ Parameters:
   ApiBurst:
     Type: Number
     Default: 20
+  RailRadarApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Leave empty while in fixture mode. Needed only for live modes.
+  OpenWeatherApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Leave empty while in fixture mode. Weather is only fetched in live modes.
 
 Resources:
   FunctionRole:
@@ -98,6 +108,8 @@ Resources:
           FOG_DYNAMODB_TABLE: !Ref TableName
           FOG_CACHE_DIR: /tmp
           CORS_ORIGINS: !Ref CorsOrigins
+          RAILRADAR_API_KEY: !Ref RailRadarApiKey
+          OPENWEATHER_API_KEY: !Ref OpenWeatherApiKey
       Tags:
         - { Key: project, Value: fogmode }
 
@@ -120,6 +132,8 @@ Resources:
           FOG_STORAGE: dynamodb
           FOG_DYNAMODB_TABLE: !Ref TableName
           FOG_CACHE_DIR: /tmp
+          RAILRADAR_API_KEY: !Ref RailRadarApiKey
+          OPENWEATHER_API_KEY: !Ref OpenWeatherApiKey
       Tags:
         - { Key: project, Value: fogmode }
 
