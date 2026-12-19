@@ -3,12 +3,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+import threading
 from typing import Callable
 
 from .cache import CachedFetcher, MemoryCache
 from .config import Settings
 from .connections import ConnectionSchedule, RegistryConnectionSchedule
 from .engine import BaselineEngine, PredictionEngine, TrainedModelEngine
+from .h4_sqlite import sha256_file
+from .h6_u1 import H4, U1
 from .providers.base import RailProvider, WeatherProvider
 from .providers.fixture import FixtureRailProvider, FixtureWeatherProvider, UnavailableWeatherProvider
 from .providers.openweather import OpenWeatherProvider
@@ -19,6 +22,27 @@ from .registry import Registry
 from .risk import AlertStore
 from .timeutil import now_ist
 from .tracking import TrackingStore
+
+
+_H6_CACHE_LOCK = threading.Lock()
+_H6_CACHE: dict[tuple[str, str, str], U1] = {}
+
+
+def clear_h6_cache() -> None:
+    with _H6_CACHE_LOCK:
+        _H6_CACHE.clear()
+
+
+def _resolve_h6_path(raw_path: str) -> Path:
+    p = Path(raw_path)
+    if p.is_absolute():
+        return p.resolve()
+    repo_root = Path(__file__).resolve().parents[2]
+    backend_root = Path(__file__).resolve().parents[1]
+    for cand in (p, repo_root / p, backend_root / p):
+        if cand.exists():
+            return cand.resolve()
+    return (repo_root / p).resolve()
 
 
 @dataclass
@@ -34,6 +58,7 @@ class Services:
     clock: Callable[[], datetime]
     tracking: TrackingStore
     _engine: PredictionEngine | None = None
+    _h6: U1 | None = None
 
     def select_engine(self) -> PredictionEngine:
         if self._engine is None:
@@ -50,6 +75,30 @@ class Services:
         checker = getattr(engine, "is_available", None)
         return bool(checker()) if callable(checker) else engine.method == "trained_model"
 
+    def load_h6(self, observed_h4_identity: str | None) -> tuple[U1 | None, str | None]:
+        if not self.settings.h6_enabled or self.settings.data_mode != "live_ml":
+            return None, None
+        if not observed_h4_identity or observed_h4_identity != H4:
+            return None, "H6 unavailable: observed H4 identity missing or incompatible."
+        if self._h6 is not None:
+            return self._h6, None
+        if not self.settings.h6_path:
+            return None, "H6 enabled but FOG_H6_PATH is empty."
+        try:
+            resolved = _resolve_h6_path(self.settings.h6_path)
+            digest = sha256_file(resolved)
+            key = (str(resolved), digest, observed_h4_identity)
+            with _H6_CACHE_LOCK:
+                cached = _H6_CACHE.get(key)
+            if cached is not None:
+                return cached, None
+            u1 = U1(resolved, observed_h4_identity)
+            with _H6_CACHE_LOCK:
+                _H6_CACHE[key] = u1
+            return u1, None
+        except Exception as exc:
+            return None, f"H6 unavailable (failed closed): {exc}"
+
 
 def build_services(
     settings: Settings,
@@ -58,6 +107,7 @@ def build_services(
     rail: RailProvider | None = None,
     weather: WeatherProvider | None = None,
     engine: PredictionEngine | None = None,
+    h6: U1 | None = None,
     clock: Callable[[], datetime] = now_ist,
     table=None,
 ) -> Services:
@@ -110,5 +160,5 @@ def build_services(
             weather = OpenWeatherProvider(settings.openweather_api_key, fetcher, weather_quota, ttl_s=settings.weather_ttl_s)
     return Services(
         settings, registry, rail, weather, RegistryConnectionSchedule(registry),
-        alerts, rail_quota, fetcher, clock, tracking, _engine=engine,
+        alerts, rail_quota, fetcher, clock, tracking, _engine=engine, _h6=h6,
     )

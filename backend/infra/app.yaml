@@ -44,6 +44,15 @@ Parameters:
     Type: String
     Default: ""
     Description: Path of the bundled read-only SQLite model inside the Lambda package (/var/task/models/h4_v1.sqlite). It is used only when DataMode is live_ml.
+  H6Enabled:
+    Type: String
+    Default: "0"
+    AllowedValues: ["0", "1"]
+    Description: Enable H6 U1 empirical residual intervals and fixed-deadline miss probabilities (live_ml + approved H4 only). Set to 0 for immediate rollback.
+  H6Path:
+    Type: String
+    Default: ""
+    Description: Path of the bundled H6 U1 binary inside the Lambda package (/var/task/models/h6_u1_v1.bin). Used only when DataMode is live_ml and H6Enabled is 1.
   RailRadarApiKey:
     Type: String
     NoEcho: true
@@ -123,6 +132,8 @@ Resources:
           FOG_CACHE_DIR: /tmp
           CORS_ORIGINS: !Ref CorsOrigins
           FOG_MODEL_PATH: !Ref ModelPath
+          FOG_H6_ENABLED: !Ref H6Enabled
+          FOG_H6_PATH: !Ref H6Path
           FOG_APP_RAIL_CALL_CAP: !Ref AppRailCallCap
           FOG_APP_WEATHER_CALL_CAP: !Ref AppWeatherCallCap
           RAILRADAR_API_KEY: !Ref RailRadarApiKey
@@ -150,6 +161,8 @@ Resources:
           FOG_DYNAMODB_TABLE: !Ref TableName
           FOG_CACHE_DIR: /tmp
           FOG_MODEL_PATH: !Ref ModelPath
+          FOG_H6_ENABLED: !Ref H6Enabled
+          FOG_H6_PATH: !Ref H6Path
           FOG_APP_RAIL_CALL_CAP: !Ref AppRailCallCap
           FOG_APP_WEATHER_CALL_CAP: !Ref AppWeatherCallCap
           RAILRADAR_API_KEY: !Ref RailRadarApiKey

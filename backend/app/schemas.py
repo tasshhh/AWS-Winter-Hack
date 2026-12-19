@@ -153,6 +153,13 @@ class CurrentStatus(BaseModel):
     delay_basis: Optional[str] = None  # "arrival" | "departure"
 
 
+class PredictionIntervalOut(BaseModel):
+    lower: dt.datetime
+    upper: dt.datetime
+    nominal_coverage: float = 0.8
+    method: str = "h6_u1_duration"
+
+
 class StopPredictionOut(BaseModel):
     station: StationRef
     scheduled_arrival: dt.datetime
@@ -173,7 +180,7 @@ class DestinationOut(BaseModel):
     # The railway provider's own forecast, shown for comparison. Not our prediction.
     provider_estimated_arrival: Optional[dt.datetime] = None
     actual_arrival: Optional[dt.datetime] = None
-    prediction_interval: None = None
+    prediction_interval: Optional[PredictionIntervalOut] = None
     unavailable_reason: Optional[str] = None
     # "available" | "overdue" (predicted time already passed) | "completed" (actual arrival known)
     # | "unavailable" (supported journey, but no arrival could be established right now)
@@ -195,8 +202,8 @@ class WeatherOut(BaseModel):
 class Thresholds(BaseModel):
     warning_percent: int
     critical_percent: int
-    warning_margin_minutes: float
-    critical_margin_minutes: float
+    warning_margin_minutes: Optional[float] = None
+    critical_margin_minutes: Optional[float] = None
     basis: str = "heuristic"
 
 
@@ -251,7 +258,7 @@ class CommitmentOut(BaseModel):
     actual_arrival: Optional[dt.datetime] = None
     risk_basis: str = "heuristic_margin_provisional_sigma"
     calibrated: bool = False
-    sigma_minutes: float
+    sigma_minutes: Optional[float] = None
     thresholds: Thresholds
     miss_probability_percent: Optional[int] = None
     probability_kind: Optional[str] = None  # "demo_simulated" when present

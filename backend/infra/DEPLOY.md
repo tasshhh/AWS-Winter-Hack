@@ -21,25 +21,27 @@ python backend\scripts\convert_h4_to_sqlite.py --source-dir models\historical\ar
 #    fe262467bc763770b7e58019a7baf91f545353b569346d51021af1b66d170428
 
 # b) Build the ZIP. -ModelSha256 / -ModelIdentity are optional but recommended: the build fails if they do not match.
+#    Add -H6Path (and optional -H6Sha256) to bundle the approved H6 U1 residual binary as models/h6_u1_v1.bin:
 backend\infra\build_lambda.ps1 -ModelPath backend\dist\h4_v1.sqlite `
-  -ModelSha256 <sqlite_sha256 from the converter> -ModelIdentity <model_identity from the converter>
+  -ModelSha256 <sqlite_sha256 from the converter> -ModelIdentity <model_identity from the converter> `
+  -H6Path C:\FogH6\kit\h6_u1_v1.bin
 ```
 
 (If scripts are blocked: `powershell -NoProfile -ExecutionPolicy Bypass -File backend\infra\build_lambda.ps1 ...`.)
 
 What the build guarantees:
 
-- The model is validated (is a SQLite file, has the H4 `meta` table, optional checksum/identity match) **before anything is
-  deleted**. A missing or wrong model aborts the build with nothing changed.
-- The model file is only ever **read**. It may live in `backend\dist`; builds can be repeated without regenerating it.
-  It must NOT live inside the staging folder `backend\dist\package` (which every build wipes): the build refuses such a
-  path up front, before deleting anything, and tells you to move the model out.
+- The model (and optional H6 binary, verified for exact 5,421,960-byte size and SHA-256) are validated **before anything is
+  deleted**. A missing or wrong asset aborts the build with nothing changed.
+- Source files are only ever **read**. They must NOT live inside the staging folder `backend\dist\package` (which every
+  build wipes): the build refuses such a path up front, before deleting anything, and tells you to move the file out.
 - Only generated output is cleaned: `backend\dist\package` (staging), the previous `fogmode-lambda.zip` and
   `fogmode-lambda.build.json`. Everything else in `backend\dist` is left alone.
-- After zipping, the real ZIP is opened and checked: it contains `models/h4_v1.sqlite`, byte-for-byte identical to the
-  source, and no backslash paths. Without `-ModelPath` it checks that the ZIP contains no model.
-- `backend\dist\fogmode-lambda.build.json` records the ZIP SHA-256, size and the model checksum/identity. The ZIP is
-  git-ignored. Lambda's `CodeSha256` is the base64 of the ZIP's SHA-256 (used to prove what is deployed).
+- After zipping, the real ZIP is opened and checked: it contains `models/h4_v1.sqlite` (and `models/h6_u1_v1.bin` when
+  `-H6Path` is passed), byte-for-byte identical to the source, and no unexpected `models/*` entries or backslash paths.
+  Without `-ModelPath` / `-H6Path` it checks that the ZIP contains no unrequested model assets.
+- `backend\dist\fogmode-lambda.build.json` records the ZIP SHA-256, size, model checksum/identity, and H6 checksum/size.
+  The ZIP is git-ignored. Lambda's `CodeSha256` is the base64 of the ZIP's SHA-256 (used to prove what is deployed).
 
 ## 2. Deploy / update
 
@@ -51,6 +53,7 @@ to a 503 stub unless the CODE is uploaded again straight afterwards. Always run 
 aws cloudformation deploy --stack-name fogmode-app --template-file backend/infra/app.yaml `
   --capabilities CAPABILITY_IAM --profile fogmode --region ap-south-1 --parameter-overrides `
   DataMode=fixture MonitorState=DISABLED ModelPath=/var/task/models/h4_v1.sqlite `
+  H6Enabled=0 H6Path=/var/task/models/h6_u1_v1.bin `
   AppRailCallCap=70 AppWeatherCallCap=200 `
   "CorsOrigins=http://localhost:5173,http://127.0.0.1:5173,https://preview.dk120pxjdv85j.amplifyapp.com" `
   "RailRadarApiKey=$rk" "OpenWeatherApiKey=$wk"          # read from backend\.env; never commit or print them
@@ -59,6 +62,12 @@ foreach ($fn in 'fogmode-api','fogmode-monitor') {
     --profile fogmode --region ap-south-1
 }
 ```
+
+H6 U1 configuration (`FOG_H6_ENABLED` via `H6Enabled`, `FOG_H6_PATH` via `H6Path` = `/var/task/models/h6_u1_v1.bin`) is
+wired identically to **both** `fogmode-api` and `fogmode-monitor` so background monitor alerts and live API assessments
+stay in parity. H6 is OFF by default (`H6Enabled=0`). To roll back H6 without redeploying code, re-deploy parameters with
+`H6Enabled=0` (and re-run `update-function-code` for both functions per the placeholder rule above); all responses revert
+immediately to H4-only + heuristic risk behavior.
 
 (In practice `cloudformation deploy` with an unchanged template reports "No changes" and leaves the code alone, but do not
 rely on that: always follow with `update-function-code`.)

@@ -61,6 +61,7 @@ class Notified:
     level: str
     probability: int | None
     margin_min: float | None = None
+    probability_kind: str | None = None
 
 
 def should_alert(previous: Notified | None, current: Notified, margin_step_min: float = 15.0) -> bool:
@@ -74,7 +75,11 @@ def should_alert(previous: Notified | None, current: Notified, margin_step_min: 
         return not (previous.level in NON_ELEVATED and current.level in NON_ELEVATED)
     if current.level in NON_ELEVATED or current.level in SETTLED:
         return False
-    if previous.probability is not None and current.probability is not None:
+    if (
+        previous.probability is not None
+        and current.probability is not None
+        and previous.probability_kind == current.probability_kind
+    ):
         return abs(current.probability - previous.probability) >= 10
     if previous.margin_min is not None and current.margin_min is not None:
         return abs(current.margin_min - previous.margin_min) >= margin_step_min
@@ -94,7 +99,13 @@ def apply_alert(previous, history, current, message, at, keep: int = 5, margin_s
     new: list[dict] = []
     new_history = list(history)
     if should_alert(previous, current, margin_step_min):
-        alert = {"level": current.level, "probability_percent": current.probability, "message": message, "at": at}
+        alert = {
+            "level": current.level,
+            "probability_percent": current.probability,
+            "probability_kind": current.probability_kind if current.probability is not None else None,
+            "message": message,
+            "at": at,
+        }
         new.append(alert)
         new_history = [alert, *history][:keep]
     new_previous = current if (previous is None or new) else previous

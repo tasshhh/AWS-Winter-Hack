@@ -16,6 +16,43 @@ const statusLabels = { active: "Tracking while this page is visible", creating: 
   stopping: "Confirming stop", conflict: "Tracking updates paused",
   limit_reached: "Monitoring limit reached - outcome unconfirmed", unsupported: "Assessment unavailable" };
 
+const IST_OFFSET_MS = 330 * 60000;
+
+function istRounded(iso) {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return null;
+  const rounded = Math.round(ms / 60000) * 60000; // 17:03:30.861 -> 17:04, 18:06:21.458 -> 18:06
+  const shifted = new Date(rounded + IST_OFFSET_MS).toISOString();
+  const dayLabel = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", day: "numeric", month: "short",
+  }).format(rounded);
+  return { ms: rounded, dateKey: shifted.slice(0, 10), hhmm: shifted.slice(11, 16), dayLabel };
+}
+
+function formatArrivalRange(interval, etaIso) {
+  const lo = istRounded(interval?.lower);
+  const hi = istRounded(interval?.upper);
+  if (!lo || !hi) return null;
+  const ref = etaIso ? istRounded(etaIso) : null;
+  const rollover = lo.dateKey !== hi.dateKey || (ref && (lo.dateKey !== ref.dateKey || hi.dateKey !== ref.dateKey));
+  return rollover
+    ? `${lo.dayLabel}, ${lo.hhmm}–${hi.dayLabel}, ${hi.hhmm} IST`
+    : `${lo.hhmm}–${hi.hhmm} IST`;
+}
+
+function formatPercentDisplay(pct) {
+  if (pct === 0) return "<1%";
+  if (pct === 100) return ">99%";
+  return `${pct}%`;
+}
+
+function formatIstClockOrDate(iso, referenceIso) {
+  const t = istRounded(iso);
+  if (!t) return "Unavailable";
+  const ref = referenceIso ? istRounded(referenceIso) : null;
+  return ref && t.dateKey !== ref.dateKey ? `${t.dayLabel}, ${t.hhmm} IST` : `${t.hhmm} IST`;
+}
+
 function BackendForm({ api, inventory, addTrain, busy, submit, reload, live }) {
   const [train, setTrain] = useState("");
   const [date, setDate] = useState(() => live ? istToday() : today());
@@ -200,6 +237,22 @@ function BackendResults({ record }) {
     <p>No assessment is available yet. Your request has been retained.</p></div>;
   const c = a.commitment;
   const departure = c?.connection?.departure;
+  const interval = a.destination?.actual_arrival == null && a.destination?.prediction_status === "available"
+    ? a.destination.prediction_interval : null;
+  const arrivalRange = interval ? formatArrivalRange(interval, a.destination.predicted_arrival) : null;
+  const intervalLowerMs = interval ? Date.parse(interval.lower) : NaN;
+  const referenceNowMs = Date.parse(a.generated_at || a.prediction_as_of || "");
+  const intervalLowerInPast = Number.isFinite(intervalLowerMs) && Number.isFinite(referenceNowMs) &&
+    intervalLowerMs < referenceNowMs;
+  const showFixtureProb = c?.miss_probability_percent != null &&
+    c.probability_kind === "demo_simulated" && a.data_mode === "fixture";
+  const showH6Prob = c?.miss_probability_percent != null &&
+    c.probability_kind === "h6_empirical_fixed_deadline" && a.data_mode === "live_ml";
+  const alertSuffix = alert => alert.probability != null && alert.probability_kind === "h6_empirical_fixed_deadline"
+    ? ` · ${formatPercentDisplay(alert.probability)} historical estimate`
+    : alert.probability != null && alert.probability_kind === "demo_simulated"
+      ? ` · ${alert.probability}% demo simulated`
+      : "";
   return <>
     <div className="text-center">
       <h1>{a.train_number} <span>{a.boarding_station?.name || record.request.boarding_station} → {a.destination_station?.name || record.request.destination_station}</span></h1>
@@ -217,6 +270,11 @@ function BackendResults({ record }) {
           <strong>{a.destination?.actual_arrival ? when(a.destination.actual_arrival) :
             a.destination?.prediction_status === "overdue" ? "Overdue - arrival unconfirmed" :
             a.destination?.prediction_status === "available" ? when(a.destination.predicted_arrival) : "Unavailable"}</strong>
+          {arrivalRange && <div className="arrival-interval">
+            <p className="arrival-interval-label">Historical 80% arrival range</p>
+            <p className="arrival-interval-range">{arrivalRange}</p>
+            {intervalLowerInPast && <p className="commitment-help arrival-interval-note">Historical lower bound is in the past.</p>}
+          </div>}
           <p className="late">{a.current ? `Last reported at ${stationName(a.current.last_station)}` : "No current railway observation"}</p>
           <p className="commitment-help">{a.current?.delay_minutes == null ? "Delay unavailable" :
             a.current.delay_minutes === 0 ? "On time" : `${a.current.delay_minutes} min delay`} · {when(a.current?.last_reported_at)}</p>
@@ -237,9 +295,21 @@ function BackendResults({ record }) {
             Priority {c.type === "connection" ? 5 : c.priority}/5</p></div>
           <span className={"risk-level " + c.risk_level}>{riskLabels[c.risk_level]}</span></div>
         <div className="risk-grid">
-          <div>{c.miss_probability_percent != null && a.data_mode === "fixture" ?
+          <div className="risk-probability">{showFixtureProb ?
             <><strong>{c.miss_probability_percent}%</strong><span>Demo simulated miss probability · not for travel planning</span></> :
-            <p>{c.available ? "Estimated timing; not a guarantee." : "An assessment is not currently available."}</p>}</div>
+            showH6Prob ? (
+              c.type === "connection" ? <div className="empirical-risk">
+                <p className="empirical-risk-headline">Estimated connection risk · {formatPercentDisplay(c.miss_probability_percent)}</p>
+                <p className="commitment-help empirical-risk-copy">
+                  {`Based on past arrival errors. Assumes the connecting train leaves at ${formatIstClockOrDate(departure?.used, a.destination?.predicted_arrival)} (${departure?.used_source === "live_estimate" ? "live railway estimate" : "passenger-entered time"}) and you need ${c.buffer_minutes} minutes to transfer. Estimates can be less reliable on long trips.`}
+                </p>
+              </div> : <div className="empirical-risk">
+                <p className="empirical-risk-headline">Risk of arriving too late for your plans · {formatPercentDisplay(c.miss_probability_percent)}</p>
+                <p className="commitment-help empirical-risk-copy">
+                  {`Based on past arrival errors. Uses your entered commitment time and ${c.buffer_minutes}-minute travel allowance. Estimates can be less reliable on long trips.`}
+                </p>
+              </div>
+            ) : <p>{c.available ? "Estimated timing; not a guarantee." : "An assessment is not currently available."}</p>}</div>
           <div><p>Entered commitment / departure <b>{when(c.commitment_time)}</b></p>
             <p>Latest safe station arrival <b>{when(c.latest_safe_station_arrival)}</b></p>
             <p>Total travel / transfer buffer <b>{c.buffer_minutes ?? "Unavailable"} min</b></p>
@@ -255,10 +325,10 @@ function BackendResults({ record }) {
       <div className="risk-panel risk-alerts">
         <h2><Bell size={18} /> In-app alerts</h2>
         <div aria-live="polite">{a.alerts.new.map((alert, i) =>
-          <p key={i} className="new-alert">New: {riskAdvice[alert.level]} · {when(alert.at)}</p>)}</div>
+          <p key={i} className="new-alert">New: {riskAdvice[alert.level]} · {when(alert.at)}{alertSuffix(alert)}</p>)}</div>
         <h3>Recent history</h3>
         {a.alerts.recent.length ? a.alerts.recent.map((alert, i) =>
-          <p key={i}><span className={"risk-level " + alert.level}>{riskLabels[alert.level]}</span> {when(alert.at)}</p>) : <p>No alerts recorded.</p>}
+          <p key={i}><span className={"risk-level " + alert.level}>{riskLabels[alert.level]}</span> {when(alert.at)}{alertSuffix(alert)}</p>) : <p>No alerts recorded.</p>}
       </div>
       {a.predictions.length > 0 && <details className="risk-panel"><summary>Stops ahead</summary>
         {a.predictions.map((p, i) => <p key={i} className="stop-row"><span>{stationName(p.station)}</span>

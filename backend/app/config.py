@@ -80,6 +80,8 @@ class Settings:
     quota_seed_period: str = ""
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
     model_path: str = ""
+    h6_enabled: bool = False
+    h6_path: str = ""
     provisional_sigma_min: float = 30.0
     demo_probabilities: bool = True
     cache_dir: str = ".cache"
@@ -158,6 +160,8 @@ class Settings:
             quota_seed_period=get("RAIL_QUOTA_SEED_PERIOD", "2026-12-17"),
             cors_origins=origins,
             model_path=get("FOG_MODEL_PATH"),
+            h6_enabled=get("FOG_H6_ENABLED").lower() in ("1", "true", "yes"),
+            h6_path=get("FOG_H6_PATH"),
             provisional_sigma_min=float(get("FOG_PROVISIONAL_SIGMA_MIN", "30")),
             demo_probabilities=demo,
             cache_dir=get("FOG_CACHE_DIR", ".cache"),
