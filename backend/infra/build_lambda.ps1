@@ -33,7 +33,7 @@ $modelInfo = $null
 if ($ModelPath) {
     if (-not (Test-Path -LiteralPath $ModelPath -PathType Leaf)) { throw "model file not found: $ModelPath" }
     $model = (Resolve-Path -LiteralPath $ModelPath).Path
-    $vmodel = @($verify, "model", $model)
+    $vmodel = @($verify, "model", $model, "--forbid-under", $stage)  # a model inside the staging folder would be wiped by the build
     if ($ModelSha256) { $vmodel += @("--sha256", $ModelSha256) }
     if ($ModelIdentity) { $vmodel += @("--identity", $ModelIdentity) }
     $json = & $python @vmodel

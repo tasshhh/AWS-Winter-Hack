@@ -32,6 +32,8 @@ What the build guarantees:
 - The model is validated (is a SQLite file, has the H4 `meta` table, optional checksum/identity match) **before anything is
   deleted**. A missing or wrong model aborts the build with nothing changed.
 - The model file is only ever **read**. It may live in `backend\dist`; builds can be repeated without regenerating it.
+  It must NOT live inside the staging folder `backend\dist\package` (which every build wipes): the build refuses such a
+  path up front, before deleting anything, and tells you to move the model out.
 - Only generated output is cleaned: `backend\dist\package` (staging), the previous `fogmode-lambda.zip` and
   `fogmode-lambda.build.json`. Everything else in `backend\dist` is left alone.
 - After zipping, the real ZIP is opened and checked: it contains `models/h4_v1.sqlite`, byte-for-byte identical to the

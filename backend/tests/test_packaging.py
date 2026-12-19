@@ -79,3 +79,20 @@ def test_build_script_never_wipes_dist_and_validates_before_deleting():
     assert SCRIPT.index('"model", $model') < SCRIPT.index("Remove-Item $stage")  # validate first
     assert "Remove-Item $stage -Recurse -Force" in SCRIPT and "Copy-Item -LiteralPath $model" in SCRIPT
     assert '"zip", $zip' in SCRIPT and "ModelSha256" in SCRIPT and "ModelIdentity" in SCRIPT
+
+
+def test_a_model_inside_the_staging_folder_is_refused_before_anything_is_deleted(tmp_path):
+    stage = tmp_path / "dist" / "package"
+    (stage / "models").mkdir(parents=True)
+    inside = make_model(stage / "models" / "h4_v1.sqlite")
+    r = run("model", inside, "--forbid-under", stage)
+    assert r.returncode != 0 and "staging" in (r.stderr + r.stdout)
+    assert inside.exists()  # the check itself never touches the file
+    outside = make_model(tmp_path / "dist" / "h4_v1.sqlite")  # the documented location is fine
+    assert run("model", outside, "--forbid-under", stage).returncode == 0
+    sibling = make_model(tmp_path / "dist" / "package-old.sqlite")  # a similar name is not "inside"
+    assert run("model", sibling, "--forbid-under", stage).returncode == 0
+
+
+def test_build_script_passes_the_staging_guard():
+    assert '"--forbid-under", $stage' in SCRIPT

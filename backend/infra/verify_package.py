@@ -1,8 +1,9 @@
 """Helpers for build_lambda.ps1 (standard library only; no AWS access, no network).
 
-  python verify_package.py model <sqlite> [--sha256 HEX] [--identity HEX]
+  python verify_package.py model <sqlite> [--sha256 HEX] [--identity HEX] [--forbid-under DIR]
       Checks that <sqlite> is a real SQLite file with the H4 `meta` table, prints its SHA-256 and manifest identity
-      as JSON, and fails if an expected value is given and differs. Run BEFORE anything is deleted.
+      as JSON, and fails if an expected value is given and differs. With --forbid-under it also fails when the model
+      lives inside DIR (the staging folder the build wipes). Run BEFORE anything is deleted.
   python verify_package.py zip <zip> <sqlite>
       Checks that the ZIP contains models/h4_v1.sqlite and that it is byte-for-byte identical to <sqlite>.
   python verify_package.py zip <zip>
@@ -13,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sqlite3
 import sys
 import zipfile
@@ -30,9 +32,22 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def check_model(path: Path, sha256: str | None, identity: str | None) -> dict:
+def _inside(path: Path, folder: Path) -> bool:
+    try:
+        Path(os.path.normcase(path.resolve())).relative_to(Path(os.path.normcase(folder.resolve())))
+        return True
+    except ValueError:
+        return False
+
+
+def check_model(path: Path, sha256: str | None, identity: str | None, forbid_under: Path | None = None) -> dict:
     if not path.is_file():
         raise SystemExit(f"model file not found: {path}")
+    if forbid_under is not None and _inside(path, forbid_under):
+        raise SystemExit(
+            f"the model is inside the build staging folder ({forbid_under}), which every build deletes and recreates: "
+            f"it would be destroyed. Keep the model OUTSIDE that folder (for example backend\\dist\\h4_v1.sqlite). "
+            f"Nothing was changed.")
     if path.stat().st_size == 0:
         raise SystemExit(f"model file is empty: {path}")
     with path.open("rb") as f:
@@ -87,11 +102,12 @@ def main() -> None:
     m.add_argument("path", type=Path)
     m.add_argument("--sha256")
     m.add_argument("--identity")
+    m.add_argument("--forbid-under", type=Path, help="fail if the model lives inside this folder (the staging dir)")
     z = sub.add_parser("zip")
     z.add_argument("zip", type=Path)
     z.add_argument("model", type=Path, nargs="?")
     a = ap.parse_args()
-    out = check_model(a.path, a.sha256, a.identity) if a.cmd == "model" else check_zip(a.zip, a.model)
+    out = check_model(a.path, a.sha256, a.identity, a.forbid_under) if a.cmd == "model" else check_zip(a.zip, a.model)
     print(json.dumps(out))
 
 
