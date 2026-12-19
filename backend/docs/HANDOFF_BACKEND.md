@@ -168,3 +168,10 @@ and the frontend is ready. If a live check is wanted, ask for exactly one call a
 4. Still undecided (ask the owner before coding): the per-day cap for NEW train-discovery railway calls (separate from the app cap of 50),
    whether to restrict typed numbers to an allow-list, and the frontend endpoint shape.
 5. Do not change `engine.py`, `h4_sqlite.py`, `features.py` or any model file; only the pair gate in `service.py` and the registry change.
+
+### Owner decisions, 20 Dec 00:05 IST
+- **App railway call cap: 70** (was 50). Change it in `app.yaml` default `AppRailCallCap` and at the next deployment only; the deployed value is still 50 until then. No separate per-day discovery cap (owner: the app cap is the limit). Weather cap stays 200.
+- **Typed train numbers are limited to these ranges only** (anything else is rejected BEFORE any provider call, with a clear message):
+  `11000-15999`, `19000-22999` (express/superfast), plus `54000-55999` and `64000-64999` (passenger). Basis: blocks in which the model has
+  history (V2.2 `pair_support.parquet`, read-only). Configure as a setting (e.g. `FOG_ALLOWED_TRAIN_RANGES`), default exactly the list above.
+- Inventory trains (the 8 recorded ones) always remain allowed even if outside these ranges.
