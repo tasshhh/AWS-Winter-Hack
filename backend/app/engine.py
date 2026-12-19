@@ -11,6 +11,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 import math
+import os
 from pathlib import Path
 import sys
 import threading
@@ -18,7 +19,7 @@ from typing import Any, Mapping
 
 from .errors import ModelUnavailable
 from .features import ModelMetadata, build_h4_features, load_model_metadata
-from .h4_sqlite import SQLiteHistoricalPredictor
+from .h4_sqlite import APPROVED_MANIFEST_SHA256, APPROVED_SQLITE_SHA256, SQLiteHistoricalPredictor
 from .registry import Stop, Train
 from .timeutil import ist_datetime
 
@@ -29,13 +30,13 @@ APPROVED_MIN_SUPPORT = 1
 APPROVED_K = 10.0
 APPROVED_CONTRACT_VERSION = "3B-v1"
 APPROVED_DATASET_RELEASE = "V2.2"
-APPROVED_MODEL_IDENTITY = "fe262467bc763770b7e58019a7baf91f545353b569346d51021af1b66d170428"
+APPROVED_MODEL_IDENTITY = APPROVED_MANIFEST_SHA256
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 
 _PREDICTOR_CACHE_LOCK = threading.Lock()
-_PREDICTOR_CACHE: dict[tuple[str, bool, str | None], Any] = {}
+_PREDICTOR_CACHE: dict[tuple[str, bool, str | None, str | None], Any] = {}
 
 
 def clear_predictor_cache() -> None:
@@ -75,14 +76,48 @@ def _import_historical_predictor():
     return HistoricalPredictor
 
 
+def _resolve_expected_sqlite_sha256(
+    explicit: str | None,
+    *,
+    require_production_training_rows: bool,
+) -> str | None:
+    """Resolve the trusted external expected SHA-256 for SQLite serving.
+
+    Precedence:
+      1. Explicit caller argument (if provided).
+      2. `FOG_MODEL_SHA256` environment variable (trusted deployment override; fails closed if invalid).
+      3. Built-in `APPROVED_SQLITE_SHA256` when `require_production_training_rows=True`, else `None`.
+    """
+    if explicit is not None:
+        return explicit
+    env_sha = os.environ.get("FOG_MODEL_SHA256", "").strip()
+    if env_sha:
+        return env_sha
+    return APPROVED_SQLITE_SHA256 if require_production_training_rows else None
+
+
 def _load_cached_predictor(
     model_path: str,
     *,
     require_production_training_rows: bool = True,
     expected_model_identity: str | None = APPROVED_MODEL_IDENTITY,
+    expected_sqlite_sha256: str | None = None,
 ):
     resolved = _resolve_model_path(model_path)
-    cache_key = (str(resolved), bool(require_production_training_rows), expected_model_identity)
+    effective_sqlite_sha = (
+        _resolve_expected_sqlite_sha256(
+            expected_sqlite_sha256,
+            require_production_training_rows=require_production_training_rows,
+        )
+        if _is_sqlite_path(resolved)
+        else None
+    )
+    cache_key = (
+        str(resolved),
+        bool(require_production_training_rows),
+        expected_model_identity,
+        effective_sqlite_sha,
+    )
     with _PREDICTOR_CACHE_LOCK:
         cached = _PREDICTOR_CACHE.get(cache_key)
         if cached is not None:
@@ -91,9 +126,9 @@ def _load_cached_predictor(
     if _is_sqlite_path(resolved):
         try:
             predictor = (
-                SQLiteHistoricalPredictor(resolved)
+                SQLiteHistoricalPredictor(resolved, expected_sqlite_sha256=effective_sqlite_sha)
                 if require_production_training_rows
-                else SQLiteHistoricalPredictor.from_fixture(resolved)
+                else SQLiteHistoricalPredictor.from_fixture(resolved, expected_sqlite_sha256=effective_sqlite_sha)
             )
         except Exception as exc:  # noqa: BLE001 - FileNotFoundError, ValueError, sqlite3.DatabaseError
             raise ModelUnavailable(f"Failed to load SQLite H4 artifact from {resolved}: {exc}") from exc
@@ -192,6 +227,7 @@ class TrainedModelEngine(PredictionEngine):
         config_name: str = APPROVED_CONFIG_NAME,
         require_production_training_rows: bool = True,
         expected_model_identity: str | None = APPROVED_MODEL_IDENTITY,
+        expected_sqlite_sha256: str | None = None,
         metadata: ModelMetadata | None = None,
         predictor: Any | None = None,
     ):
@@ -202,6 +238,7 @@ class TrainedModelEngine(PredictionEngine):
         self.config_name = config_name
         self.require_production_training_rows = require_production_training_rows
         self.expected_model_identity = expected_model_identity if require_production_training_rows else None
+        self.expected_sqlite_sha256 = expected_sqlite_sha256
         self._metadata = metadata
         self._predictor = predictor
 
@@ -222,6 +259,7 @@ class TrainedModelEngine(PredictionEngine):
             self.model_path,
             require_production_training_rows=self.require_production_training_rows,
             expected_model_identity=self.expected_model_identity,
+            expected_sqlite_sha256=self.expected_sqlite_sha256,
         )
         return self._predictor
 
@@ -321,10 +359,12 @@ class TrainedModelEngine(PredictionEngine):
 
         version = self.model_version_label(predictor)
         identity = getattr(predictor, "model_identity", None)
+        sqlite_sha = getattr(predictor, "sqlite_sha256", None)
+        sha_note = f", sqlite_sha256={sqlite_sha}" if sqlite_sha else ""
         header_diag = (
             f"Model {self.config_name} (backend={type(predictor).__name__}, variant={self.variant}, "
             f"min_support={self.min_support}, k={self.k:g}, contract={APPROVED_CONTRACT_VERSION}, "
-            f"release={APPROVED_DATASET_RELEASE}, identity={identity})."
+            f"release={APPROVED_DATASET_RELEASE}, identity={identity}{sha_note})."
         )
         return EngineResult(
             method=self.method,

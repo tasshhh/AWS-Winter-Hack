@@ -30,7 +30,7 @@ from app.config import Settings
 from app.deps import build_services
 from app.engine import APPROVED_MODEL_IDENTITY, PredictionContext, TrainedModelEngine, clear_predictor_cache
 from app.errors import ModelUnavailable
-from app.h4_sqlite import SQLiteHistoricalPredictor
+from app.h4_sqlite import APPROVED_SQLITE_SHA256, SQLiteHistoricalPredictor
 from app.main import create_app
 from app.monitor import run_monitor
 from app.providers.base import Provenance, RunStatus, Sourced
@@ -173,6 +173,160 @@ class TestSyntheticSQLiteH4:
                                   current_arrival_delay_min=10.0)
             )
 
+    def test_sqlite_full_file_integrity_rejects_lookup_tampering_even_with_intact_manifest(self, tmp_path, monkeypatch):
+        """Regression suite for the audit finding: modifying lookup data while keeping meta/manifest intact MUST fail."""
+        pq_dir = _write_synthetic_h4_fixture(
+            tmp_path / "integrity_pq",
+            l1_rows=[("12004", "GZB", "CNB", 1, 10, 10, 12.5, 12.5, 8.0, 16.0)],
+            l2_rows=[("12004", "GZB", "CNB", 15, 15, 11.0, 11.0, 7.0, 15.0)],
+            l3_rows=[("GZB", "CNB", 1, 20, 20, 9.0, 9.0, 5.0, 13.0)],
+            l4_rows=[("SHT", 4, 1, 25, 25, 6.0, 6.0, 2.0, 10.0)],
+            l5_rows=[(4, 1, 50, 50, 3.0, 3.0, 0.0, 6.0)],
+            training_rows=3_108_366,
+        )
+        base_sqlite = tmp_path / "approved_synth.sqlite"
+        conv = convert_h4_artifacts_to_sqlite(
+            pq_dir,
+            base_sqlite,
+            require_production_training_rows=False,
+            expected_model_identity=None,
+        )
+        good_sqlite_sha = conv["sqlite_sha256"]
+        good_manifest_sha = conv["model_identity"]
+
+        # Companion .sha256 sidecar is written separately from the SQLite database
+        sidecar = Path(conv["sha256_sidecar_path"])
+        assert sidecar.is_file()
+        assert sidecar.read_text(encoding="utf-8").strip() == f"{good_sqlite_sha}  {base_sqlite.name}"
+
+        reg = Registry.from_files()
+        st = RunStatus("12004", D, "GZB", _at(6, 50), 14.0, _at(6, 51), arrival_delay_min=8.0, delay_basis="departure")
+        req_body = {
+            "train_number": "12004", "origin_date": "2026-12-18",
+            "boarding_station": "NDLS", "destination_station": "CNB",
+        }
+
+        def make_client(model_file: Path, *, expected_sha: str, expected_manifest: str, label: str):
+            clear_predictor_cache()
+            eng = TrainedModelEngine(
+                str(model_file),
+                require_production_training_rows=True,
+                expected_model_identity=expected_manifest,
+                expected_sqlite_sha256=expected_sha,
+            )
+            services = build_services(
+                Settings(data_mode="live_ml", model_path=str(model_file), cache_dir=str(tmp_path / f"c_{label}")),
+                registry=reg, rail=_StaticRail(st), engine=eng, clock=lambda: _at(6, 53),
+            )
+            return TestClient(create_app(services))
+
+        # 1. Correct artifact accepted
+        c_ok = make_client(base_sqlite, expected_sha=good_sqlite_sha, expected_manifest=good_manifest_sha, label="ok")
+        assert c_ok.get("/health").json()["model_available"] is True
+        r_ok = c_ok.post("/api/v1/predictions", json=req_body).json()
+        assert r_ok["debug"]["prediction_method"] == "trained_model"
+        assert r_ok["debug"]["effective_mode"] == "live_ml"
+
+        def clone_and_mutate(name: str, sql: str) -> Path:
+            dest = tmp_path / name
+            dest.write_bytes(base_sqlite.read_bytes())
+            con = sqlite3.connect(dest)
+            con.execute(sql)
+            con.commit()
+            con.close()
+            return dest
+
+        # 2. Modified median_change (embedded manifest untouched!) -> REJECTED
+        tampered_median = clone_and_mutate(
+            "tampered_median.sqlite",
+            "UPDATE L1 SET median_change = 999.0 WHERE train_no = '12004'",
+        )
+        # 3. Modified journey_count (embedded manifest untouched!) -> REJECTED
+        tampered_jc = clone_and_mutate(
+            "tampered_jc.sqlite",
+            "UPDATE L1 SET journey_count = 999 WHERE train_no = '12004'",
+        )
+        # 4. Deleted lookup row (embedded manifest untouched!) -> REJECTED
+        deleted_row = clone_and_mutate(
+            "deleted_row.sqlite",
+            "DELETE FROM L1 WHERE train_no = '12004'",
+        )
+        # 5. Corrupted SQLite file bytes -> REJECTED
+        corrupted = tmp_path / "corrupted_bytes.sqlite"
+        raw = bytearray(base_sqlite.read_bytes())
+        raw[-1] ^= 0xFF
+        corrupted.write_bytes(bytes(raw))
+
+        # 6. Missing artifact -> REJECTED
+        missing = tmp_path / "does_not_exist.sqlite"
+
+        rejected_cases = [
+            ("missing", missing, good_sqlite_sha, good_manifest_sha),
+            ("modified_median_change", tampered_median, good_sqlite_sha, good_manifest_sha),
+            ("modified_journey_count", tampered_jc, good_sqlite_sha, good_manifest_sha),
+            ("deleted_lookup_row", deleted_row, good_sqlite_sha, good_manifest_sha),
+            ("corrupted_sqlite", corrupted, good_sqlite_sha, good_manifest_sha),
+            # 7. Incorrect expected checksum -> REJECTED
+            ("wrong_expected_sha256", base_sqlite, "a" * 64, good_manifest_sha),
+            ("malformed_expected_sha256", base_sqlite, "not-a-hex-sha", good_manifest_sha),
+            # 8. Incorrect canonical manifest identity -> REJECTED
+            ("wrong_canonical_manifest", base_sqlite, good_sqlite_sha, "b" * 64),
+        ]
+
+        for label, path, exp_sha, exp_manifest in rejected_cases:
+            c = make_client(path, expected_sha=exp_sha, expected_manifest=exp_manifest, label=label)
+            # /health must NEVER report model_available=true for a rejected artifact
+            assert c.get("/health").json()["model_available"] is False, f"{label} wrongly reported available"
+            # Failed verification safely falls back to carry-forward baseline (departure delay 14.0) silently
+            resp = c.post("/api/v1/predictions", json=req_body).json()
+            assert resp["debug"]["prediction_method"] == "baseline_carry_forward", label
+            assert resp["debug"]["effective_mode"] == "live_baseline", label
+            assert resp["debug"]["prediction_fallback_reason"], label
+            assert resp["destination"]["predicted_delay_minutes"] == 14.0, label
+            assert resp["destination"]["model_arrival"] is None, label
+            assert not any("sha" in w.lower() or "model" in w.lower() or "sqlite" in w.lower() for w in resp["warnings"])
+
+        # 9. Defense-in-depth: even if expected_sqlite_sha256 were updated to deleted_row's own hash,
+        # the manifest table row-count check still rejects deleted_row!
+        from app.h4_sqlite import sha256_file as _sha256
+        with pytest.raises(ValueError, match="row count mismatch"):
+            SQLiteHistoricalPredictor(deleted_row, expected_sqlite_sha256=_sha256(deleted_row))
+
+        # 10. FOG_MODEL_SHA256 env override is honored and rejects mismatched artifacts
+        clear_predictor_cache()
+        monkeypatch.setenv("FOG_MODEL_SHA256", "c" * 64)
+        s_env = build_services(
+            Settings(data_mode="live_ml", model_path=str(base_sqlite), cache_dir=str(tmp_path / "c_env")),
+            registry=reg, rail=_StaticRail(st), clock=lambda: _at(6, 53),
+        )
+        c_env = TestClient(create_app(s_env))
+        assert c_env.get("/health").json()["model_available"] is False
+        r_env = c_env.post("/api/v1/predictions", json=req_body).json()
+        assert r_env["debug"]["prediction_method"] == "baseline_carry_forward"
+        assert "SHA-256 mismatch" in (r_env["debug"]["prediction_fallback_reason"] or "")
+
+        # 11. Production loader refuses None/empty expected_sqlite_sha256 (cannot bypass external hash)
+        with pytest.raises(ValueError, match="requires an external expected_sqlite_sha256"):
+            SQLiteHistoricalPredictor(base_sqlite, expected_sqlite_sha256=None)
+
+        # 12. Repeated predictions reuse the verified predictor and hash the file only ONCE
+        clear_predictor_cache()
+        monkeypatch.delenv("FOG_MODEL_SHA256", raising=False)
+        hash_calls = {"n": 0}
+        real_sha = _sha256
+
+        def counting_sha(p, *a, **kw):
+            hash_calls["n"] += 1
+            return real_sha(p, *a, **kw)
+
+        with mock.patch("app.h4_sqlite.sha256_file", counting_sha):
+            c_cached = make_client(base_sqlite, expected_sha=good_sqlite_sha, expected_manifest=good_manifest_sha, label="cached")
+            assert c_cached.get("/health").json()["model_available"] is True
+            for _ in range(5):
+                r = c_cached.post("/api/v1/predictions", json=req_body).json()
+                assert r["debug"]["prediction_method"] == "trained_model"
+        assert hash_calls["n"] == 1
+
 
 # =============================================================================
 # 2. Genuine frozen-artifact SQLite backend integration tests
@@ -186,8 +340,14 @@ class TestGenuineFrozenSQLiteH4:
     @classmethod
     def compiled_sqlite_path(cls, tmp_path_factory) -> Path:
         out = tmp_path_factory.mktemp("h4_sqlite_prod") / "h4_v1.sqlite"
-        meta = convert_h4_artifacts_to_sqlite(FROZEN_H4_DIR, out)
+        meta = convert_h4_artifacts_to_sqlite(
+            FROZEN_H4_DIR, out, expected_sqlite_sha256=APPROVED_SQLITE_SHA256
+        )
         assert meta["model_identity"] == APPROVED_MODEL_IDENTITY
+        assert meta["sqlite_sha256"] == APPROVED_SQLITE_SHA256
+        sidecar = Path(meta["sha256_sidecar_path"])
+        assert sidecar.is_file()
+        assert sidecar.read_text(encoding="utf-8").strip() == f"{APPROVED_SQLITE_SHA256}  {out.name}"
         return out
 
     def test_backend_sqlite_matches_backend_canonical_for_12003_and_12004_multidest(
@@ -283,6 +443,42 @@ class TestGenuineFrozenSQLiteH4:
         )
         assert out["debug"]["prediction_method"] == "trained_model"
         assert out["debug"]["model_version"] == f"H4_s1_k10:{APPROVED_MODEL_IDENTITY[:12]}"
+
+    def test_genuine_sqlite_rejects_lookup_tampering_and_reuses_verified_hash(
+        self, compiled_sqlite_path: Path, tmp_path: Path
+    ):
+        clear_predictor_cache()
+        raw = json.loads((FIXTURES / "railradar_live_12003_inprogress_20261218.json").read_text("utf-8"))
+        st = parse_live_status(raw, "12003", D)
+        clock_now = st.as_of + dt.timedelta(minutes=2)
+        req_body = {
+            "train_number": "12003", "origin_date": "2026-12-18",
+            "boarding_station": "LJN", "destination_station": "GZB",
+        }
+
+        # Tamper a single L1 median_change inside a copy of the genuine production SQLite while keeping meta intact
+        tampered = tmp_path / "h4_v1_tampered.sqlite"
+        tampered.write_bytes(compiled_sqlite_path.read_bytes())
+        con = sqlite3.connect(tampered)
+        con.execute(
+            "UPDATE L1 SET median_change = median_change + 50.0 "
+            "WHERE train_no='12003' AND current_station_code='ALJN' AND destination_station_code='GZB'"
+        )
+        assert con.total_changes >= 1
+        con.commit()
+        con.close()
+
+        s_bad = build_services(
+            Settings(data_mode="live_ml", model_path=str(tampered), cache_dir=str(tmp_path / "c_bad")),
+            registry=Registry.from_files(), rail=_StaticRail(st), clock=lambda: clock_now,
+        )
+        c_bad = TestClient(create_app(s_bad))
+        assert c_bad.get("/health").json()["model_available"] is False
+        r_bad = c_bad.post("/api/v1/predictions", json=req_body).json()
+        assert r_bad["debug"]["prediction_method"] == "baseline_carry_forward"
+        assert r_bad["debug"]["effective_mode"] == "live_baseline"
+        assert "SQLite artifact SHA-256 mismatch" in (r_bad["debug"]["prediction_fallback_reason"] or "")
+        assert r_bad["destination"]["predicted_delay_minutes"] == 26.0  # carry-forward baseline
 
     def test_sqlite_serving_requires_zero_numpy_pandas_pyarrow_imports(self, compiled_sqlite_path: Path):
         # Verify in a clean subprocess that importing & serving via TrainedModelEngine + SQLite

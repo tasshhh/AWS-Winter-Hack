@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from bisect import bisect_right
 import hashlib
+import hmac
 import json
 import math
 from pathlib import Path
@@ -23,6 +24,11 @@ RELEASE_NAME = "V2.2"
 TRAINING_SPLIT = "train"
 EXPECTED_TRAINING_ROWS = 3_108_366
 SCHEMA_FORMAT = "h4_sqlite_v1"
+
+# Trusted external checksums for the approved V2.2 H4_s1_k10 artifacts.
+# Never rely solely on metadata stored inside the SQLite file itself.
+APPROVED_MANIFEST_SHA256 = "fe262467bc763770b7e58019a7baf91f545353b569346d51021af1b66d170428"
+APPROVED_SQLITE_SHA256 = "df9dd2f3f712243752e7ee295acec4909161be3c49659389fb88d57a0078c96a"
 
 DELAY_EDGES: tuple[float, ...] = (0.0, 15.0, 30.0, 60.0, 120.0, 240.0)
 DURATION_EDGES: tuple[float, ...] = (30.0, 60.0, 120.0, 240.0, 480.0)
@@ -200,34 +206,100 @@ def _validate_k(k: Any) -> float:
     return val
 
 
+def sha256_file(path: Path, chunk_size: int = 1 << 20) -> str:
+    """Compute lowercase hexadecimal SHA-256 digest of a file's raw bytes."""
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        while chunk := fh.read(chunk_size):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def normalize_expected_sha256(value: str | None, *, label: str = "expected_sqlite_sha256") -> str:
+    """Validate and normalize a 64-character lowercase hex SHA-256 digest."""
+    if not isinstance(value, str):
+        raise ValueError(f"{label} must be a 64-character hex SHA-256 string, got {type(value).__name__}.")
+    cleaned = value.strip().lower()
+    if len(cleaned) != 64:
+        raise ValueError(f"{label} must be a 64-character hex SHA-256 string, got length {len(cleaned)}.")
+    try:
+        int(cleaned, 16)
+    except ValueError as exc:
+        raise ValueError(f"{label} is not valid hexadecimal: {value!r}") from exc
+    return cleaned
+
+
 class SQLiteHistoricalPredictor:
-    """Read-only SQLite H4 predictor compatible with `HistoricalPredictor.predict_one`."""
+    """Read-only SQLite H4 predictor compatible with `HistoricalPredictor.predict_one`.
+
+    In production mode (`require_production_training_rows=True`), verifies the complete
+    SQLite file's raw bytes against an external trusted SHA-256 (`expected_sqlite_sha256`,
+    defaulting to `APPROVED_SQLITE_SHA256`) BEFORE opening the database, then verifies
+    the embedded canonical manifest and lookup table schemas/row counts.
+    """
 
     def __init__(
         self,
         sqlite_path: str | Path,
         *,
         require_production_training_rows: bool = True,
+        expected_sqlite_sha256: str | None = APPROVED_SQLITE_SHA256,
     ) -> None:
         self._sqlite_path = Path(sqlite_path).resolve()
         if not self._sqlite_path.is_file():
             raise FileNotFoundError(f"SQLite H4 model artifact not found: {self._sqlite_path}")
         self._require_production_training_rows = bool(require_production_training_rows)
+
+        # Verify full SQLite file bytes against an external trusted SHA-256 before opening SQLite.
+        self._sqlite_sha256 = sha256_file(self._sqlite_path)
+        if self._require_production_training_rows:
+            if not expected_sqlite_sha256:
+                raise ValueError(
+                    "Production SQLite H4 loading requires an external expected_sqlite_sha256 "
+                    "(never trust checksums stored only inside the database)."
+                )
+            expected_clean = normalize_expected_sha256(expected_sqlite_sha256, label="expected_sqlite_sha256")
+            if not hmac.compare_digest(self._sqlite_sha256, expected_clean):
+                raise ValueError(
+                    f"SQLite artifact SHA-256 mismatch for {self._sqlite_path.name}: "
+                    f"expected {expected_clean}, got {self._sqlite_sha256}."
+                )
+        elif expected_sqlite_sha256 is not None:
+            expected_clean = normalize_expected_sha256(expected_sqlite_sha256, label="expected_sqlite_sha256")
+            if not hmac.compare_digest(self._sqlite_sha256, expected_clean):
+                raise ValueError(
+                    f"SQLite artifact SHA-256 mismatch for {self._sqlite_path.name}: "
+                    f"expected {expected_clean}, got {self._sqlite_sha256}."
+                )
+
         self._uri = f"file:{self._sqlite_path.as_posix()}?mode=ro"
         self._local = threading.local()
         self._connections: list[sqlite3.Connection] = []
         self._conn_lock = threading.Lock()
 
-        con = self._get_connection()
-        self._model_sha256, self._manifest = self._load_and_validate_metadata(con)
-        self._delay_edges: tuple[float, ...] = tuple(float(x) for x in self._manifest["delay_edges"])
-        self._duration_edges: tuple[float, ...] = tuple(float(x) for x in self._manifest["duration_edges"])
-        self._validate_tables_exist(con)
+        try:
+            con = self._get_connection()
+            self._model_sha256, self._manifest = self._load_and_validate_metadata(con)
+            self._delay_edges: tuple[float, ...] = tuple(float(x) for x in self._manifest["delay_edges"])
+            self._duration_edges: tuple[float, ...] = tuple(float(x) for x in self._manifest["duration_edges"])
+            self._validate_tables_exist(con)
+        except Exception:
+            self.close()
+            raise
 
     @classmethod
-    def from_fixture(cls, sqlite_path: str | Path) -> "SQLiteHistoricalPredictor":
-        """Load a synthetic SQLite fixture (skips the 3,108,366 production training-row gate)."""
-        return cls(sqlite_path=sqlite_path, require_production_training_rows=False)
+    def from_fixture(
+        cls,
+        sqlite_path: str | Path,
+        *,
+        expected_sqlite_sha256: str | None = None,
+    ) -> "SQLiteHistoricalPredictor":
+        """Load a synthetic SQLite fixture (skips the 3,108,366 row gate; optional expected_sqlite_sha256)."""
+        return cls(
+            sqlite_path=sqlite_path,
+            require_production_training_rows=False,
+            expected_sqlite_sha256=expected_sqlite_sha256,
+        )
 
     def _get_connection(self) -> sqlite3.Connection:
         con = getattr(self._local, "con", None)
@@ -255,6 +327,11 @@ class SQLiteHistoricalPredictor:
     @property
     def sqlite_path(self) -> Path:
         return self._sqlite_path
+
+    @property
+    def sqlite_sha256(self) -> str:
+        """SHA-256 hex digest of the complete verified SQLite artifact file."""
+        return self._sqlite_sha256
 
     @property
     def model_identity(self) -> str:
@@ -345,6 +422,7 @@ class SQLiteHistoricalPredictor:
         if missing:
             raise ValueError(f"SQLite artifact missing required lookup tables: {missing}")
 
+        files_meta = self._manifest.get("files") or {}
         for level in LEVELS:
             cols = [row[1] for row in con.execute(f"PRAGMA table_info({level})").fetchall()]
             expected_cols = [*KEYS[level], "journey_count", "median_change"]
@@ -352,6 +430,14 @@ class SQLiteHistoricalPredictor:
                 raise ValueError(
                     f"SQLite table {level} columns mismatch: expected prefix {expected_cols}, got {cols}"
                 )
+            expected_rows = (files_meta.get(level) or {}).get("rows")
+            if isinstance(expected_rows, int) and not isinstance(expected_rows, bool):
+                actual_rows = int(con.execute(f"SELECT COUNT(*) FROM {level}").fetchone()[0])
+                if actual_rows != expected_rows:
+                    raise ValueError(
+                        f"SQLite table {level} row count mismatch: manifest declares {expected_rows}, "
+                        f"table contains {actual_rows}."
+                    )
 
     def predict_one(
         self,
