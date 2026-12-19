@@ -1,8 +1,12 @@
 """Orchestrates one prediction request. Pure of HTTP concerns; routes only call `predict_journey`."""
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
+import logging
 from typing import Optional
+
+from . import budget
 
 from .connection_estimator import estimate_departure
 from .deps import Services
@@ -18,6 +22,9 @@ from .schemas import (
     UnsupportedReason, WeatherOut, WeatherPointOut,
 )
 from .timeutil import ist_datetime, ist_from_parts, minutes_between, to_ist
+
+
+log = logging.getLogger("fogmode.service")
 
 
 def _ref(services: Services, code: str) -> StationRef:
@@ -91,7 +98,13 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
         started = req.tracking_started_at or services.clock()
         replay = ReplayHint(max(0, int(minutes_between(services.clock(), to_ist(started)))), anchor)
 
-    status = await services.rail.get_run_status(train.number, origin_date, replay)  # may raise AppError
+    try:
+        status = await asyncio.wait_for(  # may raise AppError
+            services.rail.get_run_status(train.number, origin_date, replay),
+            budget.allowance(settings.primary_budget_s, reserve_s=3.0))
+    except asyncio.TimeoutError:
+        raise ProviderUnavailable("The railway provider did not answer within the request time budget.",
+                                  code="provider_timeout") from None
     run = status.value
     last_idx = train.index_of(run.last_station_code)
     if last_idx is None:
@@ -258,7 +271,8 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
         # Only the next stop and the destination: weather for every remaining stop would spend many calls per request.
         codes = list(dict.fromkeys([train.stops[last_idx + 1].code, train.stops[d_idx].code]))
         try:
-            w = await services.weather.get_weather(codes)
+            w = await asyncio.wait_for(services.weather.get_weather(codes),
+                                       budget.allowance(settings.weather_budget_s, reserve_s=2.0))
             weather_out = WeatherOut(
                 source=_source(w.provenance),
                 points=[
@@ -274,6 +288,13 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
         except AppError as exc:
             warnings.append("Weather information is not available right now.")
             diag.append(f"Weather lookup failed: {exc.message}")
+        except asyncio.TimeoutError:
+            warnings.append("Weather information is not available right now.")
+            diag.append("Weather lookup skipped or cut short by the request time budget.")
+        except Exception:  # noqa: BLE001 - weather is optional: it must never destroy a valid railway prediction
+            log.exception("weather lookup failed unexpectedly")
+            warnings.append("Weather information is not available right now.")
+            diag.append("Weather lookup failed unexpectedly.")
 
     # ---- commitment
     commitment_out, alerts_out = None, AlertsOut()

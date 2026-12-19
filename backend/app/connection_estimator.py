@@ -21,8 +21,11 @@ Passenger-facing warnings are returned separately from internal diagnostics.
 """
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 from typing import Optional
+
+from . import budget
 
 from .deps import Services
 from .engine import PredictionContext
@@ -139,7 +142,15 @@ async def _estimate(
 
     origin = _origin_date(train, code, entered)
     try:
-        status_res = await services.rail.get_run_status(conn_train, origin)
+        allowed = budget.allowance(s.connection_budget_s, reserve_s=2.0)
+        if allowed <= 0.05:
+            raise asyncio.TimeoutError  # no time left in the request budget: keep the passenger-entered time
+        status_res = await asyncio.wait_for(services.rail.get_run_status(conn_train, origin), allowed)
+    except asyncio.TimeoutError:
+        out.live_check = "unavailable"
+        out.live_estimate_note = "Live information for the connecting train is unavailable; using the departure time you entered."
+        diag.append("Connecting train lookup skipped or cut short by the request time budget.")
+        return out, _passenger_warnings(out, entered, "unavailable", None, None), diag
     except AppError as exc:
         out.live_check = "unavailable"
         out.live_estimate_note = "Live information for the connecting train is unavailable; using the departure time you entered."
