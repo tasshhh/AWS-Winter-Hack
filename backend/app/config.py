@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+DATA_MODES = ("fixture", "live_baseline", "live_ml")
+
+
+def _load_env_file(path: Path) -> dict[str, str]:
+    values: dict[str, str] = {}
+    if not path.is_file():
+        return values
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, sep, value = line.partition("=")
+        if sep:
+            values[name.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
+@dataclass(frozen=True)
+class Settings:
+    data_mode: str = "fixture"
+    railradar_api_key: str = field(default="", repr=False)
+    openweather_api_key: str = field(default="", repr=False)
+    monthly_quota: int = 500
+    # Self-imposed monthly cap for weather requests (separate from the railway quota). Cached 30 min per station.
+    weather_monthly_cap: int = 5000
+    weather_ttl_s: int = 1800
+    quota_reserve: int = 150
+    quota_mode: str = "development"
+    # The provider's billing period starts on this day of the month (account owner's final statement: 17th).
+    # Usage already consumed in the period starting `quota_seed_period` before our counter existed.
+    quota_reset_day: int = 17
+    quota_seed_used: int = 0  # deployment default (6) comes from the environment; see .env.example
+    quota_seed_period: str = ""
+    cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+    model_path: str = ""
+    provisional_sigma_min: float = 30.0
+    demo_probabilities: bool = True
+    cache_dir: str = ".cache"
+    status_ttl_s: int = 300
+    schedule_ttl_s: int = 86400
+    connection_window_min: int = 180  # live-monitor a connecting train only this long before departure
+    alert_margin_step_min: float = 15.0  # heuristic-only dedup: re-alert on this margin change
+    # Storage: "memory" (local development) or "dynamodb" (AWS). The table must already exist.
+    storage: str = "memory"
+    dynamodb_table: str = ""
+    aws_region: str = "ap-south-1"
+    # Scheduled-halt-duration departure approximation is unvalidated; keep off until the model team signs off.
+    dwell_approximation_validated: bool = False
+    # Observation freshness: provider's own last-update timestamp, not our fetch time.
+    observation_max_age_min: int = 30
+    future_tolerance_min: int = 5
+    # Tracking: after the primary train arrives but the connection is still uncertain, keep monitoring for
+    # at most this long (measured from the later of the arrival and the connecting departure time).
+    monitor_window_min: int = 60
+    # A retry of "start tracking" whose first attempt is still running waits up to this long for it to finish.
+    idempotency_wait_s: float = 25.0
+
+    def __post_init__(self):
+        # Simulated probabilities exist only in fixture mode, whatever the flag says.
+        if self.demo_probabilities and self.data_mode != "fixture":
+            object.__setattr__(self, "demo_probabilities", False)
+
+    @classmethod
+    def from_env(cls, env_file: Path | None = None) -> "Settings":
+        file_values = _load_env_file(env_file or Path(__file__).resolve().parents[1] / ".env")
+
+        def get(name: str, default: str = "") -> str:
+            return os.environ.get(name, file_values.get(name, default)).strip()
+
+        mode = get("FOG_DATA_MODE", "fixture") or "fixture"
+        if mode not in DATA_MODES:
+            raise ValueError(f"FOG_DATA_MODE must be one of {DATA_MODES}")
+        demo_flag = get("FOG_DEMO_PROBABILITIES")
+        demo = (mode == "fixture") if demo_flag == "" else demo_flag.lower() in ("1", "true", "yes")
+        origins = tuple(
+            o.strip()
+            for o in get("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+            if o.strip()
+        )
+        storage = get("FOG_STORAGE", "memory") or "memory"
+        if storage not in ("memory", "dynamodb"):
+            raise ValueError("FOG_STORAGE must be 'memory' or 'dynamodb'")
+        if storage == "dynamodb" and not get("FOG_DYNAMODB_TABLE"):
+            raise ValueError("FOG_DYNAMODB_TABLE is required when FOG_STORAGE=dynamodb")
+        return cls(
+            storage=storage,
+            dynamodb_table=get("FOG_DYNAMODB_TABLE"),
+            aws_region=get("AWS_REGION", get("AWS_DEFAULT_REGION", "ap-south-1")) or "ap-south-1",
+            data_mode=mode,
+            railradar_api_key=get("RAILRADAR_API_KEY"),
+            openweather_api_key=get("OPENWEATHER_API_KEY"),
+            monthly_quota=int(get("RAIL_MONTHLY_QUOTA", "500")),
+            weather_monthly_cap=int(get("WEATHER_MONTHLY_CAP", "5000")),
+            weather_ttl_s=int(get("WEATHER_TTL_S", "1800")),
+            quota_reserve=int(get("RAIL_QUOTA_RESERVE", "150")),
+            quota_mode=get("FOG_QUOTA_MODE", "development"),
+            quota_reset_day=int(get("RAIL_QUOTA_RESET_DAY", "17")),
+            quota_seed_used=int(get("RAIL_QUOTA_SEED_USED", "6")),
+            quota_seed_period=get("RAIL_QUOTA_SEED_PERIOD", "2026-12-17"),
+            cors_origins=origins,
+            model_path=get("FOG_MODEL_PATH"),
+            provisional_sigma_min=float(get("FOG_PROVISIONAL_SIGMA_MIN", "30")),
+            demo_probabilities=demo,
+            cache_dir=get("FOG_CACHE_DIR", ".cache"),
+            connection_window_min=int(get("FOG_CONNECTION_WINDOW_MIN", "180")),
+            alert_margin_step_min=float(get("FOG_ALERT_MARGIN_STEP_MIN", "15")),
+            dwell_approximation_validated=get("FOG_DWELL_APPROX_VALIDATED").lower() in ("1", "true", "yes"),
+            observation_max_age_min=int(get("FOG_OBSERVATION_MAX_AGE_MIN", "30")),
+            future_tolerance_min=int(get("FOG_FUTURE_TOLERANCE_MIN", "5")),
+            monitor_window_min=int(get("FOG_MONITOR_WINDOW_MIN", "60")),
+        )

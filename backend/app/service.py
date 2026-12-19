@@ -1,0 +1,454 @@
+"""Orchestrates one prediction request. Pure of HTTP concerns; routes only call `predict_journey`."""
+from __future__ import annotations
+
+import datetime as dt
+from typing import Optional
+
+from .connection_estimator import estimate_departure
+from .deps import Services
+from .engine import BaselineEngine, PredictionContext
+from .errors import AppError, ModelUnavailable, ProviderUnavailable
+from .freshness import check_observation
+from .providers.base import Provenance, ReplayHint
+from .registry import Train
+from .risk import Notified, POLICY, level_for_margin, margin_cutoffs, miss_probability_pct
+from .schemas import (
+    AlertOut, AlertsOut, CommitmentOut, ConnectionOut, CurrentStatus, DebugInfo, DestinationOut,
+    PredictionRequest, PredictionResponse, SourceInfo, StationRef, StopPredictionOut, Thresholds,
+    UnsupportedReason, WeatherOut, WeatherPointOut,
+)
+from .timeutil import ist_datetime, ist_from_parts, minutes_between, to_ist
+
+
+def _ref(services: Services, code: str) -> StationRef:
+    return StationRef(code=code, name=services.registry.station_name(code) or code)
+
+
+def _source(p: Provenance, run=None, age: Optional[float] = None) -> SourceInfo:
+    return SourceInfo(
+        mode=p.mode, source=p.source, freshness=p.freshness,
+        fetched_at=p.fetched_at, expires_at=p.expires_at, warning=p.warning,
+        last_observation_at=run.as_of if (run is not None and p.mode == "live") else None,
+        observation_age_minutes=round(age, 1) if (age is not None and p.mode == "live") else None,
+    )
+
+
+def _unsupported(req, services: Services, code: str, message: str, train: Train | None = None):
+    return PredictionResponse(
+        supported=False,
+        unsupported_reason=UnsupportedReason(code=code, message=message),
+        train_number=req.train_number,
+        train_name=train.name if train else None,
+        generated_at=services.clock(),
+        data_mode=services.settings.data_mode,
+        warnings=[message],
+    )
+
+
+def resolve_dates(train: Train, boarding_idx: int, req) -> tuple[dt.date, dt.date]:
+    """Return (origin_date, boarding_date). Passengers board at the stop's departure time, so a stop whose\n    departure falls after midnight is on origin_date + offset (overnight runs)."""
+    offset = dt.timedelta(days=train.boarding_day_offset(boarding_idx))
+    if req.origin_date is not None:
+        return req.origin_date, req.origin_date + offset
+    return req.boarding_date - offset, req.boarding_date
+
+
+async def predict_journey(req: PredictionRequest, services: Services) -> PredictionResponse:
+    reg, settings = services.registry, services.settings
+    train = reg.get(req.train_number)
+    if train is None:
+        return _unsupported(req, services, "unsupported_train",
+                            f"Train {req.train_number} is not in the supported set.")
+    b_idx, d_idx = train.index_of(req.boarding_station), train.index_of(req.destination_station)
+    if b_idx is None or d_idx is None:
+        missing = req.boarding_station if b_idx is None else req.destination_station
+        return _unsupported(req, services, "station_not_on_route",
+                            f"Station {missing} is not on the route of train {train.number}.", train)
+    if d_idx <= b_idx:
+        return _unsupported(req, services, "invalid_direction",
+                            "Destination must come after the boarding station on this train's route.", train)
+    if train.stops[d_idx].coverage == "none":
+        # Decided BEFORE any provider request: the train is supported but this destination is outside our scope.
+        return _unsupported(req, services, "destination_not_covered",
+                            f"We do not provide predictions for {req.destination_station} on train {train.number}.", train)
+    origin_date, boarding_date = resolve_dates(train, b_idx, req)
+
+    warnings: list[str] = []  # passenger-facing: data freshness, unavailable estimates and demo labels only
+    diag: list[str] = []  # internal technical notes (methods, heuristics, model availability)
+    fixture = settings.data_mode == "fixture"
+
+    replay: Optional[ReplayHint] = None
+    if fixture:
+        anchor = min(d_idx - 1, max(b_idx, 1))
+        started = req.tracking_started_at or services.clock()
+        replay = ReplayHint(max(0, int(minutes_between(services.clock(), to_ist(started)))), anchor)
+
+    status = await services.rail.get_run_status(train.number, origin_date, replay)  # may raise AppError
+    run = status.value
+    last_idx = train.index_of(run.last_station_code)
+    if last_idx is None:
+        raise ProviderUnavailable("Provider reported a station that is not on this train's route.")
+    completed = last_idx >= d_idx
+
+    # Fixtures simulate their own clock; live data is judged against the real clock.
+    ref_now = run.as_of if fixture else services.clock()
+    age: Optional[float] = None
+    obs_stale = False
+    if not fixture:
+        age, obs_stale = check_observation(
+            run, ref_now, settings.observation_max_age_min, settings.future_tolerance_min, completed
+        )
+        if obs_stale:
+            warnings.append(f"Railway data was last updated {age:.0f} minutes ago; estimates may be out of date.")
+    rail_src = _source(status.provenance, run, age)
+    stale = status.provenance.freshness == "stale" or obs_stale
+    if status.provenance.warning:
+        warnings.append(status.provenance.warning)
+    if status.provenance.detail:
+        diag.append(status.provenance.detail)
+
+    dest_stop = train.stops[d_idx]
+    if fixture:
+        warnings.append("Demonstration data; not live railway information.")
+    if not train.verified_current_timetable:
+        if fixture:
+            warnings.append("Timetable is demonstration data, not a verified current schedule.")
+        else:
+            diag.append("Schedule is the railway provider's data for this run; not independently verified.")
+
+    halts = {h.code: h for h in run.halts}
+
+    def sched_at(i: int):
+        """Prefer the provider's schedule for this run and date; fall back to the registry."""
+        h = halts.get(train.stops[i].code)
+        if h is not None and (h.sched_arr or h.sched_dep):
+            return h.sched_arr or h.sched_dep
+        return ist_datetime(origin_date, train.stops[i].sched_min)
+
+    scheduled_dest = sched_at(d_idx)
+
+    predictions: list[StopPredictionOut] = []
+    method: Optional[str] = None
+    model_version: Optional[str] = None
+    unavailable: Optional[str] = None
+    fallback_reason: Optional[str] = None
+
+    if not completed:
+        future = [(i, train.stops[i]) for i in range(last_idx + 1, d_idx + 1)]
+        # The model may only predict (current station -> stop) pairs verified in the V2.2 coverage review.
+        # Every other stop that allows a prediction gets the labelled carry-forward baseline.
+        ml_stops = tuple((i, s) for i, s in future
+                         if s.coverage == "ml" and train.pair_supported(run.last_station_code, s.code))
+        base_stops = tuple((i, s) for i, s in future
+                           if s.coverage in ("ml", "baseline_only") and (i, s) not in ml_stops)
+        delays: dict[int, tuple[float, str]] = {}
+        engine = services.select_engine()
+        to_baseline = ml_stops + base_stops
+        # Observed live status (above) is always fetched before any model feature is built.
+        if engine.method == "trained_model" and ml_stops:
+            try:
+                ctx = PredictionContext(train, last_idx, run.delay_min, run.as_of, ml_stops,
+                                        current_arrival_delay_min=run.arrival_delay_min)
+                result = engine.predict(ctx)
+                method, model_version = result.method, result.model_version
+                delays.update({p.stop_index: (p.delay_min, result.method) for p in result.predictions})
+                to_baseline = base_stops
+            except ModelUnavailable as exc:
+                fallback_reason = exc.message  # internal only: the passenger just gets the baseline
+        if to_baseline:
+            res = BaselineEngine().predict(PredictionContext(train, last_idx, run.delay_min, run.as_of, to_baseline))
+            delays.update({p.stop_index: (p.delay_min, res.method) for p in res.predictions})
+            method = method or res.method
+        # Terminal without model coverage: carry the previous prediction, or the observed delay when
+        # the penultimate stop has already been observed. Observations always take precedence.
+        carry = run.delay_min
+        for i, s in future:
+            if i in delays:
+                carry = delays[i][0]
+            elif s.coverage == "terminal_carry_forward":
+                delays[i] = (carry, "terminal_carry_forward")
+        for i, s in future:
+            if i not in delays:
+                continue
+            d, basis = delays[i]
+            sched = sched_at(i)
+            arrival = sched + dt.timedelta(minutes=d)
+            overdue = arrival < ref_now  # a predicted time that has already passed is not an upcoming ETA
+            predictions.append(StopPredictionOut(
+                station=_ref(services, s.code), scheduled_arrival=sched,
+                predicted_arrival=None if overdue else arrival,
+                predicted_delay_minutes=None if overdue else round(d, 1),
+                state="overdue" if overdue else "upcoming", basis=basis,
+            ))
+        if d_idx not in delays:
+            unavailable = "No prediction is available for this destination (outside supported coverage)."
+
+    # ---- destination block
+    dest = DestinationOut(station=_ref(services, dest_stop.code), scheduled_arrival=scheduled_dest)
+    dh = halts.get(dest_stop.code)
+    if dh is not None and dh.provenance == "predicted" and dh.arr is not None and dh.arr >= ref_now and not completed:
+        dest.provider_estimated_arrival = dh.arr
+    actual_arrival: Optional[dt.datetime] = None
+    if completed:
+        # Actual *arrival* only: never substitute the departure time.
+        if dh is not None and dh.provenance == "observed" and dh.arr is not None:
+            actual_arrival = dest.actual_arrival = dh.arr
+            dest.prediction_status = "completed"
+        else:
+            dest.prediction_status = "unavailable"
+            dest.unavailable_reason = "The actual arrival at the destination was not reported by the railway."
+    else:
+        dest.carry_forward_arrival = scheduled_dest + dt.timedelta(minutes=run.delay_min)
+        final = next((p for p in predictions if p.station.code == dest_stop.code), None)
+        if final is not None and final.state == "upcoming":
+            dest.predicted_arrival = final.predicted_arrival
+            dest.predicted_delay_minutes = final.predicted_delay_minutes
+            if final.basis == "trained_model":
+                dest.model_arrival = final.predicted_arrival
+        elif final is not None:
+            dest.prediction_status = "overdue"
+            dest.unavailable_reason = "Train is overdue; updated estimate unavailable."
+            warnings.append(dest.unavailable_reason)
+        else:
+            dest.unavailable_reason = unavailable
+            dest.prediction_status = "unavailable"
+
+    # ---- weather
+    weather_out = None
+    if not completed:
+        codes = [train.stops[i].code for i in range(last_idx + 1, d_idx + 1)]
+        try:
+            w = await services.weather.get_weather(codes)
+            weather_out = WeatherOut(
+                source=_source(w.provenance),
+                points=[
+                    WeatherPointOut(station=_ref(services, p.station_code), sky=p.sky,
+                                    temperature_c=p.temperature_c, visibility_m=p.visibility_m)
+                    for p in w.value
+                ],
+            )
+            if w.provenance.warning:
+                warnings.append(w.provenance.warning)
+            if w.provenance.detail:
+                diag.append(w.provenance.detail)
+        except AppError as exc:
+            warnings.append("Weather information is not available right now.")
+            diag.append(f"Weather lookup failed: {exc.message}")
+
+    # ---- commitment
+    commitment_out, alerts_out = None, AlertsOut()
+    if req.commitment.type != "none":
+        commitment_out = await _assess_commitment(
+            req, services, dest.predicted_arrival, actual_arrival, completed, fallback_reason is not None,
+            warnings, diag, primary_reliable=not stale, primary_last_observed=run.last_reported_at,
+            primary_overdue=any(p.state == "overdue" and p.station.code == dest_stop.code for p in predictions),
+        )
+        alerts_out = _alerts(req, services, commitment_out)
+
+    effective = "live_baseline" if (settings.data_mode == "live_ml" and method != "trained_model") else settings.data_mode
+    return PredictionResponse(
+        supported=True,
+        train_number=train.number,
+        train_name=train.name,
+        journey_id=f"{train.number}-{origin_date.isoformat()}",
+        origin_date=origin_date,
+        boarding_date=boarding_date,
+        boarding_station=_ref(services, req.boarding_station),
+        destination_station=_ref(services, req.destination_station),
+        generated_at=services.clock(),
+        prediction_as_of=run.as_of,
+        data_mode=settings.data_mode,
+        journey_status="completed" if completed else "in_progress",
+        current=CurrentStatus(
+            last_station=_ref(services, run.last_station_code),
+            last_reported_at=run.last_reported_at,
+            delay_minutes=run.delay_min,
+            arrival_delay_minutes=run.arrival_delay_min,
+            departure_delay_minutes=run.departure_delay_min,
+            delay_basis=run.delay_basis,
+        ),
+        destination=dest,
+        predictions=predictions,
+        weather=weather_out,
+        railway_source=rail_src,
+        timetable={
+            "source": train.schedule_source,
+            "verified_current_timetable": train.verified_current_timetable,
+        },
+        commitment=commitment_out,
+        alerts=alerts_out,
+        stale=stale,
+        refresh_after_seconds=600,
+        warnings=list(dict.fromkeys(warnings)),
+        debug=DebugInfo(
+            prediction_method=method, prediction_fallback_reason=fallback_reason, model_version=model_version,
+            requested_mode=settings.data_mode, effective_mode=effective,
+            delay_basis=run.delay_basis, current_arrival_delay_minutes=run.arrival_delay_min,
+            observation_age_minutes=None if age is None else round(age, 1),
+            diagnostics=list(dict.fromkeys(diag)),
+        ),
+    )
+
+
+# Settled outcomes describe feasibility from the actual arrival; we never know whether the passenger boarded.
+#   feasible   - arrived by the latest safe time (does NOT confirm the passenger boarded / attended)
+#   infeasible - arrived after the latest safe time (inside the buffer), but before the connecting train left
+#   missed     - connections only: the connecting train had already left before the primary train arrived
+ADVICE = {
+    ("critical", "any"): "Consider a backup plan now.",
+    ("warning", "any"): "Keep an eye on the journey and prepare alternatives.",
+    ("normal", "any"): "Your commitment is currently below the warning threshold.",
+    ("feasible", "connection"): "Your train reached the station in time for the transfer. "
+                                "We cannot confirm that you boarded the connecting train.",
+    ("feasible", "personal"): "Your train reached the destination by your latest safe arrival time.",
+    ("infeasible", "connection"): "Your train reached the station after the latest safe transfer time. "
+                                  "The connecting train may still be at the station, so check its status.",
+    ("infeasible", "personal"): "Your train reached the destination after your latest safe arrival time.",
+    ("missed", "connection"): "The connecting train had already left before your train arrived. "
+                              "Look for the next available service.",
+}
+LABEL = {"critical": "Critical risk", "warning": "Early warning", "normal": "Risk eased",
+         "feasible": "Arrived in time", "infeasible": "Arrived late", "missed": "Connection left"}
+
+
+def _advice(level: str, kind: str) -> str:
+    return ADVICE.get((level, kind)) or ADVICE.get((level, "any"), "Risk cannot be assessed right now.")
+
+
+async def _assess_commitment(
+    req, services, predicted: Optional[dt.datetime], actual: Optional[dt.datetime], completed: bool,
+    fell_back: bool, warnings: list[str], diag: list[str], *, primary_reliable: bool,
+    primary_last_observed: dt.datetime, primary_overdue: bool,
+) -> CommitmentOut:
+    c = req.commitment
+    sigma = services.settings.provisional_sigma_min
+    priority = 5 if c.type == "connection" else c.priority
+    entered_by_passenger = ist_from_parts(c.date, c.time)
+    entered = entered_by_passenger  # replaced by a live estimate for connections when available
+    warn_pct, crit_pct = POLICY[priority]
+    cut = margin_cutoffs(priority, sigma)
+    thresholds = Thresholds(
+        warning_percent=warn_pct, critical_percent=crit_pct,
+        warning_margin_minutes=cut["warning_at_or_below_min"],
+        critical_margin_minutes=cut["critical_at_or_below_min"],
+    )
+    diag.append(
+        f"Risk levels are heuristic: deterministic margins derived from a provisional {sigma:g}-minute "
+        "spread, not a calibrated or validated model."
+    )
+
+    connection, dep = None, None
+    if c.type == "connection":
+        code = services.registry.resolve_station(c.connecting_station)
+        sched = services.connections.lookup(c.connecting_train, code, c.date) if code else None
+        dep, dep_warnings, dep_diag = await estimate_departure(
+            services, c.connecting_train, c.connecting_station, entered)
+        warnings.extend(dep_warnings)
+        diag.extend(dep_diag)
+        if sched is not None:
+            dep.scheduled, dep.scheduled_source, dep.scheduled_verified = sched.at, sched.source, True
+        connection = ConnectionOut(
+            train_number=c.connecting_train,
+            boarding_station=_ref(services, code) if code else None,
+            boarding_station_text=c.connecting_station.strip(),
+            departure=dep,
+        )
+        diag.append(f"Connection departure source: {dep.used_source}"
+                    + (f" ({dep.live_estimate_basis}); a single estimate with no uncertainty distribution."
+                       if dep.used_source == "live_estimate" else "."))
+        entered = dep.used  # the deadline follows the best available departure estimate
+    deadline = entered - dt.timedelta(minutes=c.buffer_minutes)
+    state = dep.departure_state if dep else None
+
+    out = CommitmentOut(
+        type=c.type, available=False, priority=priority,
+        commitment_time=entered_by_passenger, buffer_minutes=c.buffer_minutes, latest_safe_station_arrival=deadline,
+        risk_level="unknown", sigma_minutes=sigma, thresholds=thresholds,
+        advice=_advice("unknown", c.type), connection=connection,
+        connection_status={"departed": "departed", "unconfirmed": "unconfirmed"}.get(state, "pending")
+        if c.type == "connection" else None,
+        actual_arrival=actual,
+    )
+
+    # The railway says the connecting train should have left but has not confirmed it: do not guess.
+    if state == "unconfirmed":
+        out.unavailable_reason = ("The connecting train's departure could not be confirmed. "
+                                  "Check its status with the railway.")
+        return out
+
+    # The connecting train has been observed leaving: a settled outcome, but only on reliable evidence.
+    if state == "departed":
+        if actual is not None:  # the primary train's actual arrival is a fact
+            if actual <= deadline:
+                level = "feasible"
+            elif actual > entered:
+                level = "missed"  # the connecting train left before our train arrived
+            else:
+                level = "infeasible"  # arrived inside the buffer, before the train's actual departure time
+            out.margin_minutes = round(minutes_between(deadline, actual), 1)
+        elif not completed and primary_reliable and not primary_overdue and primary_last_observed > entered:
+            # Our train was actually OBSERVED (not merely re-fetched: the provider's lastUpdatedAt proves
+            # nothing) at a station after the connecting train left, and has still not reached the
+            # destination, so it must have arrived after the departure.
+            level = "missed"
+        else:
+            out.unavailable_reason = ("The connecting train has left, but we cannot yet tell whether your train "
+                                      "arrived before it did.")
+            diag.append("Outcome left unknown: primary arrival is neither observed nor provably after the "
+                        "connecting departure (stale, overdue or not yet reported).")
+            return out
+        out.available, out.risk_level = True, level
+        out.advice = _advice(level, c.type)
+        return out
+
+    if actual is not None:
+        margin = minutes_between(deadline, actual)
+        level = "feasible" if margin >= 0 else "infeasible"
+        out.available, out.risk_level, out.margin_minutes = True, level, round(margin, 1)
+        out.advice = _advice(level, c.type)
+        return out
+    if completed:
+        out.unavailable_reason = "The actual arrival at the destination was not reported by the railway."
+        return out
+
+    out.predicted_arrival = predicted
+    if predicted is None:
+        out.unavailable_reason = "No destination arrival estimate is available."
+        return out
+
+    margin = minutes_between(deadline, predicted)
+    out.available = True
+    out.margin_minutes = round(margin, 1)
+    out.risk_level = level_for_margin(margin, priority, sigma)
+    out.advice = _advice(out.risk_level, c.type)
+    # Demo probabilities are never shown when the requested prediction method fell back.
+    if services.settings.demo_probabilities and services.settings.data_mode == "fixture" and not fell_back:
+        out.miss_probability_percent = round(miss_probability_pct(margin, sigma))
+        out.probability_kind = "demo_simulated"
+        warnings.append("Miss probability is simulated demo data; not calibrated.")
+    return out
+
+def _alerts(req, services, assessed: CommitmentOut) -> AlertsOut:
+    if assessed.risk_level == "unknown":
+        # Nothing new to say, but the history already shown to the passenger must not vanish.
+        recent = services.alerts.history(req.session_id) if req.session_id else []
+        return AlertsOut(tracking_session=req.session_id, deduplicated=bool(req.session_id),
+                         recent=[AlertOut(level=a["level"], probability_percent=a["probability_percent"],
+                                          probability_kind=None, message=a["message"], at=a["at"]) for a in recent])
+    current = Notified(assessed.risk_level, assessed.miss_probability_percent, assessed.margin_minutes)
+    now = services.clock()
+    message = f"{LABEL.get(assessed.risk_level, assessed.risk_level.capitalize())}: {assessed.advice}"
+
+    def out(a: dict) -> AlertOut:
+        return AlertOut(level=a["level"], probability_percent=a["probability_percent"],
+                        probability_kind=assessed.probability_kind, message=a["message"], at=a["at"])
+
+    if req.session_id:
+        new, recent = services.alerts.evaluate(req.session_id, current, message, now)
+        return AlertsOut(tracking_session=req.session_id, deduplicated=True,
+                         new=[out(a) for a in new], recent=[out(a) for a in recent])
+    # Stateless request: alert on any elevated level, nothing to deduplicate against.
+    elevated = assessed.risk_level in ("warning", "critical", "infeasible", "missed")
+    new = [AlertOut(level=current.level, probability_percent=current.probability,
+                    probability_kind=assessed.probability_kind, message=message, at=now)] if elevated else []
+    return AlertsOut(new=new)
