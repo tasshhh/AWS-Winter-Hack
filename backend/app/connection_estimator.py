@@ -213,9 +213,17 @@ async def _estimate(
     )
     if can_model:
         try:
-            ctx = PredictionContext(train, last_idx, status.delay_min, status.as_of,
-                                    ((stn_idx, train.stops[stn_idx]),),
-                                    current_arrival_delay_min=status.arrival_delay_min)
+            curr_halt = next((h for h in status.halts if h.code == status.last_station_code), None)
+            ctx = PredictionContext(
+                train,
+                last_idx,
+                status.delay_min,
+                status.as_of,
+                ((stn_idx, train.stops[stn_idx]),),
+                current_arrival_delay_min=status.arrival_delay_min,
+                current_scheduled_arrival=curr_halt.sched_arr if curr_halt else None,
+                candidate_scheduled_arrivals={stn_idx: halt.sched_arr},
+            )
             result = services.select_engine().predict(ctx)
             delay = next(p.delay_min for p in result.predictions if p.stop_index == stn_idx)
             arrival = halt.sched_arr + dt.timedelta(minutes=delay)
