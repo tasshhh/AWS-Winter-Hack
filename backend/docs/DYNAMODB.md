@@ -11,7 +11,7 @@ One table, `fogmode-state` (see `backend/infra/data.yaml`). Provisioned 10 RCU /
 | `QUOTA#<period start>` | `COUNT` | railway requests used in the billing period |
 | `TRACK#<id>` | `META` / `ALERTS` | tracking session and alert de-duplication state |
 | `ACTIVE` | `<id>` | index of live sessions for the 10-minute monitor |
-| `IDEM#<key>` | `K` | idempotency claim: `fingerprint`, `session_id`; one conditional write wins, TTL = session expiry |
+| `IDEM#<key>` | `K` | idempotency claim: `state` (creating/active/failed/stopped/finished), `session_id`, 90 s lease, request; TTL = session lifetime |
 
 Expiry is always checked in code. DynamoDB TTL deletion is lazy cleanup only.
 
@@ -29,6 +29,8 @@ Expiry is always checked in code. DynamoDB TTL deletion is lazy cleanup only.
 ## Tracking sessions
 
 The session item and its `ACTIVE` index row change together in single transactions: create (session must not exist), refresh (conditional on the session existing and being unexpired, so a refresh that raced with a delete or expiry cannot recreate it), and delete (session first, then index row and alerts). Index rows whose session is gone are skipped and cleaned in `list_active()`.
+
+Idempotent creation: `begin` is a conditional write (one attempt wins; a retry during a live lease gets `in_progress`); `confirm` is ONE transaction (claim creating->active only if this attempt still owns it + session item + ACTIVE row), so a session never exists unless it was registered, and a stale or failed attempt cannot delete or overwrite a retry's session; `stop`/`finish` is ONE transaction (claim -> stopped/finished + delete session + index row), so a delayed retry cannot restart a stopped journey.
 
 ## Quota
 

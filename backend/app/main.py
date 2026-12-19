@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -173,31 +174,101 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
         return await predict_journey(req, services)
 
     # ------------------------------------------------------------------ tracking
-    def _discard(session_id: str) -> None:
-        services.tracking.delete(session_id)
+    def _close(session_id: str, how: str) -> None:
+        """End a session. how: "stopped" (passenger), "finished" (backend), "drop" (never confirmed / failed
+        creation). stopped and finished are remembered against the Idempotency-Key so a delayed retry cannot
+        bring the session back."""
+        if how == "stopped":
+            services.tracking.stop(session_id)
+        elif how == "finished":
+            services.tracking.finish(session_id)
+        else:
+            services.tracking.delete(session_id)
         services.alerts.forget(session_id)
 
     def _state(record, assessment, new_session: bool = False, replayed: bool = False) -> TrackingState:
         monitoring = monitoring_state(assessment, services.settings, services.clock())
         if monitoring.state == "final":
-            _discard(record.session_id)  # a finished journey stops consuming railway quota
+            _close(record.session_id, "finished")  # a finished journey stops consuming railway quota
             monitoring.session_closed = True
         return TrackingState(session_id=record.session_id, created_at=record.created_at,
                              expires_at=record.expires_at, new_session=new_session, replayed=replayed,
                              monitoring=monitoring, assessment=assessment)
 
-    async def _finish_create(record) -> TrackingState:
+    def _unsupported_state(record, assessment) -> TrackingState:
+        return TrackingState(session_id=record.session_id, created_at=record.created_at,
+                             expires_at=record.expires_at, new_session=True, assessment=assessment,
+                             monitoring=MonitoringOut(state="final", reason="unsupported", session_closed=True))
+
+    async def _create_plain(record) -> TrackingState:
         try:
             assessment = await predict_journey(record.request, services)
         except BaseException:
-            _discard(record.session_id)  # a failed creation must never leave an active session behind
+            _close(record.session_id, "drop")  # a failed creation must never leave an active session behind
             raise
         if not assessment.supported:
-            _discard(record.session_id)
-            return TrackingState(session_id=record.session_id, created_at=record.created_at,
-                                 expires_at=record.expires_at, new_session=True, assessment=assessment,
-                                 monitoring=MonitoringOut(state="final", reason="unsupported", session_closed=True))
+            _close(record.session_id, "drop")
+            return _unsupported_state(record, assessment)
         return _state(record, assessment, new_session=True)
+
+    async def _create_keyed(key: str, fingerprint: str, request: PredictionRequest) -> TrackingState:
+        """The first attempt (or a takeover) for an Idempotency-Key. The session stays invisible until its first
+        assessment succeeded AND this attempt still owns the key; nothing here ever deletes a session that a
+        retry might be relying on."""
+        deadline = asyncio.get_running_loop().time() + services.settings.idempotency_wait_s
+        while True:
+            begun = services.tracking.begin(key, fingerprint, request)
+            if begun.kind == "conflict":
+                raise AppError("This Idempotency-Key was already used for a different request.",
+                               code="idempotency_key_conflict", status_code=409)
+            if begun.kind == "stopped":
+                raise AppError("Tracking for this request was stopped. Start a new journey with a new "
+                               "Idempotency-Key.", code="tracking_stopped", status_code=409)
+            if begun.kind == "finished":
+                done = await predict_journey(begun.request, services)
+                monitoring = monitoring_state(done, services.settings, services.clock())
+                if monitoring.state != "final":
+                    monitoring = MonitoringOut(state="final", reason="journey_completed")
+                monitoring.session_closed = True
+                now = services.clock()
+                return TrackingState(session_id=begun.session_id, created_at=now, expires_at=now, replayed=True,
+                                     monitoring=monitoring, assessment=done)
+            if begun.kind == "existing":
+                assessment = await predict_journey(begun.record.request, services)
+                return _state(begun.record, assessment, replayed=True)
+            if begun.kind == "in_progress":
+                # The first attempt is still running. Wait for it instead of starting a second session.
+                if asyncio.get_running_loop().time() >= deadline:
+                    raise AppError("The first attempt to start tracking is still in progress. Retry in a few "
+                                   "seconds with the same Idempotency-Key.", code="request_in_progress",
+                                   status_code=409)
+                await asyncio.sleep(0.25)
+                continue
+            record = begun.record  # created: this attempt owns the key
+            try:
+                assessment = await predict_journey(record.request, services)
+            except BaseException:
+                services.tracking.fail(key, record.session_id)
+                services.alerts.forget(record.session_id)
+                raise
+            if not assessment.supported:
+                services.tracking.fail(key, record.session_id)
+                services.alerts.forget(record.session_id)
+                return _unsupported_state(record, assessment)
+            try:
+                confirmed = services.tracking.confirm(key, record.session_id)
+            except BaseException:
+                # e.g. a database error while registering the session: it must not stay behind
+                services.tracking.fail(key, record.session_id)
+                services.tracking.delete(record.session_id)
+                services.alerts.forget(record.session_id)
+                raise
+            if confirmed:
+                return _state(record, assessment, new_session=True)
+            # Lost ownership while assessing (lease expired and a retry took over, or it was stopped meanwhile).
+            # Our session was never visible; drop its traces and report whatever the key says now.
+            services.alerts.forget(record.session_id)
+            services.tracking.delete(record.session_id)
 
     @app.post("/api/v1/tracking", response_model=TrackingState)
     async def tracking_create(
@@ -206,31 +277,10 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
         """Start tracking. With an `Idempotency-Key` header, a repeat of the same operation (for example after
         a lost response) returns the session the first attempt created instead of starting a second one."""
         key = _valid_key(idempotency_key)
-        record = services.tracking.create(PredictionRequest(**req.model_dump(mode="python")))
+        request = PredictionRequest(**req.model_dump(mode="python"))
         if key is None:
-            return await _finish_create(record)
-        fingerprint = _fingerprint(req)
-        for _ in range(4):
-            won, owner_id, owner_fp = services.tracking.claim_key(key, fingerprint, record.session_id,
-                                                                  record.expires_at)
-            if won:
-                return await _finish_create(record)
-            if owner_fp != fingerprint:
-                _discard(record.session_id)
-                raise AppError("This Idempotency-Key was already used for a different request.",
-                               code="idempotency_key_conflict", status_code=409)
-            existing = services.tracking.get(owner_id)
-            if existing is not None:
-                _discard(record.session_id)  # our provisional session is not needed
-                assessment = await predict_journey(existing.request, services)
-                return _state(existing, assessment, replayed=True)
-            # The first attempt's session is gone (its creation failed, it finished, or it was stopped):
-            # this attempt takes the key over and becomes the session.
-            if services.tracking.replace_key(key, owner_id, fingerprint, record.session_id, record.expires_at):
-                return await _finish_create(record)
-        _discard(record.session_id)
-        raise AppError("Another identical request is in progress. Please retry.", code="request_in_progress",
-                       status_code=409)
+            return await _create_plain(services.tracking.create(request))
+        return await _create_keyed(key, _fingerprint(req), request)
 
     @app.get("/api/v1/tracking/{session_id}", response_model=TrackingState)
     async def tracking_refresh(session_id: str):
@@ -243,8 +293,7 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
 
     @app.delete("/api/v1/tracking/{session_id}", status_code=204)
     async def tracking_delete(session_id: str):
-        _discard(session_id)  # manual stop: cancel the session and its alert state
-
+        _close(session_id, "stopped")  # manual stop: cancel the session; a delayed retry cannot restart it
     # ------------------------------------------------------------------ operations
     @app.get("/api/v1/usage")
     async def usage():

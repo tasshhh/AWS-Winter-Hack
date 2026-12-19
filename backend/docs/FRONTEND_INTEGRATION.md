@@ -302,23 +302,29 @@ delays are returned separately.
   before the error is returned, so there is no `session_id` to keep and nothing is polled later. Just retry the POST.
 - One-off `POST /api/v1/predictions` without `session_id` is stateless (every elevated level alerts). Prefer tracking.
 
-### 5.0 Safe retry of "Start tracking": `Idempotency-Key` (new, additive, optional)
+### 5.0 Safe retry of "Start tracking": `Idempotency-Key` (optional)
 
 Send a fresh random key **once per Start-Tracking click** (e.g. `crypto.randomUUID()`, 16-128 chars of letters, digits, `-`, `_`) in the
-`Idempotency-Key` header of `POST /api/v1/tracking`, and **reuse the same key for every retry of that click**
-(timeout, network drop, lost response). The backend then returns the session the first attempt created instead of
-starting a second one:
+`Idempotency-Key` header of `POST /api/v1/tracking`, and **reuse the same key for every retry of that click** (timeout, network
+drop, lost response). **A genuinely new journey needs a new key.** Persist the key with the pending request so a retry after a
+reload can reuse it, and discard it once you hold a response.
 
-* first attempt: `new_session: true, replayed: false`
-* any retry with the same key and same body: the **same** `session_id`, `new_session: false, replayed: true`, freshly assessed
-* same key but a **different** body: `409 idempotency_key_conflict` (a new journey needs a new key)
-* first attempt failed (503/500): nothing was stored and the key is not poisoned, so retrying with the same key just works
-* session stopped (`DELETE`) or finished before the retry: the retry starts a fresh session
-* malformed key: `422 invalid_request`; rare race with an identical in-flight request: `409 request_in_progress` (retry)
+| Situation | Response |
+|---|---|
+| First attempt | 200, `new_session: true, replayed: false` |
+| Retry after the first succeeded | 200, the **same** `session_id`, `new_session: false, replayed: true` |
+| Retry while the first is still running | The backend **waits** (up to ~25 s) for it and then returns its session; if it is still running: `409 request_in_progress` (retry with the same key). A retry never gets a session the original could still discard |
+| First attempt failed (503/500/validation) | Nothing is stored; the same key simply works again |
+| Passenger **stopped** tracking (`DELETE`), then an earlier request is retried | `409 tracking_stopped`: stopping stays effective. Start a new journey with a **new key** |
+| Journey finished (`monitoring.final`), then a retry | 200, `replayed: true`, the final result, `session_closed: true`; it is not restarted |
+| Same key, different body | `409 idempotency_key_conflict` |
+| Malformed key | `422 invalid_request` |
 
-Keys are remembered for the session lifetime (24 h). Without the header nothing changes (every POST is a new session).
-Persist the key together with the pending request (e.g. `localStorage`) so a retry after a page reload can reuse it, and
-discard it once you have a response. This replaces the earlier advice to block ambiguous POST retries.
+How it stays consistent: a session created with a key is **invisible** (cannot be refreshed or monitored) until its first
+assessment succeeded and the backend has atomically registered it; only then does it exist and the key point at it. A slow or
+failing original request can only discard its own unregistered attempt, never a session a retry received. If the original
+never finishes, its claim expires after 90 s and a retry takes over; the stale original can no longer register anything.
+Keys live for the session lifetime (24 h). Without the header every POST is a new session.
 
 ### 5.1 Stopping rule: `monitoring` (new, additive)
 
@@ -338,7 +344,7 @@ treat as "finished", not as an error, if you already hold a `final` result.
 | `final` | `monitoring_window_ended` | Connection still uncertain when the window ran out (`FOG_MONITOR_WINDOW_MIN`, default 60 min, measured from the later of the connecting departure and the primary arrival). Show the last result with its "could not be confirmed" wording |
 | `final` | `unsupported` | Journey cannot be assessed |
 
-Manual stop: `DELETE /api/v1/tracking/{id}` cancels the session and its alert state on the backend (204, idempotent).
+Manual stop: `DELETE /api/v1/tracking/{id}` cancels the session and its alert state on the backend (204, idempotent). The stop is remembered against its `Idempotency-Key`, so a delayed retry cannot restart it.
 Existing fields are unchanged, so this is not a breaking change; ignoring `monitoring` keeps the old behaviour except that
 a finished session now returns 404 on the next refresh.
 

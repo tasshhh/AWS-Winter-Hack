@@ -27,8 +27,8 @@ KEY = "start-tracking-0001-abcdef"
 
 
 class Rail:
-    def __init__(self, fail=False, delay=0.0):
-        self.calls, self.fail, self.delay = 0, fail, delay
+    def __init__(self, fail=False, delay=0.0, done=False):
+        self.calls, self.fail, self.delay, self.done = 0, fail, delay, done
 
     async def get_run_status(self, n, d, replay=None):
         self.calls += 1
@@ -36,8 +36,15 @@ class Rail:
             await asyncio.sleep(self.delay)
         if self.fail:
             raise ProviderUnavailable("down")
-        s = RunStatus(n, d, "GZB", NOW - timedelta(minutes=80), 40.0, NOW - timedelta(minutes=2),
-                      arrival_delay_min=40.0, departure_delay_min=40.0, delay_basis="arrival")
+        if self.done:
+            from app.providers.base import HaltInfo
+
+            cnb = HaltInfo("CNB", "CNB", NOW - timedelta(minutes=10), None, NOW - timedelta(minutes=5), None, "observed", False)
+            s = RunStatus(n, d, "CNB", NOW - timedelta(minutes=5), 0.0, NOW - timedelta(minutes=1), halts=(cnb,),
+                          arrival_delay_min=0.0, departure_delay_min=0.0, delay_basis="arrival")
+        else:
+            s = RunStatus(n, d, "GZB", NOW - timedelta(minutes=80), 40.0, NOW - timedelta(minutes=2),
+                          arrival_delay_min=40.0, departure_delay_min=40.0, delay_basis="arrival")
         return Sourced(s, Provenance("live", "test", "fetched", NOW, NOW))
 
 
@@ -91,7 +98,7 @@ def test_malformed_keys_are_a_validation_error_not_a_server_error(key):
     assert services.tracking._data == {}
 
 
-def test_a_failed_first_attempt_does_not_poison_the_key():
+def test_a_failed_first_attempt_does_not_poison_the_key():  # noqa: E501
     rail = Rail(fail=True)
     c, services = make(rail)
     assert post(c).status_code == 503 and services.tracking._data == {}
@@ -101,14 +108,195 @@ def test_a_failed_first_attempt_does_not_poison_the_key():
     assert post(c).json()["session_id"] == ok.json()["session_id"]  # and now it replays
 
 
-def test_a_retry_after_the_session_was_stopped_starts_a_fresh_session():
+def test_a_delayed_retry_cannot_restart_a_stopped_session():
     c, services = make()
     first = post(c).json()
     assert c.delete(f"/api/v1/tracking/{first['session_id']}").status_code == 204
-    second = post(c).json()
-    assert second["session_id"] != first["session_id"] and second["new_session"] is True
-    assert len(services.tracking._data) == 1
+    r = post(c)  # an earlier request is retried after the passenger stopped tracking
+    assert r.status_code == 409 and r.json()["error"]["code"] == "tracking_stopped"
+    assert services.tracking.list_active() == [] and services.tracking._data == {}
+    # a genuinely new journey uses a new key and works
+    fresh = post(c, key="start-tracking-0002-abcdef")
+    assert fresh.status_code == 200 and fresh.json()["session_id"] != first["session_id"]
 
+
+def test_stopping_before_the_first_response_arrives_is_also_final():
+    c, services = make()
+    first = post(c).json()
+    c.delete(f"/api/v1/tracking/{first['session_id']}")
+    c.delete(f"/api/v1/tracking/{first['session_id']}")  # idempotent
+    assert post(c).status_code == 409 and services.tracking.list_active() == []
+
+
+def test_a_retry_after_the_journey_finished_reports_the_result_and_does_not_restart():
+    c, services = make(Rail(done=True))
+    first = post(c).json()
+    assert first["monitoring"]["state"] == "final" and first["monitoring"]["session_closed"] is True
+    again = post(c)
+    assert again.status_code == 200 and again.json()["monitoring"]["state"] == "final"
+    assert again.json()["replayed"] is True and services.tracking.list_active() == []
+
+
+# ---- A: a slow original request must not be able to delete the session a retry relies on ----------------------
+def test_retry_during_a_slow_first_attempt_waits_and_gets_the_same_session():
+    rail = Rail(delay=0.6)
+    c, services = make(rail)
+    from concurrent.futures import ThreadPoolExecutor
+    import time
+
+    with ThreadPoolExecutor(2) as pool:
+        f1 = pool.submit(post, c)
+        time.sleep(0.15)
+        f2 = pool.submit(post, c)  # the passenger retries while the first is still running
+        r1, r2 = f1.result(), f2.result()
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r1.json()["session_id"] == r2.json()["session_id"]
+    assert len(services.tracking.list_active()) == 1
+    assert c.get(f"/api/v1/tracking/{r1.json()['session_id']}").status_code == 200  # still tracked
+
+
+class Gate(Rail):
+    """First call blocks until released, then fails; later calls succeed."""
+
+    def __init__(self):
+        super().__init__()
+        import threading
+
+        self.release = threading.Event()
+
+    async def get_run_status(self, n, d, replay=None):
+        self.calls += 1
+        if self.calls == 1:
+            while not self.release.is_set():
+                await asyncio.sleep(0.01)
+            raise ProviderUnavailable("late failure")
+        return await Rail.get_run_status(self, n, d, replay)
+
+
+def test_original_request_failing_late_cannot_delete_the_session_a_retry_created():
+    from concurrent.futures import ThreadPoolExecutor
+    import time
+
+    clock = {"v": NOW}
+    gate = Gate()
+    settings = Settings(data_mode="live_baseline", cache_dir=tempfile.mkdtemp(prefix="fog-test-"))
+    services = build_services(settings, rail=gate, registry=Registry(), clock=lambda: clock["v"])
+    c = TestClient(create_app(services), raise_server_exceptions=False)
+    with ThreadPoolExecutor(2) as pool:
+        original = pool.submit(post, c)
+        while gate.calls < 1:
+            time.sleep(0.01)
+        clock["v"] = NOW + timedelta(seconds=120)  # the original's lease runs out while it is still stuck
+        retry = post(c)  # takes the key over and succeeds
+        assert retry.status_code == 200 and retry.json()["new_session"] is True
+        gate.release.set()  # NOW the original fails
+        orig = original.result()
+    assert orig.status_code == 503
+    sid = retry.json()["session_id"]
+    assert [r.session_id for r in services.tracking.list_active()] == [sid]  # the retry's session survived
+    assert c.get(f"/api/v1/tracking/{sid}").status_code == 200
+    assert post(c).json()["session_id"] == sid  # and the key still points at it
+
+
+def test_original_request_succeeding_after_losing_the_lease_does_not_create_a_second_session():
+    from app.tracking import TrackingStore
+
+    clock = {"v": NOW}
+    store = TrackingStore(lambda: clock["v"])
+    from app.schemas import PredictionRequest
+
+    req = PredictionRequest(**BODY)
+    a = store.begin("k" * 20, "fp", req)
+    clock["v"] = NOW + timedelta(seconds=120)
+    b = store.begin("k" * 20, "fp", req)  # takeover after the lease
+    assert a.kind == "created" and b.kind == "created" and a.record.session_id != b.record.session_id
+    assert store.confirm("k" * 20, a.record.session_id) is False  # the stale owner cannot confirm
+    store.fail("k" * 20, a.record.session_id)  # ...nor fail the new owner's claim
+    assert store.confirm("k" * 20, b.record.session_id) is True
+    assert [r.session_id for r in store.list_active()] == [b.record.session_id]
+
+
+# ---- B: a database error while registering the session must not leave one behind --------------------------------
+def test_error_while_confirming_the_session_leaves_nothing_active_and_the_key_reusable():
+    c, services = make()
+    real = services.tracking.confirm
+
+    def boom(*a, **k):
+        raise RuntimeError("database error")
+
+    services.tracking.confirm = boom
+    assert post(c).status_code == 500
+    assert services.tracking.list_active() == [] and services.tracking._data == {}
+    services.tracking.confirm = real
+    ok = post(c)  # the same key works again
+    assert ok.status_code == 200 and len(services.tracking.list_active()) == 1
+
+
+def test_unconfirmed_sessions_are_invisible_to_refresh_and_monitoring():
+    from app.tracking import TrackingStore
+    from app.schemas import PredictionRequest
+
+    store = TrackingStore(lambda: NOW)
+    begun = store.begin("k" * 20, "fp", PredictionRequest(**BODY))
+    assert store.get(begun.record.session_id) is None and store.list_active() == []
+
+
+def test_dynamodb_database_errors_leave_no_session_at_any_step(table):
+    c, services = make(table=table)
+    client = table.meta.client
+    real_tx = client.transact_write_items
+
+    def boom(**kw):
+        raise RuntimeError("dynamodb unavailable")
+
+    client.transact_write_items = boom  # registering/confirming the session fails
+    assert post(c).status_code == 500
+    client.transact_write_items = real_tx
+    assert services.tracking.list_active() == []
+    assert table.query(KeyConditionExpression="pk = :p", ExpressionAttributeValues={":p": "ACTIVE"})["Items"] == []
+    ok = post(c)  # the key is not poisoned
+    assert ok.status_code == 200 and len(services.tracking.list_active()) == 1
+
+    real_put = table.put_item
+
+    def boom_put(**kw):
+        raise RuntimeError("dynamodb unavailable")
+
+    table.put_item = boom_put  # claiming the key fails
+    assert post(c, key="start-tracking-0009-abcdef").status_code == 500
+    table.put_item = real_put
+    assert len(services.tracking.list_active()) == 1  # only the earlier, genuine session
+
+
+def test_dynamodb_stopped_session_cannot_be_restarted_by_a_retry_from_another_instance(table):
+    c1, s1 = make(table=table)
+    first = post(c1).json()
+    assert c1.delete(f"/api/v1/tracking/{first['session_id']}").status_code == 204
+    c2, s2 = make(table=table)
+    r = post(c2)
+    assert r.status_code == 409 and r.json()["error"]["code"] == "tracking_stopped"
+    assert s2.tracking.list_active() == []
+    assert post(c2, key="start-tracking-0002-abcdef").status_code == 200
+
+
+def test_dynamodb_lease_takeover_and_stale_owner(table):
+    clock = {"v": NOW}
+    _, services = make(table=table)
+    store = type(services.tracking)(table, lambda: clock["v"])
+    from app.schemas import PredictionRequest
+
+    req = PredictionRequest(**BODY)
+    a = store.begin("k" * 20, "fp", req)
+    assert store.begin("k" * 20, "fp", req).kind == "in_progress"  # lease still valid: the retry must wait
+    clock["v"] = NOW + timedelta(seconds=120)
+    b = store.begin("k" * 20, "fp", req)
+    assert a.kind == "created" and b.kind == "created"
+    assert store.confirm("k" * 20, a.record.session_id) is False
+    store.fail("k" * 20, a.record.session_id)
+    assert store.confirm("k" * 20, b.record.session_id) is True
+    assert [r.session_id for r in store.list_active()] == [b.record.session_id]
+    assert store.stop(b.record.session_id) is True
+    assert store.begin("k" * 20, "fp", req).kind == "stopped" and store.list_active() == []
 
 def test_simultaneous_identical_requests_create_exactly_one_session():
     rail = Rail(delay=0.05)
@@ -150,9 +338,11 @@ def test_dynamodb_retry_returns_the_existing_session_across_cold_starts(table):
     assert len(s2.tracking.list_active()) == 1
 
 
-def test_dynamodb_key_claim_is_atomic_for_simultaneous_claims(table):
+def test_dynamodb_key_claim_is_atomic_for_simultaneous_attempts(table):
     import threading
     from concurrent.futures import ThreadPoolExecutor
+
+    from app.schemas import PredictionRequest
 
     guard, client = threading.RLock(), table.meta.client  # moto is not thread-safe; each call stays atomic
 
@@ -165,13 +355,11 @@ def test_dynamodb_key_claim_is_atomic_for_simultaneous_claims(table):
     for name in ("put_item", "get_item", "update_item", "delete_item", "query", "transact_write_items"):
         setattr(client, name, serialised(getattr(client, name)))
     _, services = make(table=table)
-    store = services.tracking
-    exp = NOW + timedelta(hours=24)
+    store, req = services.tracking, PredictionRequest(**BODY)
     with ThreadPoolExecutor(10) as pool:
-        outcomes = list(pool.map(lambda i: store.claim_key("k" * 20, "fp", f"trk_{i}", exp), range(10)))
-    assert sum(o[0] for o in outcomes) == 1
-    assert len({o[1] for o in outcomes}) == 1  # everyone learns the same winner
-
+        outcomes = list(pool.map(lambda _: store.begin("k" * 20, "fp", req), range(10)))
+    assert sum(o.kind == "created" for o in outcomes) == 1  # exactly one attempt owns the key
+    assert all(o.kind in ("created", "in_progress") for o in outcomes)
 
 def test_dynamodb_failed_first_attempt_leaves_no_session_and_the_key_is_reusable(table):
     rail = Rail(fail=True)

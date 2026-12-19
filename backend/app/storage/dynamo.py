@@ -25,7 +25,7 @@ from ..cache import CacheRecord, Fence
 from ..risk import Notified, apply_alert
 from ..schemas import PredictionRequest
 from ..timeutil import now_ist
-from ..tracking import TrackingRecord
+from ..tracking import Begin, TrackingRecord
 
 TTL_ATTRIBUTE = "ttl"
 # Provisioned 10/10 stays inside the always-free allowance (25 RCU / 25 WCU, 25 GB); sizing: docs/DYNAMODB_CAPACITY.md.
@@ -304,63 +304,53 @@ class DynamoTrackingStore:
       * refresh = conditional Update of both, only while the session still exists and is unexpired, so a refresh
                   that raced with a delete or an expiry can never recreate the session;
       * delete  = removes the session first (after which no refresh can succeed), then its index row and alerts.
+
+    Idempotent creation (`Idempotency-Key`), see app/tracking.py for the lifecycle. One IDEM item per key holds
+    `state` (creating | active | failed | stopped | finished), the owning `session_id`, a lease and the request.
+      * begin   = conditional Put of the IDEM item (claim or takeover): exactly one attempt wins;
+      * confirm = ONE transaction: IDEM creating -> active (only if this attempt still owns the key) + the session
+                  item + the ACTIVE index row. Until then the session does not exist for refresh or monitoring;
+      * fail    = conditional update, touches only the claim this attempt owns, never a session;
+      * stop / finish = ONE transaction: IDEM -> stopped/finished + delete session + delete index row, so a stopped
+                  journey can never be restarted by a delayed retry.
     """
 
-    def __init__(self, table, clock: Callable[[], datetime] = now_ist, ttl_hours: int = 24):
+    def __init__(self, table, clock: Callable[[], datetime] = now_ist, ttl_hours: int = 24, lease_s: int = 90):
         self.table = table
         self.clock = clock
         self.ttl = timedelta(hours=ttl_hours)
+        self.lease_s = lease_s
+
+    @staticmethod
+    def _meta_key(session_id: str) -> dict:
+        return {"pk": f"TRACK#{session_id}", "sk": "META"}
 
     @staticmethod
     def _idem_key(key: str) -> dict:
         return {"pk": f"IDEM#{key}", "sk": "K"}
 
-    def _idem_item(self, key: str, fingerprint: str, session_id: str, expires_at: datetime) -> dict:
-        return {**self._idem_key(key), "fingerprint": fingerprint, "session_id": session_id,
-                "expires_at": _iso(expires_at), TTL_ATTRIBUTE: _epoch(expires_at)}
+    def _meta_item(self, record: TrackingRecord) -> dict:
+        item = {**self._meta_key(record.session_id), "data": record.request.model_dump_json(),
+                "created_at": _iso(record.created_at), "expires_at": _iso(record.expires_at),
+                TTL_ATTRIBUTE: _epoch(record.expires_at)}
+        if record.idem_key:
+            item["idem_key"] = record.idem_key
+        return item
 
-    def claim_key(self, key: str, fingerprint: str, session_id: str, expires_at: datetime) -> tuple[bool, str, str]:
-        """Atomically bind an idempotency key to a session. Returns (won, owner_session_id, owner_fingerprint).
-        One conditional write: it succeeds only if no live claim exists, so simultaneous retries (even on
-        different Lambda instances) cannot both win."""
-        conflict = self.table.meta.client.exceptions.ConditionalCheckFailedException
-        now = _epoch(self.clock())
-        for _ in range(3):
-            try:
-                self.table.put_item(
-                    Item=self._idem_item(key, fingerprint, session_id, expires_at),
-                    ConditionExpression="attribute_not_exists(pk) OR #t <= :now",
-                    ExpressionAttributeNames={"#t": TTL_ATTRIBUTE}, ExpressionAttributeValues={":now": now},
-                )
-                return True, session_id, fingerprint
-            except conflict:
-                item = self.table.get_item(Key=self._idem_key(key), ConsistentRead=True).get("Item")
-                if item and int(item[TTL_ATTRIBUTE]) > now:
-                    return False, item["session_id"], item["fingerprint"]
-                # the claim expired or vanished between the two calls: try again
-        raise RuntimeError("could not claim idempotency key")
+    def _active_item(self, record: TrackingRecord) -> dict:
+        return {"pk": "ACTIVE", "sk": record.session_id, "expires_at": _iso(record.expires_at),
+                TTL_ATTRIBUTE: _epoch(record.expires_at)}
 
-    def replace_key(self, key: str, old_session_id: str, fingerprint: str, session_id: str,
-                    expires_at: datetime) -> bool:
-        conflict = self.table.meta.client.exceptions.ConditionalCheckFailedException
-        try:
-            self.table.put_item(
-                Item=self._idem_item(key, fingerprint, session_id, expires_at),
-                ConditionExpression="session_id = :old", ExpressionAttributeValues={":old": old_session_id},
-            )
-            return True
-        except conflict:
-            return False
+    def _conflict(self):
+        return self.table.meta.client.exceptions.ConditionalCheckFailedException
 
+    # ---- sessions without a key (immediately live) -----------------------------------------------------------
     def _create(self, record: TrackingRecord) -> None:
-        ttl = _epoch(record.expires_at)
         name = self.table.name
         ok = _transact(self.table, [
-            {"Put": {"TableName": name, "ConditionExpression": "attribute_not_exists(pk)", "Item": _ser({
-                "pk": f"TRACK#{record.session_id}", "sk": "META", "data": record.request.model_dump_json(),
-                "created_at": _iso(record.created_at), "expires_at": _iso(record.expires_at), TTL_ATTRIBUTE: ttl})}},
-            {"Put": {"TableName": name, "Item": _ser({
-                "pk": "ACTIVE", "sk": record.session_id, "expires_at": _iso(record.expires_at), TTL_ATTRIBUTE: ttl})}},
+            {"Put": {"TableName": name, "ConditionExpression": "attribute_not_exists(pk)",
+                     "Item": _ser(self._meta_item(record))}},
+            {"Put": {"TableName": name, "Item": _ser(self._active_item(record))}},
         ])
         if not ok:
             raise RuntimeError("session id collision")
@@ -374,35 +364,118 @@ class DynamoTrackingStore:
         self._create(record)
         return record
 
-    def _touch(self, record: TrackingRecord, now: datetime) -> bool:
-        """Slide the expiry of an existing, unexpired session. False if it was deleted or expired meanwhile."""
-        new_expiry = now + self.ttl
-        names = {"#t": TTL_ATTRIBUTE}
-        values = _ser({":e": _iso(new_expiry), ":ttl": _epoch(new_expiry), ":now": _epoch(now)})
-        condition = "attribute_exists(pk) AND #t > :now"
-        name = self.table.name
-        ok = _transact(self.table, [
-            {"Update": {"TableName": name, "Key": _ser({"pk": f"TRACK#{record.session_id}", "sk": "META"}),
-                        "UpdateExpression": "SET expires_at = :e, #t = :ttl", "ConditionExpression": condition,
-                        "ExpressionAttributeNames": names, "ExpressionAttributeValues": values}},
-            {"Update": {"TableName": name, "Key": _ser({"pk": "ACTIVE", "sk": record.session_id}),
-                        "UpdateExpression": "SET expires_at = :e, #t = :ttl", "ConditionExpression": "attribute_exists(pk)",
-                        "ExpressionAttributeNames": names,
-                        "ExpressionAttributeValues": _ser({":e": _iso(new_expiry), ":ttl": _epoch(new_expiry)})}},
-        ])
-        if ok:
-            record.expires_at = new_expiry
-        return ok
+    # ---- idempotent creation -------------------------------------------------------------------------------------
+    def begin(self, key: str, fingerprint: str, request: PredictionRequest) -> Begin:
+        for _ in range(6):
+            now = self.clock()
+            now_s, now_ms = _epoch(now), _clock_ms(self.clock)
+            item = self.table.get_item(Key=self._idem_key(key), ConsistentRead=True).get("Item")
+            if item is not None and int(item[TTL_ATTRIBUTE]) > now_s:
+                if item["fingerprint"] != fingerprint:
+                    return Begin("conflict")
+                state, sid = item["state"], item["session_id"]
+                if state == "stopped":
+                    return Begin("stopped", session_id=sid)
+                if state == "finished":
+                    return Begin("finished", session_id=sid, request=PredictionRequest.model_validate_json(item["request"]))
+                if state == "creating" and int(item["lease_ms"]) > now_ms:
+                    return Begin("in_progress", session_id=sid)
+                if state == "active":
+                    existing = self.get(sid)
+                    if existing is not None:
+                        return Begin("existing", record=existing)
+                # failed, an expired lease, or an active key whose session vanished: take over
+            new_sid = "trk_" + uuid.uuid4().hex
+            req = request.model_copy(update={"session_id": new_sid, "tracking_started_at": now})
+            lease_until = now + timedelta(seconds=self.lease_s)
+            new_item = {**self._idem_key(key), "fingerprint": fingerprint, "session_id": new_sid, "state": "creating",
+                        "lease_ms": now_ms + self.lease_s * 1000, "request": req.model_dump_json(),
+                        "expires_at": _iso(now + self.ttl), TTL_ATTRIBUTE: _epoch(now + self.ttl)}
+            kwargs = ({"ConditionExpression": "attribute_not_exists(pk)"} if item is None else {
+                "ConditionExpression": "session_id = :sid AND #s = :st",
+                "ExpressionAttributeNames": {"#s": "state"},
+                "ExpressionAttributeValues": {":sid": item["session_id"], ":st": item["state"]}})
+            try:
+                self.table.put_item(Item=new_item, **kwargs)
+            except self._conflict():
+                continue  # somebody else changed the key between our read and our write: look again
+            return Begin("created", record=TrackingRecord(new_sid, req, now, lease_until, key, confirmed=False))
+        return Begin("in_progress")
 
+    def confirm(self, key: str, session_id: str) -> bool:
+        now = self.clock()
+        try:
+            record = TrackingRecord(session_id, self._pending_request(key, session_id), now, now + self.ttl, key)
+        except LookupError:
+            return False
+        name = self.table.name
+        return _transact(self.table, [
+            {"Update": {"TableName": name, "Key": _ser(self._idem_key(key)),
+                        "UpdateExpression": "SET #s = :active, expires_at = :e, #t = :ttl",
+                        "ConditionExpression": "session_id = :sid AND #s = :creating",
+                        "ExpressionAttributeNames": {"#s": "state", "#t": TTL_ATTRIBUTE},
+                        "ExpressionAttributeValues": _ser({":active": "active", ":creating": "creating",
+                                                           ":sid": session_id, ":e": _iso(record.expires_at),
+                                                           ":ttl": _epoch(record.expires_at)})}},
+            {"Put": {"TableName": name, "Item": _ser(self._meta_item(record))}},
+            {"Put": {"TableName": name, "Item": _ser(self._active_item(record))}},
+        ])
+
+    def _pending_request(self, key: str, session_id: str) -> PredictionRequest:
+        item = self.table.get_item(Key=self._idem_key(key), ConsistentRead=True).get("Item")
+        if not item or item["session_id"] != session_id or item["state"] != "creating":
+            raise LookupError(key)
+        return PredictionRequest.model_validate_json(item["request"])
+
+    def fail(self, key: str, session_id: str) -> None:
+        """The first attempt failed. Only the claim this attempt owns is touched; no session exists to remove."""
+        try:
+            self.table.update_item(
+                Key=self._idem_key(key), UpdateExpression="SET #s = :failed",
+                ConditionExpression="session_id = :sid AND #s = :creating",
+                ExpressionAttributeNames={"#s": "state"},
+                ExpressionAttributeValues={":failed": "failed", ":sid": session_id, ":creating": "creating"})
+        except self._conflict():
+            pass  # a retry already took the key over
+
+    # ---- reading -------------------------------------------------------------------------------------------------
     @staticmethod
     def _load(item: dict, session_id: str) -> TrackingRecord:
         return TrackingRecord(
             session_id, PredictionRequest.model_validate_json(item["data"]),
             datetime.fromisoformat(item["created_at"]), datetime.fromisoformat(item["expires_at"]),
+            item.get("idem_key"),
         )
 
+    def _touch(self, record: TrackingRecord, now: datetime) -> bool:
+        """Slide the expiry of an existing, unexpired session (and its idempotency claim). False if it was
+        deleted or expired meanwhile."""
+        new_expiry = now + self.ttl
+        names = {"#t": TTL_ATTRIBUTE}
+        values = _ser({":e": _iso(new_expiry), ":ttl": _epoch(new_expiry), ":now": _epoch(now)})
+        plain = _ser({":e": _iso(new_expiry), ":ttl": _epoch(new_expiry)})
+        name, sid = self.table.name, record.session_id
+        update = "SET expires_at = :e, #t = :ttl"
+        items = [
+            {"Update": {"TableName": name, "Key": _ser(self._meta_key(sid)), "UpdateExpression": update,
+                        "ConditionExpression": "attribute_exists(pk) AND #t > :now",
+                        "ExpressionAttributeNames": names, "ExpressionAttributeValues": values}},
+            {"Update": {"TableName": name, "Key": _ser({"pk": "ACTIVE", "sk": sid}), "UpdateExpression": update,
+                        "ConditionExpression": "attribute_exists(pk)", "ExpressionAttributeNames": names,
+                        "ExpressionAttributeValues": plain}},
+        ]
+        if record.idem_key:
+            items.append({"Update": {
+                "TableName": name, "Key": _ser(self._idem_key(record.idem_key)), "UpdateExpression": update,
+                "ConditionExpression": "session_id = :sid", "ExpressionAttributeNames": names,
+                "ExpressionAttributeValues": _ser({":e": _iso(new_expiry), ":ttl": _epoch(new_expiry), ":sid": sid})}})
+        if _transact(self.table, items):
+            record.expires_at = new_expiry
+            return True
+        return False
+
     def get(self, session_id: str, touch: bool = True) -> Optional[TrackingRecord]:
-        item = self.table.get_item(Key={"pk": f"TRACK#{session_id}", "sk": "META"}, ConsistentRead=True).get("Item")
+        item = self.table.get_item(Key=self._meta_key(session_id), ConsistentRead=True).get("Item")
         if not item:
             return None
         record = self._load(item, session_id)
@@ -414,14 +487,46 @@ class DynamoTrackingStore:
             return None  # deleted or expired while we were reading: never bring it back
         return record
 
+    # ---- ending a session ----------------------------------------------------------------------------------------
     def delete(self, session_id: str) -> bool:
+        """Plain removal (internal cleanup). Leaves any idempotency claim alone."""
         existed = self.table.delete_item(
-            Key={"pk": f"TRACK#{session_id}", "sk": "META"}, ReturnValues="ALL_OLD"
+            Key=self._meta_key(session_id), ReturnValues="ALL_OLD"
         ).get("Attributes") is not None
         # The session is gone, so no refresh can succeed any more; now remove what hangs off it.
         for key in ({"pk": "ACTIVE", "sk": session_id}, {"pk": f"TRACK#{session_id}", "sk": "ALERTS"}):
             self.table.delete_item(Key=key)
         return existed
+
+    def _end(self, session_id: str, state: str) -> bool:
+        item = self.table.get_item(Key=self._meta_key(session_id), ConsistentRead=True).get("Item")
+        key = (item or {}).get("idem_key")
+        if key is None:
+            return self.delete(session_id)
+        name, now = self.table.name, self.clock()
+        expiry = now + self.ttl
+        ok = _transact(self.table, [
+            {"Update": {"TableName": name, "Key": _ser(self._idem_key(key)),
+                        "UpdateExpression": "SET #s = :st, expires_at = :e, #t = :ttl",
+                        "ConditionExpression": "session_id = :sid",
+                        "ExpressionAttributeNames": {"#s": "state", "#t": TTL_ATTRIBUTE},
+                        "ExpressionAttributeValues": _ser({":st": state, ":sid": session_id, ":e": _iso(expiry),
+                                                           ":ttl": _epoch(expiry)})}},
+            {"Delete": {"TableName": name, "Key": _ser(self._meta_key(session_id))}},
+            {"Delete": {"TableName": name, "Key": _ser({"pk": "ACTIVE", "sk": session_id})}},
+        ])
+        if not ok:  # the claim moved on (it expired): still make sure the session itself is gone
+            return self.delete(session_id)
+        self.table.delete_item(Key={"pk": f"TRACK#{session_id}", "sk": "ALERTS"})
+        return True
+
+    def stop(self, session_id: str) -> bool:
+        """The passenger stopped tracking. A later retry of the same request must not restart it."""
+        return self._end(session_id, "stopped")
+
+    def finish(self, session_id: str) -> bool:
+        """The backend closed a finished journey."""
+        return self._end(session_id, "finished")
 
     def list_active(self) -> list[TrackingRecord]:
         """Live sessions for the background monitor. Does not extend their expiry. An index row whose

@@ -55,6 +55,8 @@ class Settings:
     # Tracking: after the primary train arrives but the connection is still uncertain, keep monitoring for
     # at most this long (measured from the later of the arrival and the connecting departure time).
     monitor_window_min: int = 60
+    # A retry of "start tracking" whose first attempt is still running waits up to this long for it to finish.
+    idempotency_wait_s: float = 25.0
 
     def __post_init__(self):
         # Simulated probabilities exist only in fixture mode, whatever the flag says.
