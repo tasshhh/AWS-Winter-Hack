@@ -113,6 +113,7 @@ class QuotaTracker:
         reset_day: int = 17,
         seed_used: int = 0,
         seed_period: str = "",
+        scope: str = "",
     ):
         if not 1 <= reset_day <= 28:
             raise ValueError("reset_day must be between 1 and 28 so that every month has it")
@@ -125,6 +126,7 @@ class QuotaTracker:
         self.reset_day = reset_day
         self.seed_used = seed_used
         self.seed_period = seed_period
+        self.scope = scope  # separates independent budgets (e.g. "weather") that share one store
         self._seeded: set[str] = set()
 
     # ---- billing period
@@ -140,8 +142,9 @@ class QuotaTracker:
         return 0 if self.mode == "demo" else self.reserve_floor
 
     def _prepare(self) -> str:
-        period = self._start().isoformat()
-        if self.seed_used > 0 and period == self.seed_period and period not in self._seeded:
+        start = self._start().isoformat()
+        period = f"{self.scope}:{start}" if self.scope else start
+        if self.seed_used > 0 and start == self.seed_period and period not in self._seeded:
             self.store.raise_to(period, self.seed_used, self._expires_at())
             self._seeded.add(period)
         return period

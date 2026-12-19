@@ -27,6 +27,9 @@ class Settings:
     railradar_api_key: str = field(default="", repr=False)
     openweather_api_key: str = field(default="", repr=False)
     monthly_quota: int = 500
+    # Self-imposed monthly cap for weather requests (separate from the railway quota). Cached 30 min per station.
+    weather_monthly_cap: int = 5000
+    weather_ttl_s: int = 1800
     quota_reserve: int = 150
     quota_mode: str = "development"
     # The provider's billing period starts on this day of the month (account owner's final statement: 17th).
@@ -93,6 +96,8 @@ class Settings:
             railradar_api_key=get("RAILRADAR_API_KEY"),
             openweather_api_key=get("OPENWEATHER_API_KEY"),
             monthly_quota=int(get("RAIL_MONTHLY_QUOTA", "500")),
+            weather_monthly_cap=int(get("WEATHER_MONTHLY_CAP", "5000")),
+            weather_ttl_s=int(get("WEATHER_TTL_S", "1800")),
             quota_reserve=int(get("RAIL_QUOTA_RESERVE", "150")),
             quota_mode=get("FOG_QUOTA_MODE", "development"),
             quota_reset_day=int(get("RAIL_QUOTA_RESET_DAY", "17")),

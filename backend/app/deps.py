@@ -11,6 +11,7 @@ from .connections import ConnectionSchedule, RegistryConnectionSchedule
 from .engine import BaselineEngine, PredictionEngine, TrainedModelEngine
 from .providers.base import RailProvider, WeatherProvider
 from .providers.fixture import FixtureRailProvider, FixtureWeatherProvider, UnavailableWeatherProvider
+from .providers.openweather import OpenWeatherProvider
 from .providers.railradar import RailRadarProvider
 from .providers.railradar_parser import parse_live_status
 from .quota import QuotaTracker
@@ -84,7 +85,14 @@ def build_services(
             )
         )
     if weather is None:
-        weather = FixtureWeatherProvider() if fixture else UnavailableWeatherProvider()
+        if fixture or not settings.openweather_api_key:
+            weather = FixtureWeatherProvider() if fixture else UnavailableWeatherProvider()
+        else:
+            weather_quota = QuotaTracker(
+                settings.weather_monthly_cap, 0, "demo", None if settings.storage == "dynamodb" else cache_dir / "weather_quota.json",
+                clock, store=quota.store if settings.storage == "dynamodb" else None,
+                reset_day=1, scope="weather")
+            weather = OpenWeatherProvider(settings.openweather_api_key, fetcher, weather_quota, ttl_s=settings.weather_ttl_s)
     return Services(
         settings, registry, rail, weather, RegistryConnectionSchedule(registry),
         alerts, quota, fetcher, clock, tracking,
