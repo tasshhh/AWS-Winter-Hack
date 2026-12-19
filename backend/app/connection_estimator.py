@@ -28,6 +28,7 @@ from typing import Optional
 from . import budget
 
 from .deps import Services
+from .discovery import resolve_known_train
 from .engine import PredictionContext
 from .errors import AppError, ModelUnavailable
 from .freshness import check_observation
@@ -104,10 +105,16 @@ async def _estimate(
     s = services.settings
     diag: list[str] = []
     reg = services.registry
-    code = reg.resolve_station(station_text) or (
-        station_text.strip().upper() if STATION_RE.match(station_text.strip()) else None
-    )
-    train = reg.get(conn_train)
+    train = await resolve_known_train(conn_train, services, allow_stale=True)
+    code = reg.resolve_station(station_text)
+    if code is None and train is not None:
+        t_text = station_text.strip()
+        if train.index_of(t_text.upper()) is not None:
+            code = t_text.upper()
+        else:
+            code = next((st.code for st in train.stops if st.name.lower() == t_text.lower()), None)
+    if code is None and STATION_RE.match(station_text.strip()):
+        code = station_text.strip().upper()
     model = _model_support(train, code)
     out = DepartureOut(
         passenger_entered=entered, used=entered, used_source="passenger_entered", departure_state="not_checked",

@@ -36,6 +36,16 @@ class RunNotAvailable(ProviderUnavailable):
         self.reason = reason  # "cancelled" | "not_started"
 
 
+class ProviderNotFound(ProviderUnavailable):
+    """The provider explicitly answered HTTP 404: the train or run was not found at the railway provider."""
+    code = "provider_not_found"
+
+
+class NoRouteAvailable(ProviderUnavailable):
+    """The provider returned a valid response for this train/date, but with no usable passenger halt schedule."""
+    code = "no_route_available"
+
+
 class QuotaExhausted(ProviderUnavailable):
     code = "quota_exhausted"
 

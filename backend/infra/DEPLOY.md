@@ -51,7 +51,7 @@ to a 503 stub unless the CODE is uploaded again straight afterwards. Always run 
 aws cloudformation deploy --stack-name fogmode-app --template-file backend/infra/app.yaml `
   --capabilities CAPABILITY_IAM --profile fogmode --region ap-south-1 --parameter-overrides `
   DataMode=fixture MonitorState=DISABLED ModelPath=/var/task/models/h4_v1.sqlite `
-  AppRailCallCap=50 AppWeatherCallCap=200 `
+  AppRailCallCap=70 AppWeatherCallCap=200 `
   "CorsOrigins=http://localhost:5173,http://127.0.0.1:5173,https://preview.dk120pxjdv85j.amplifyapp.com" `
   "RailRadarApiKey=$rk" "OpenWeatherApiKey=$wk"          # read from backend\.env; never commit or print them
 foreach ($fn in 'fogmode-api','fogmode-monitor') {

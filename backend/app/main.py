@@ -17,10 +17,11 @@ from .adapters.frontend_v13 import FrontendTrip, to_prediction_request
 from . import budget
 from .config import Settings
 from .deps import Services, build_services
+from .discovery import DISCOVERED_WARNING, lookup_train, resolve_known_train
 from .errors import AppError, InvalidRequest, ProviderUnavailable, RunNotAvailable
 from .schemas import (
     MonitoringOut, PredictionRequest, PredictionResponse, ScheduleOut, StationRef, StopOut, TrackingRequest,
-    TrackingState, TrainListOut, TrainOut,
+    TrackingState, TrainListOut, TrainLookupRequest, TrainOut,
 )
 from .monitoring import monitoring_state
 from .service import predict_journey
@@ -155,11 +156,27 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
 
     @app.get("/api/v1/trains/{train_number}", response_model=ScheduleOut)
     async def train_detail(train_number: str):
-        train = services.registry.get(train_number) if train_number.isdigit() and len(train_number) == 5 else None
-        if train is None:
+        """Read-only train schedule lookup: checks static inventory and already-cached discovered trains only.
+        Never makes a railway provider call; use POST /api/v1/trains/lookup to discover a new train."""
+        if not (train_number.isdigit() and len(train_number) == 5):
             raise AppError("Train not found in the supported set.", code="unsupported_train", status_code=404)
-        return ScheduleOut(train=_train_out(train), stops=[_stop_out(s) for s in train.stops],
-                           warnings=[DEMO_WARNING if fixture else RECORDED_WARNING])
+        static = services.registry.get(train_number)
+        if static is not None:
+            return ScheduleOut(train=_train_out(static), stops=[_stop_out(s) for s in static.stops],
+                               warnings=[DEMO_WARNING if fixture else RECORDED_WARNING])
+        cached = await resolve_known_train(train_number, services, allow_stale=True)
+        if cached is None:
+            raise AppError("Train not found in the supported set.", code="unsupported_train", status_code=404)
+        return ScheduleOut(train=_train_out(cached), stops=[_stop_out(s) for s in cached.stops],
+                           warnings=[DISCOVERED_WARNING])
+
+    @app.post("/api/v1/trains/lookup", response_model=ScheduleOut)
+    async def train_lookup(req: TrainLookupRequest):
+        """Explicitly look up a 5-digit train number. Returns static/cached schedules free, or makes at most
+        ONE live railway call for trains inside FOG_ALLOWED_TRAIN_RANGES and caches the schedule for 24 h."""
+        train, from_static = await lookup_train(req.train_number, services, req.date)
+        warning = (DEMO_WARNING if fixture else RECORDED_WARNING) if from_static else DISCOVERED_WARNING
+        return ScheduleOut(train=_train_out(train), stops=[_stop_out(s) for s in train.stops], warnings=[warning])
 
     @app.get("/api/v1/stations")
     async def stations(q: str = Query("", max_length=64)):
