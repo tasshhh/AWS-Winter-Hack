@@ -589,3 +589,28 @@ dialog p a,
   .risk-panel { width: 88%; }
   .risk-grid { gap: 10px; }
 }
+
+/* Backend journeys share the filmstrip layout, with explicit source and recovery states. */
+.mode-label { text-align: center; color: #91ded1; font-size: 14px; padding: 0 6% 8px; }
+.tracking-bar, .journey-notice {
+  width: min(90%, 1160px); margin: 10px auto; padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 8px; background: #0c1010;
+}
+.tracking-bar { display: flex; align-items: center; justify-content: center; gap: 12px 24px; flex-wrap: wrap; color: #b9c6c2; font-size: 14px; }
+.tracking-bar button, .replacement button { color: #84efdd; text-decoration: underline; text-underline-offset: 4px; }
+.replacement { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.replacement p { flex-basis: 100%; }
+.form-error { color: #ffcf85; margin-top: 14px; }
+.backend-stats strong { font-size: clamp(26px, 2.5vw, 40px); margin: 8px 0; }
+.backend-stats b { white-space: normal; text-align: right; }
+.risk-level.unknown { color: #c7cece; background: #303737; }
+.risk-level.infeasible, .risk-level.missed { color: #ffaaa6; background: #431e20; }
+.new-alert { border-left: 2px solid #84efdd; padding-left: 12px; }
+.stop-row { display: flex; gap: 14px; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; }
+button:disabled, fieldset:disabled { cursor: wait; opacity: 0.6; }
+button:focus-visible, summary:focus-visible { outline: 2px solid #84efdd; outline-offset: 4px; }
+@media (max-width: 650px) {
+  .tracking-bar, .journey-notice { width: 88%; }
+  .stop-row { flex-direction: column; gap: 4px; }
+}

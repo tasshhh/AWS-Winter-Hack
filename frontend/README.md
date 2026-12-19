@@ -1,18 +1,116 @@
-# Fog Mode · Filmstrip B
+# Fog Mode · Filmstrip B · frontend/backend integration
 
-Standalone React demo. Run npm ci, then npm run dev from this directory using Node 24. npm run lint, npm test and npm run build validate and bundle the app. Open dist/index.html directly for an offline preview. For dependable browser storage use a consistent localhost URL. No AWS account or API keys needed.
+Run `npm ci`, then `npm run dev` from this directory using Node 24. On Windows with restricted PowerShell execution policy, use `npm.cmd` instead. `npm test`, `npm run lint` and `npm run build` validate and bundle the app. Vite defaults to localhost:5173; pass `-- --port 5173 --strictPort` to choose the port explicitly. No AWS account or API keys belong in the frontend.
 
-Try train 12004 from New Delhi to Kanpur Central, 12003 for recovery or 12230 overnight. Times are IST. The sample runs, dates, halts, delays, weather and model outputs are illustrative and unsuitable for travel planning. The selected date labels a replay starting at search time, including for past and future dates. The replay checks elapsed time every 10 minutes, advances through scripted observations, and returns to search on the simulated destination arrival. A new submitted search replaces the active trip in localStorage (fog-mode.demo.v1). Search without submitting retains the prior journey.
+## Standalone demo (default)
 
-## Onward commitments (frontend V1.3)
+With no environment configuration, the original seven-train demo runs without any service calls. Open the default `dist/index.html` directly for an offline preview. Use a consistent localhost URL for dependable browser storage. The filmstrip, bundled photographs, typography, reduced-motion support and historical HTML samples remain unchanged.
 
-Choose a connecting train (automatically 5/5), personal commitment (1–5), or no commitment. The sample button fills the train fields; select the commitment before submitting. Enter the date/time in IST and travel/transfer buffer in minutes. Defaults: 15 minutes for same-station connections, 30 minutes for personal commitments; editable. Different-station transfers need a user-entered total buffer. No real-time connection schedule is assumed.
+Try train 12004 from New Delhi to Kanpur Central, 12003 for recovery or 12230 overnight. Times are IST. Sample runs, dates, halts, delays, weather and estimates are illustrative and unsuitable for travel planning. The selected date labels a replay starting at search time, including past and future dates. The replay advances every 10 minutes and now retains its final simulated arrival and commitment result. Stop tracking freezes the demo; New search alone retains it. Replacing an active demo requires confirmation. A submitted search saves the demo trip in `fog-mode.demo.v1`; the existing `fog-mode.demo.alerts.v1` history key remains separate.
+
+## Onward commitments
+
+Choose a connecting train (automatically 5/5), personal commitment (1–5), or no commitment. The demo sample button fills only the train fields. Enter dates/times in IST and travel/transfer buffer in minutes. Defaults: 15 minutes for same-station connections, 30 minutes for personal commitments; editable. Different-station transfers require fresh entry of the total buffer, including travel between stations and time to board. Changing the destination or connecting station to a different-station transfer clears the buffer; the existing required field must be filled again. There is no confirmation checkbox. Unchanged pairs and changes back to a same-station transfer preserve the current entry. No maps or navigation are implied.
 
 The demo runs 4,000 reproducibly seeded synthetic arrival samples with an assumed 30-minute normal residual standard deviation. The miss probability is the fraction arriving after the commitment date/time minus the buffer; priority only selects alert thresholds. These are illustrative, not calibrated predictions. Warnings/critical thresholds in percent by priority: 1: 60/85, 2: 45/75, 3: 30/60, 4: 20/45, 5: 10/30. The UI keeps the last five alerts and alerts on a level change or a 10-point change relative to the last notification when risk is elevated. Reassess every 600 seconds while the app is open. Browser storage preserves the trip and deduplication history for the latest trip. No actual Railway API calls, push, SMS or background monitoring are made.
 
-## Integration
+## Backend fixture and live integration
 
-Replace src/mock/trains.js and src/services/journey.js with an asynchronous adapter once the API contract is available. Use the run ID, boarding date and ordered passenger halts. Obtain observed delay, last reported station and full IST timestamps from the backend. Carry-forward is scheduled arrival plus observed delay. Keep the independent model result nullable. Use a confirmed destination observation for completion and show stale data with time if offline. The demo does not fetch real observations or call an ML model. No deployment or backend included. For Sonnet: existing trip payload is {id,date,from,to,start}; added commitment is either {type:"none"}, {type:"personal",date,time,buffer,priority}, or {type:"connection",date,time,buffer,priority:5,train,station}. Dates/times are IST, buffer is minutes, train/station are user-entered. The backend must validate these inputs, map the ordered stop indices to authoritative station IDs and resolve the live run/date. It should return calibrated miss probability, ETA distribution, latest safe arrival, risk level, data timestamp, stale status and deduplicated alerts. Replace demoRisk with backend results, not a second independent client Monte Carlo. Run scheduled checks every 10 minutes on the backend (including when the tab is closed), reuse cached live observations across matching run IDs, and centralize thresholds/deduplication. Backend and frontend must agree on contract before deployment. The historical sample_afterday1.html is intentionally unchanged; rebuild dist/index.html for the new version.
+Copy `.env.example` to `.env.local` and restart Vite, or set environment variables before starting/building:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `VITE_JOURNEY_MODE` | `standalone` | `standalone` or `backend`; no automatic fallback |
+| `VITE_API_BASE` | `http://127.0.0.1:8000` | Service URL, configurable independently of Vite's port |
+| `VITE_BACKEND_MODE` | `fixture` | Expected server mode: `fixture` or `live` |
+
+The monitoring window is configured **on the backend** with `FOG_MONITOR_WINDOW_MIN` (default 60 minutes), not a client-side guess. The frontend displays the returned `monitoring.final_by` and follows the server's final state.
+
+The service chooses the actual mode through `data_mode` (`fixture`, `live_baseline`, `live_ml`). The frontend validates this against the configured expectation both when loading inventory and when accepting an assessment. Changing browser configuration does not turn fixtures into live data. Mode mismatches are blocked; the last result and cancellation handle remain available. Backend builds must be served over HTTP(S), not `file://`.
+
+**Development safety:** use offline mocked HTTP responses (as in `test-fixtures/backend.js`) or an independently verified local backend with `FOG_DATA_MODE=fixture` and `FOG_STORAGE=memory`. Frontend mode alone does not prove which storage the server uses. Do not connect an unverified service or call live railway/AWS endpoints for frontend development.
+
+This isolated integration uses frontend base `e3dd8abc904e6301b10fd88201c9bb48304898a8` and the approved backend snapshot `431de8e24fa991debe830cb96b457acd0cf64702`, including its keyed-creation expiry fix. Only the backend tree was copied into this worktree; neither source branch was merged or modified. The later `e8c3b2f` quota-calendar change is intentionally excluded pending approval. The actual handlers, storage implementation and `backend/docs/FRONTEND_INTEGRATION.md` section 5.0 were inspected for the retry contract.
+
+- Inventory uses `GET /api/v1/trains?include_stops=true`, including the returned ordered stops. Requests send station codes, never demo indices. `LKO` and `LJN` remain distinct. The boarding picker is the passenger's boarding date; the backend resolves the train's origin date, including overnight runs.
+- Connections accept manual five-digit train numbers and 1–8 character station codes outside the primary inventory. `GET /api/v1/stations?q=` supplies suggestions, not a restriction. The backend decides assessment availability.
+- `POST /api/v1/tracking` sends exactly `train_number`, `boarding_date`, `boarding_station`, `destination_station`, `commitment`. A personal commitment uses `buffer_minutes` and `priority`; a connection uses `buffer_minutes`, `connecting_train`, `connecting_station` and no priority field. No client ID, replay start, origin date or indices are sent.
+- The backend result path never calls demo risk, Monte Carlo, alert thresholds or deduplication. ISO dates/times display in IST with their calendar day. Missing data stays unavailable; overdue stops are not shown as future ETAs. Live percentages are always hidden, even if a server mistakenly sends a simulated percentage. Fixture percentages are explicitly labelled demo.
+- `alerts.new` supplies current notices; `alerts.recent` supplies history, including unknown-outcome responses. Persisted notices are cleared so reload does not replay them. Debug/model fields, raw errors, arbitrary advice and warning strings are discarded before persistence/rendering. Safe fixed passenger wording is selected from server-provided risk levels and structured flags; no risk is calculated locally.
+
+The passenger-copy follow-up removes timetable/entry disclaimers, the blanket unverified-information notice, routine pending-departure/entered-time prose and delivery-channel explanatory notes. Actual stale-data notices, unavailable values, errors, server-owned risk/outcomes and demo/live labels remain. Removing explanatory copy does not enable or promise background notifications.
+
+### Tracking and recovery
+
+One backend journey is coordinated across tabs on the same browser profile **and origin** with Web Locks and `fog-mode.backend.tracking.v1`. Use a consistent hostname/port: localhost and 127.0.0.1 are separate browser origins. Storage or Web Locks failure blocks new tracking rather than risking duplicate sessions. Demo storage is not reused.
+
+Each genuinely new tracking operation gets a random UUID `Idempotency-Key`. The immutable request and key are saved together before POST. Lost responses, timeouts, reloads and explicit **Retry tracking** use that same saved pair; failure never discards it. POST waits up to 35 seconds, allowing the backend's approximately 25-second duplicate wait to return normally. `409 request_in_progress` retries at most twice (after 1 and 2 seconds); exhaustion preserves the operation for a later retry. Network and other errors wait for an explicit retry or reload instead of looping.
+
+Once a handle is known, reload restores via `GET /api/v1/tracking/{id}`. A confirmed `404 tracking_session_not_found` retries POST with the **same key**, allowing the backend to distinguish expiry from a stopped or finished journey. `409 tracking_stopped` is final and never silently starts a new session. Replayed final responses remain final. A key/body conflict pauses recovery and replacement without changing the saved operation. Legacy saved sessions without keys can still refresh by handle; legacy *ambiguous* creations without a handle remain blocked because a new key cannot make an old unknown POST safe.
+
+New search does not cancel. Submitting a replacement requires explicit confirmation and successful cancellation before a fresh keyed POST. An ambiguous keyed creation is recovered first so it can be cancelled. Stop intent is persisted before recovery/DELETE; an interrupted stop is retried as a stop after reload, never as a missing-session restart. Failed cancellation retains the result and recovery record. Explicit Stop tracking retains the result. Unsupported sessions are not persisted (the backend closes them).
+
+While visible, the page refreshes on the server's `refresh_after_seconds` (minimum 60 seconds), serializes overlapping requests, and refreshes when returning to the tab. No background delivery is promised.
+
+Server-owned stopping policy:
+
+- Every tracking POST/GET supplies `monitoring.state`, `reason`, `final_by`, `session_closed`. The frontend does not infer finality from arrival time or commitment risk. Missing monitoring metadata blocks acceptance while preserving a cancellation handle.
+- `state=final` stops polling and persists the final result. No cleanup GET/DELETE or recreation is performed. This includes `journey_completed`, `commitment_assessed` and `connection_outcome_established`.
+- `expires_at` is storage metadata, not a frontend stopping deadline.
+- `active/connection_uncertain` keeps polling even after primary arrival; its server-provided deadline is shown. `final/monitoring_window_ended` stops and retains an explicitly unconfirmed outcome. No missed/feasible outcome is invented.
+- A theoretically feasible transfer never claims the passenger boarded. Browser suspension is not background monitoring.
+
+The backend's pre-departure `monitoring_window_minutes` is not reused as a stopping timeout. SNS and EventBridge remain mandatory for the final MVP but are not implemented or advertised here.
+
+### Local run and verification
+
+From the repository root, start the backend in one PowerShell window (no `.env` copy is needed):
+
+```powershell
+Set-Location backend
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:FOG_DATA_MODE = "fixture"
+$env:FOG_STORAGE = "memory"
+$env:RAILRADAR_API_KEY = ""
+$env:OPENWEATHER_API_KEY = ""
+$env:FOG_MODEL_PATH = ""
+$env:AWS_EC2_METADATA_DISABLED = "true"
+$env:CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second window, from the repository root:
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+$env:VITE_JOURNEY_MODE = "backend"
+$env:VITE_BACKEND_MODE = "fixture"
+$env:VITE_API_BASE = "http://127.0.0.1:8000"
+npm.cmd run dev -- --host localhost --port 5173 --strictPort
+```
+
+Open `http://localhost:5173`. Stop only your own servers with Ctrl+C. Keep the hostname consistent for shared tracking storage.
+
+| Check | Command (frontend directory unless noted) | Coverage |
+| --- | --- | --- |
+| Offline frontend | `npm.cmd test` | Demo/commitment regressions, projection, keyed recovery, bounded retries, stop intent, mocked final/uncertain states |
+| Lint / build | `npm.cmd run lint`; `npm.cmd run build` | React source / single-file production bundle |
+| Real HTTP | `npm.cmd run test:api` | Requires verified fixture/memory backend on 8000; inventory, priorities 1–5, connections, overnight dates, alerts, replay, stop, failures |
+| Browser service contract | `npx.cmd playwright install chromium`; `npm.cmd run test:browser` | Requires backend; **stop Vite first** so the isolated native-ES-module test host can own localhost:5173. Actual browser CORS, Web Locks, storage, lost real response recovery; injected409 is labelled separately. This is not React-app E2E |
+| React app E2E | `npm.cmd run test:e2e` | Requires actual backend and Vite app in backend mode; form/results, priorities, transfers, tabs, replacement, fault recovery, desktop/mobile screenshots, restoration, 600-second timer with real GET. Also runs against `npm.cmd exec vite -- preview --host localhost --port 5173 --strictPort` after a backend-mode build |
+| Clock-controlled fixture E2E | `npm.cmd run test:fixture-clock` | With the ordinary backend stopped, run `backend\.venv\Scripts\python.exe frontend\integration\fixture_clock_server.py` from the repository root. Real FastAPI fixture/memory logic with only its clock controlled, on8000; app remains on5173. Covers final arrival/commitment and bounded uncertain monitoring. Test host only, not a production command |
+| Standalone offline E2E | `npm.cmd run test:standalone` | Build with `VITE_JOURNEY_MODE=standalone` first; opens `dist/index.html` using `file://` in an offline browser context. Tests restoration, stop and final demo replay with no HTTP requests |
+| Backend offline | `.\.venv\Scripts\python.exe -m pytest -q` (backend directory) | Existing offline backend suite, including storage fakes; set fixture/memory as above |
+
+App screenshots go into ignored `frontend/test-results`, or the directory named by `FOG_EVIDENCE_DIR`. The timer test advances only the browser clock, not fixture data or backend decisions. Browser tests use fresh isolated profiles, not user browser data.
+
+**Verified integration:** 34 frontend unit tests, lint, 221 backend offline tests, nine real HTTP tests, four browser service-contract tests, 13 React-app E2E cases on both development and production servers, three server-clock-controlled final/uncertain monitoring cases on both builds, and two standalone production offline cases pass. Both standard production builds pass. The earlier Windows Application Control denial was resolved after the user independently changed Smart App Control; no security setting, binary or build dependency workaround was made by the agent.
+
+**User-accepted MVP limitation (deferred, not fixed):** in the approved memory-store fixture backend, a same-key replay after a completed GET returns final monitoring but re-predicts the initial journey (`journey_status=in_progress`, missing actual arrival). Reproduction: clock harness at minute0; keyed12004 NDLS-CNB POST; advance to minute240; GET yields actual15:15; same POST/key yields predicted15:00 and no actual arrival. This matters if the final response was lost. The frontend obeys final monitoring and does not restart or fabricate an arrival. The user explicitly accepted this limitation for the MVP; it is not a release blocker or a required Sonnet escalation. No backend fix or frontend workaround was made. Exact HTTP reproduction evidence remains in the integration handoff.
+
+Fixture replay does not reproduce live observed connecting departures. Server clock controls verify fixture finality and an unconfirmed connection window; confirmed-departure outcomes, unavailable live data and mode drift retain offline mock coverage. Transport loss/503/409 injections are distinguished from ordinary fixture responses in the tests and handoff. No live-provider, AWS, model, SNS or EventBridge integration is included.
 
 ## Credits
 

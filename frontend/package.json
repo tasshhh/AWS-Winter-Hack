@@ -6,7 +6,12 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint src",
-    "test": "node --test"
+    "test": "node --test *.test.js",
+    "test:api": "node --test integration/backend-http.spec.js",
+    "test:browser": "playwright test --config integration/playwright.config.js --project service-contract",
+    "test:e2e": "playwright test --config integration/playwright.config.js --project app",
+    "test:fixture-clock": "playwright test --config integration/playwright.config.js --project fixture-clock",
+    "test:standalone": "playwright test --config integration/playwright.config.js --project standalone"
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.2",
@@ -20,5 +25,8 @@
     "tailwindcss": "^4.3.5",
     "vite": "^7.3.8",
     "vite-plugin-singlefile": "^2.3.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { REFRESH_MS, validateCommitment, normalizeCommitment, demoRisk, shouldAlert, alertLevel, istTimestamp } from "./src/services/commitment.js";
+import { REFRESH_MS, validateCommitment, normalizeCommitment, demoRisk, shouldAlert, alertLevel, istTimestamp, updateTransferStations } from "./src/services/commitment.js";
 import { readJourney } from "./src/services/journey.js";
 
 const trip = {id:"12004",date:"2026-12-18",from:0,to:3,start:1000};
@@ -18,6 +18,30 @@ test("commitment validates and normalizes all three paths",()=>{
   for(const c of [{type:""}, {...personal,buffer:""}, {...personal,buffer:-1},
     {...personal,priority:6}, {...personal,date:"2026-12-17"}, {...personal,time:"25:00"},
     {...connection,train:"123"}, {...connection,station:" "}]) assert.notEqual(validateCommitment(c,trip.date),"");
+});
+test("changing either end of a different-station transfer requires a fresh buffer entry",()=>{
+  const manual = updateTransferStations(connection, "CNB", "CNB", "LJN");
+  assert.equal(manual.buffer,"");
+  assert.equal(manual.station,"LJN");
+  assert.notEqual(validateCommitment(manual,trip.date),"");
+  const entered = {...manual,buffer:"45"};
+  assert.equal(validateCommitment(entered,trip.date),"");
+  assert.equal(normalizeCommitment(entered).buffer,45);
+  assert.equal(updateTransferStations(entered,"CNB","LKO").buffer,"");
+  assert.equal(updateTransferStations(entered,"CNB","CNB","LKO").buffer,"");
+  assert.equal(updateTransferStations(connection,undefined,"LKO").buffer,"");
+  assert.equal(updateTransferStations(connection,"CNB","LKO").time,connection.time);
+});
+test("same-station buffers, unchanged station pairs and other commitments are not reset",()=>{
+  const same = {...connection,buffer:"15"};
+  assert.equal(updateTransferStations(same,"CNB","CNB"," cnb ").buffer,"15");
+  const entered = {...connection,station:"LJN",buffer:"45"};
+  assert.equal(updateTransferStations(entered,"CNB","CNB").buffer,"45");
+  assert.equal(updateTransferStations(entered,"CNB","CNB","CNB").buffer,"45");
+  assert.equal(updateTransferStations(entered,"CNB","LJN").buffer,"45");
+  assert.equal(updateTransferStations(personal,"CNB","LJN"),personal);
+  const none = {type:"none"};
+  assert.equal(updateTransferStations(none,"CNB","LJN"),none);
 });
 test("IST deadline subtracts buffer; priority does not change Monte Carlo",()=>{
   const low = risk({...personal,priority:1});

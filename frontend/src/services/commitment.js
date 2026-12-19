@@ -4,6 +4,14 @@ export const POLICY = [[60,85],[45,75],[30,60],[20,45],[10,30]];
 export const priorityLabels = ["Flexible", "Low priority", "Important", "Very important", "Critical"];
 export const noCommitment = { type: "none" };
 
+export function updateTransferStations(c, previousDestination, destination, connectingStation = c.station) {
+  if (c.type !== "connection") return c;
+  const code = value => value?.trim().toUpperCase() || "";
+  const changed = code(previousDestination) !== code(destination) || code(c.station) !== code(connectingStation);
+  const buffer = changed && code(destination) && code(destination) !== code(connectingStation) ? "" : c.buffer;
+  return { ...c, station: connectingStation, buffer };
+}
+
 export function istTimestamp(date, time) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "") || !/^\d{2}:\d{2}$/.test(time || "")) return NaN;
   const ms = Date.parse(date + "T" + time + ":00+05:30");

@@ -40,22 +40,23 @@ export function readJourney(j, now = Date.now()) {
     (s, i) => s.time + t.delay + (i < 2 || !t.delay ? 0 : 5 * i),
   );
   const first = Math.min(to - 1, Math.max(from, 1));
-  const minute = obs[first] + Math.floor((now - j.start) / 60000);
-  if (minute >= obs[to]) return null;
+  const minute = obs[first] + Math.floor(((j.stoppedAt || now) - j.start) / 60000);
+  const completed = minute >= obs[to];
   let last = first;
-  while (last < to - 1 && minute >= obs[last + 1]) last++;
+  while (last < (completed ? to : to - 1) && minute >= obs[last + 1]) last++;
   const delay = obs[last] - stops[last].time;
   const scheduled = dest.time - offset;
   return {
     train: t,
     origin: stops[from],
     dest,
+    completed,
     last: stops[last],
     delay,
     updated: obs[last] - offset,
     scheduled,
     carry: scheduled + delay,
-    predicted: scheduled + delay + dest.change,
+    predicted: completed ? obs[to] - offset : scheduled + delay + dest.change,
     ahead: stops
       .slice(last + 1, to + 1)
       .map((s) => ({ name: s.name, weather: forecast[s.code] })),

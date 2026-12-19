@@ -1,0 +1,190 @@
+import { istTimestamp, validateCommitment } from "./commitment.js";
+
+export function configuration(env = {}) {
+  const mode = env.VITE_JOURNEY_MODE || "standalone";
+  const backendMode = env.VITE_BACKEND_MODE || "fixture";
+  const apiBase = (env.VITE_API_BASE || "http://127.0.0.1:8000").replace(/\/+$/, "");
+  if (!["standalone", "backend"].includes(mode) ||
+      !["fixture", "live"].includes(backendMode) ||
+      !/^https?:\/\/[^?#]+$/.test(apiBase)) {
+    return { mode: "invalid" };
+  }
+  return { mode, backendMode, apiBase };
+}
+
+export const modeFamily = mode => mode === "fixture" ? "fixture" :
+  ["live_baseline", "live_ml"].includes(mode) ? "live" : null;
+
+export class JourneyError extends Error {
+  constructor(code, status = 0) {
+    const messages = {
+      invalid_request: "Check the train, stations, dates, times and buffer, then try again.",
+      unsupported_train: "This train is no longer in the available inventory. Reload the train list.",
+      tracking_session_not_found: "The saved tracking session has expired.",
+      mode_mismatch: "The service data mode has changed. Tracking is paused; no sample data has been substituted.",
+      monitoring: "The service could not confirm the tracking state. Your result is kept; stop tracking before starting again.",
+      busy: "Another journey update is in progress. Please wait and try again.",
+      replacement_required: "A journey is already being tracked. Confirm replacement first.",
+      uncertain: "Tracking creation could not be confirmed. Do not start another journey yet; the request may have reached the service.",
+      retry_tracking: "Tracking could not be confirmed. Retry tracking to recover the saved journey.",
+      request_in_progress: "Tracking is still being confirmed. Retry tracking in a few seconds.",
+      tracking_stopped: "Tracking for this journey has stopped.",
+      idempotency_key_conflict: "The saved tracking request does not match the service record. Tracking is paused; do not start another journey until it has been recovered.",
+      storage: "Browser storage is unavailable. Tracking cannot start safely. Enable site storage and try again.",
+      browser: "This browser cannot safely coordinate tracking across tabs. Use a current browser on localhost or HTTPS.",
+      endpoint: "A saved journey belongs to a different service address. Restore that configuration to stop it before starting another.",
+      saved: "Saved tracking information could not be read. Do not start another journey until it has been recovered.",
+      unavailable: "Journey updates are temporarily unavailable. Your last result is kept; retry when the service is available.",
+    };
+    super(messages[code] || messages.unavailable);
+    this.code = Object.hasOwn(messages, code) ? code : "unavailable";
+    this.status = status;
+  }
+}
+
+export function mapTrackingRequest({ train, date, from, to, commitment }) {
+  if (!/^\d{5}$/.test(train || "") || !/^[A-Z0-9]{1,8}$/.test(from || "") ||
+      !/^[A-Z0-9]{1,8}$/.test(to || "") || from === to ||
+      !Number.isFinite(istTimestamp(date, "00:00")) || date < "2020-01-01" || date > "2100-12-31") {
+    throw new JourneyError("invalid_request", 422);
+  }
+  const issue = validateCommitment(commitment, date);
+  if (issue) throw new Error(issue);
+  let mapped = { type: "none" };
+  if (commitment.type !== "none") {
+    mapped = { type: commitment.type, date: commitment.date, time: commitment.time,
+      buffer_minutes: Number(commitment.buffer) };
+    if (commitment.type === "connection") {
+      const station = commitment.station.trim().toUpperCase();
+      if (!/^[A-Z0-9]{1,8}$/.test(station)) throw new Error("Enter the connecting station code (1-8 letters or digits).");
+      mapped.connecting_train = commitment.train.trim();
+      mapped.connecting_station = station;
+    } else mapped.priority = Number(commitment.priority);
+  }
+  return { train_number: train, boarding_date: date, boarding_station: from,
+    destination_station: to, commitment: mapped };
+}
+
+export const riskLabels = {
+  normal: "Below alert threshold", warning: "Early warning", critical: "Critical alert",
+  feasible: "Transfer / commitment was possible", infeasible: "Not enough buffer",
+  missed: "Connection missed", unknown: "Outcome unconfirmed",
+};
+export const riskAdvice = {
+  normal: "Keep checking for journey updates. This is an estimate, not a guarantee.",
+  warning: "Keep an eye on the journey and prepare alternatives.",
+  critical: "Consider a backup plan now.",
+  feasible: "The timing allowed your transfer or commitment. This does not confirm boarding or attendance.",
+  infeasible: "The arrival did not leave your requested travel or transfer buffer.",
+  missed: "The connecting train departed before your train could reach the destination.",
+  unknown: "The outcome could not be confirmed. Check the railway's current train status.",
+};
+
+const text = value => typeof value === "string" ? value : null;
+const number = value => typeof value === "number" && Number.isFinite(value) ? value : null;
+const timestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\d\d:\d\d)$/.test(value) &&
+  Number.isFinite(Date.parse(value)) ? value : null;
+const station = value => value && ({ code: text(value.code), name: text(value.name) });
+const level = value => Object.hasOwn(riskLabels, value) ? value : "unknown";
+const probability = (value, kind, fixture) => fixture && kind === "demo_simulated" &&
+  number(value) !== null && value >= 0 && value <= 100 ? value : null;
+
+// Only passenger fields cross into React or persistence. In particular, old
+// backend warning/error strings may contain provider diagnostics.
+export function passengerAssessment(raw) {
+  if (!raw || typeof raw.supported !== "boolean" || !modeFamily(raw.data_mode)) {
+    throw new JourneyError("unavailable");
+  }
+  const fixture = raw.data_mode === "fixture";
+  const dest = raw.destination;
+  const c = raw.commitment;
+  const departure = c?.connection?.departure;
+  const alerts = items => Array.isArray(items) ? items.map(a => ({
+    level: level(a.level), at: timestamp(a.at),
+    probability: probability(a.probability_percent ?? a.probability, a.probability_kind, fixture),
+  })) : [];
+  return {
+    supported: raw.supported, data_mode: raw.data_mode, train_number: text(raw.train_number),
+    uncovered: raw.uncovered === true || raw.unsupported_reason?.code === "destination_not_covered",
+    train_name: text(raw.train_name), boarding_date: text(raw.boarding_date), origin_date: text(raw.origin_date),
+    boarding_station: station(raw.boarding_station), destination_station: station(raw.destination_station),
+    generated_at: timestamp(raw.generated_at), prediction_as_of: timestamp(raw.prediction_as_of),
+    journey_status: raw.journey_status === "completed" ? "completed" : "in_progress",
+    stale: raw.stale === true, hasWarnings: raw.hasWarnings === true || !!raw.warnings?.length,
+    refresh_after_seconds: Math.max(60, number(raw.refresh_after_seconds) || 600),
+    current: raw.current ? { last_station: station(raw.current.last_station),
+      last_reported_at: timestamp(raw.current.last_reported_at), delay_minutes: number(raw.current.delay_minutes) } : null,
+    destination: dest ? { scheduled_arrival: timestamp(dest.scheduled_arrival),
+      predicted_arrival: timestamp(dest.predicted_arrival), carry_forward_arrival: timestamp(dest.carry_forward_arrival),
+      actual_arrival: timestamp(dest.actual_arrival), predicted_delay_minutes: number(dest.predicted_delay_minutes),
+      prediction_status: ["available", "overdue", "completed", "unavailable"].includes(dest.prediction_status) ?
+        dest.prediction_status : "unavailable" } : null,
+    predictions: Array.isArray(raw.predictions) ? raw.predictions.map(p => ({
+      station: station(p.station), scheduled_arrival: timestamp(p.scheduled_arrival),
+      predicted_arrival: timestamp(p.predicted_arrival), state: p.state === "overdue" ? "overdue" : "upcoming",
+    })) : [],
+    weather: { points: Array.isArray(raw.weather?.points) ? raw.weather.points.map(p => ({
+      station: station(p.station), sky: text(p.sky), temperature_c: number(p.temperature_c),
+    })) : [] },
+    commitment: c ? { type: c.type === "connection" ? "connection" : "personal",
+      available: c.available === true, priority: number(c.priority), risk_level: level(c.risk_level),
+      commitment_time: timestamp(c.commitment_time), buffer_minutes: number(c.buffer_minutes),
+      latest_safe_station_arrival: timestamp(c.latest_safe_station_arrival), margin_minutes: number(c.margin_minutes),
+      miss_probability_percent: ["normal", "warning", "critical"].includes(c.risk_level) ?
+        probability(c.miss_probability_percent, c.probability_kind, fixture) : null,
+      probability_kind: fixture ? c.probability_kind : null,
+      connection: c.connection ? { train_number: text(c.connection.train_number),
+        boarding_station: station(c.connection.boarding_station),
+        boarding_station_text: text(c.connection.boarding_station_text),
+        departure: { departure_state: ["not_checked", "pending", "departed", "unconfirmed"].includes(departure?.departure_state) ?
+          departure.departure_state : "unconfirmed",
+        entered_time_suspect: departure?.entered_time_suspect === true,
+        scheduled_verified: departure?.scheduled_verified === true,
+        used: timestamp(departure?.used), scheduled: timestamp(departure?.scheduled),
+        passenger_entered: timestamp(departure?.passenger_entered),
+        used_source: departure?.used_source === "live_estimate" ? "live_estimate" : "passenger_entered" },
+      } : null,
+    } : null,
+    alerts: { new: alerts(raw.alerts?.new), recent: alerts(raw.alerts?.recent) },
+  };
+}
+
+export function createBackendApi(config, fetcher = globalThis.fetch) {
+  async function request(path, method = "GET", body, key) {
+    const controller = new AbortController();
+    // A keyed duplicate can wait 25 seconds on the server before returning 409.
+    const timer = setTimeout(() => controller.abort(), method === "POST" ? 35000 : 15000);
+    try {
+      const response = await fetcher(config.apiBase + path, { method, signal: controller.signal,
+        headers: body ? { "Content-Type": "application/json", ...(key ? { "Idempotency-Key": key } : {}) } : undefined,
+        body: body ? JSON.stringify(body) : undefined });
+      if (response.status === 204) return null;
+      let data;
+      try { data = await response.json(); } catch { throw new JourneyError("unavailable", response.status); }
+      if (!response.ok) throw new JourneyError(data?.error?.code, response.status);
+      return data;
+    } catch (error) {
+      if (error instanceof JourneyError) throw error;
+      throw new JourneyError("unavailable");
+    } finally { clearTimeout(timer); }
+  }
+  return {
+    async inventory() {
+      const data = await request("/api/v1/trains?include_stops=true");
+      if (modeFamily(data.data_mode) !== config.backendMode) throw new JourneyError("mode_mismatch");
+      if (!Array.isArray(data.trains) || !data.stops) throw new JourneyError("unavailable");
+      return { data_mode: data.data_mode, trains: data.trains.map(t => ({
+        number: t.number, name: t.name, verified: t.verified_current_timetable === true,
+        stops: (data.stops[t.number] || []).map(s => ({ code: s.station.code, name: s.station.name })),
+      })) };
+    },
+    async stations(query) {
+      const data = await request("/api/v1/stations?q=" + encodeURIComponent(query));
+      if (!Array.isArray(data.stations)) throw new JourneyError("unavailable");
+      return data.stations.map(station);
+    },
+    create: (body, key) => request("/api/v1/tracking", "POST", body, key),
+    refresh: id => request("/api/v1/tracking/" + encodeURIComponent(id)),
+    cancel: id => request("/api/v1/tracking/" + encodeURIComponent(id), "DELETE"),
+  };
+}
