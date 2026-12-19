@@ -5,7 +5,8 @@ import { Film, Credits } from "./Film";
 import { CommitmentFields } from "./Commitment";
 import { formatIst, updateTransferStations } from "../services/commitment.js";
 import { today } from "../services/journey.js";
-import { createBackendApi, JourneyError, mapTrackingRequest, riskAdvice, riskLabels } from "../services/backend.js";
+import { createBackendApi, downstreamDestinations, istToday, JourneyError, liveBoardingWindow,
+  mapTrackingRequest, riskAdvice, riskLabels, validateSelection } from "../services/backend.js";
 import { activeRecord, createTracker, TRACKING_KEY } from "../services/tracking.js";
 
 const when = value => value ? formatIst(Date.parse(value)) : "Unavailable";
@@ -15,9 +16,10 @@ const statusLabels = { active: "Tracking while this page is visible", creating: 
   stopping: "Confirming stop", conflict: "Tracking updates paused",
   limit_reached: "Monitoring limit reached - outcome unconfirmed", unsupported: "Assessment unavailable" };
 
-function BackendForm({ api, inventory, busy, submit, reload }) {
+function BackendForm({ api, inventory, busy, submit, reload, live }) {
   const [train, setTrain] = useState("");
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(() => live ? istToday() : today());
+  const [now, setNow] = useState(Date.now);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [commitment, setCommitment] = useState({ type: "" });
@@ -25,6 +27,23 @@ function BackendForm({ api, inventory, busy, submit, reload }) {
   const [stationError, setStationError] = useState("");
   const [error, setError] = useState("");
   const selected = inventory?.trains.find(t => t.number === train);
+  const destinations = downstreamDestinations(selected?.stops, from);
+  const dateWindow = live ? liveBoardingWindow(selected?.stops.find(s => s.code === from), now) : null;
+  const dateIssue = live && selected && from && (!dateWindow ?
+    "Boarding-date information is unavailable for this station. Reload the train list before tracking." :
+    date < dateWindow.min || date > dateWindow.max ? new JourneyError("date_out_of_range").message : "");
+  useEffect(() => {
+    if (!live) return;
+    const update = () => setNow(Date.now());
+    const timer = setInterval(update, 60000);
+    window.addEventListener("focus", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", update);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [live]);
   useEffect(() => {
     if (commitment.type !== "connection") return;
     let cancelled = false;
@@ -42,21 +61,21 @@ function BackendForm({ api, inventory, busy, submit, reload }) {
     const t = inventory.trains.find(item => item.number === number);
     setTrain(number);
     setFrom(t?.stops[0]?.code || "");
-    setTo(t?.stops.at(-1)?.code || "");
+    setTo(downstreamDestinations(t?.stops, t?.stops[0]?.code).at(-1)?.code || "");
     setCommitment({ type: "" });
   }
   function stationField(start) {
-    const index = selected?.stops.findIndex(s => s.code === from) ?? -1;
     return <label className="field"><MapPin />
       <select aria-label={start ? "From" : "To"} required disabled={!selected || busy}
         value={start ? from : to} onChange={e => {
-          if (start) { setFrom(e.target.value); setTo(""); }
-          else setTo(e.target.value);
-          setCommitment(c => updateTransferStations(c, to, start ? "" : e.target.value));
+          const next = start ? downstreamDestinations(selected.stops, e.target.value).at(-1)?.code || "" : e.target.value;
+          if (start) setFrom(e.target.value);
+          setTo(next);
+          setCommitment(c => updateTransferStations(c, to, next));
         }}>
         <option value="" disabled>{start ? "From" : "To"}</option>
-        {selected?.stops.filter((_, i) => start ? i < selected.stops.length - 1 : i > index)
-          .map(s => <option key={s.code} value={s.code}>{s.name} ({s.code})</option>)}
+        {(start ? selected?.stops.slice(0, -1) : destinations)
+          ?.map(s => <option key={s.code} value={s.code}>{s.name} ({s.code})</option>)}
       </select><ChevronDown className="chev" />
     </label>;
   }
@@ -64,6 +83,7 @@ function BackendForm({ api, inventory, busy, submit, reload }) {
     e.preventDefault();
     try {
       if (!selected) throw new Error("Select a train from the available inventory.");
+      validateSelection(selected, from, to, date, live);
       const request = mapTrackingRequest({ train, date, from, to, commitment });
       setError("");
       submit(request);
@@ -78,7 +98,8 @@ function BackendForm({ api, inventory, busy, submit, reload }) {
             {inventory?.trains.map(t => <option key={t.number} value={t.number}>{t.number} · {t.name}</option>)}
           </select><ChevronDown className="chev" />
         </label>
-        <label className="field"><input aria-label="Boarding date" type="date" required min="2020-01-01" max="2100-12-31"
+        <label className="field"><input aria-label="Boarding date" type="date" required
+          min={live ? dateWindow?.min : "2020-01-01"} max={live ? dateWindow?.max : "2100-12-31"}
           value={date} onChange={e => {
             setDate(e.target.value);
             if (commitment.date === date) setCommitment({ ...commitment, date: e.target.value });
@@ -86,9 +107,13 @@ function BackendForm({ api, inventory, busy, submit, reload }) {
         {stationField(true)}{stationField(false)}
       </div>
       <p className="commitment-help">Date you board at the selected station · All times IST.</p>
+      {selected && !destinations.length && <p className="form-error" role="alert">
+        No supported destination is available after this boarding station. Choose another boarding station or train.</p>}
+      {dateIssue && <p className="form-error" role="alert">{dateIssue}</p>}
       <CommitmentFields value={commitment} change={setCommitment} date={date} destination={to}
         integrated stations={stations} stationError={stationError} />
-      <button type="submit" className="primary journey-submit" disabled={!inventory || busy}>
+      <button type="submit" className="primary journey-submit"
+        disabled={!inventory || busy || (selected && !destinations.length) || !!dateIssue}>
         {busy ? "Please wait..." : "Start tracking"} <ArrowRight />
       </button>
       {error && <p className="form-error" role="alert">{error}</p>}
@@ -111,9 +136,9 @@ function BackendResults({ record }) {
         {a.origin_date && a.origin_date !== a.boarding_date && ` · Train origin date ${a.origin_date}`}</p>
       <p className="meta">Updated {when(a.generated_at)} · {statusLabels[record.status]}</p>
     </div>
-    {!a.supported ? <div className="risk-panel">{a.uncovered ?
+    {!a.supported ? <div className="risk-panel">{a.dateOutOfRange ? new JourneyError("date_out_of_range").message : a.uncovered ?
       "Arrival estimates are not supported for this destination." : "An assessment is not available for this journey."}
-      {" "}No tracking session was saved. Check the selected train and stations.</div> : <>
+      {" "}No tracking session remains active. Check the selected date, train and stations.</div> : <>
       {a.stale && <p className="journey-notice" role="status">
         Railway information is stale. These are the last available results, not a fresh update.</p>}
       <div className="stats backend-stats">
@@ -273,7 +298,7 @@ export function BackendApp({ config }) {
     <main className={result ? "results" : "home"}>
       {result ? <><BackendResults record={record} /><Film result /></> :
         <><h1 className="text-center">See through the fog.</h1><Film />
-          <BackendForm api={api} inventory={inventory} busy={busy} reload={loadInventory}
+          <BackendForm api={api} inventory={inventory} busy={busy} reload={loadInventory} live={config.backendMode === "live"}
             submit={request => activeRecord(record) ? setPending(request) : start(request)} /></>}
     </main>
     <footer><span>{config.backendMode === "fixture" ? "Fixture demo" : "Live"}</span>

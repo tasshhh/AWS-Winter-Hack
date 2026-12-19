@@ -1,4 +1,4 @@
-import { JourneyError, modeFamily, passengerAssessment } from "./backend.js";
+import { definitiveRejection, JourneyError, modeFamily, passengerAssessment } from "./backend.js";
 
 export const TRACKING_KEY = "fog-mode.backend.tracking.v1";
 export const activeRecord = record => ["active", "paused", "creating", "uncertain", "stopping", "conflict"].includes(record?.status);
@@ -80,7 +80,7 @@ export function createTracker({ api, config, storage, locks, now = Date.now,
       status: monitoring.state === "final" ?
         monitoring.reason === "monitoring_window_ended" ? "limit_reached" : "completed" : "active" });
   }
-  async function recover(record) {
+  async function recover(record, initialAttempt = false) {
     if (record.status === "conflict") throw new JourneyError("idempotency_key_conflict");
     // A legacy ambiguous POST cannot retroactively be made idempotent.
     if (!record.idempotencyKey) throw new JourneyError("uncertain");
@@ -88,6 +88,14 @@ export function createTracker({ api, config, storage, locks, now = Date.now,
       let response;
       try { response = await api.create(record.request, record.idempotencyKey); }
       catch (error) {
+        if (definitiveRejection(error)) {
+          // A rejected first POST creates no session. A retry after a lost
+          // response may instead be reassessing an existing unknown session.
+          if (initialAttempt && attempt === 0 && !record.sessionId) {
+            try { storage.removeItem(TRACKING_KEY); } catch { throw new JourneyError("storage"); }
+          } else write({ ...record, status: record.sessionId ? "paused" : "uncertain" });
+          throw error;
+        }
         if (error.code === "tracking_stopped") return write({ ...record, status: "stopped" });
         if (error.code === "idempotency_key_conflict") {
           write({ ...record, status: "conflict" });
@@ -106,7 +114,7 @@ export function createTracker({ api, config, storage, locks, now = Date.now,
   async function create(request) {
     const record = write({ apiBase: config.apiBase, request: structuredClone(request), status: "creating",
       idempotencyKey: newKey(), sessionId: null, assessment: null, startedAt: now() });
-    return recover(record);
+    return recover(record, true);
   }
   return {
     read,
@@ -132,6 +140,7 @@ export function createTracker({ api, config, storage, locks, now = Date.now,
       let response;
       try { response = await api.refresh(record.sessionId); }
       catch (error) {
+        if (definitiveRejection(error)) write({ ...record, status: "paused" });
         if (error.status === 404 && error.code === "tracking_session_not_found") {
           await api.inventory();
           // The same key can distinguish an externally stopped/final journey from expiry.
