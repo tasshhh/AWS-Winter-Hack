@@ -59,7 +59,13 @@ async def run_monitor(services: Services, *, max_sessions: int = 200, budget_s: 
         summary["assessed"] += 1
         summary["alerts_raised"] += len(assessment.alerts.new)
         if monitoring_state(assessment, services.settings, services.clock()).state == "final":
-            services.tracking.mark_monitor_final(record.session_id, True)
+            try:
+                services.tracking.mark_monitor_final(record.session_id, True)
+            except Exception:  # noqa: BLE001 - a database failure for one passenger must not stop the others
+                # The session stays unmarked, so the next pass simply assesses it again and retries the mark.
+                summary["errors"] += 1
+                log.exception("monitor: could not mark session %s final", record.session_id)
+                continue
             summary["became_final"] += 1
     summary["duration_ms"] = int((time.monotonic() - started) * 1000)
     return summary

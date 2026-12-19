@@ -126,6 +126,32 @@ def test_identical_runs_share_one_cache_entry_in_a_monitor_pass(table_unused=Non
     assert rail.calls - before <= 5  # the provider-level cache (railradar) is what de-duplicates in production
 
 
+def test_a_database_failure_marking_one_session_final_does_not_stop_the_rest_of_the_pass():
+    rail = Rail()
+    c, services = make(rail)
+    body = {k: v for k, v in BODY.items() if k != "commitment"}
+    ids = [start(c, body)["session_id"] for _ in range(3)]
+    rail.done = True  # every journey is now final
+    real = services.tracking.mark_monitor_final
+    victim = services.tracking.list_active()[0].session_id  # whichever the monitor meets first
+
+    def flaky(session_id, value=True):
+        if session_id == victim:
+            raise RuntimeError("database unavailable")
+        return real(session_id, value)
+
+    services.tracking.mark_monitor_final = flaky
+    summary = asyncio.run(run_monitor(services))  # must not raise
+    assert summary["assessed"] == 3 and summary["errors"] == 1 and summary["became_final"] == 2
+    marked = {r.session_id: r.monitor_final for r in services.tracking.list_active()}
+    assert marked[victim] is False and sum(marked.values()) == 2  # everyone else was still processed
+    # the next pass retries the affected session and succeeds once the database is back
+    services.tracking.mark_monitor_final = real
+    again = asyncio.run(run_monitor(services))
+    assert again["became_final"] == 1 and again["already_final"] == 2 and again["errors"] == 0
+    assert all(r.monitor_final for r in services.tracking.list_active()) and len(ids) == 3
+
+
 def test_limits_and_time_budget_are_respected():
     rail = Rail()
     c, services = make(rail)
