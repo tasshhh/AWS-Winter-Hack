@@ -1,0 +1,35 @@
+# Stage 3C local artifacts (models, audits, predictions, evaluations)
+/local/
+
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# CatBoost scratch and model files
+catboost_info/
+*.cbm
+*.tsv
+*.bin
+learn_error.tsv
+test_error.tsv
+time_left.tsv
+catboost_training.json
+
+# Local data and logs
+*.parquet
+*.duckdb*
+*.log
+*.tmp
+*.bak
+
+# Environments and OS clutter
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

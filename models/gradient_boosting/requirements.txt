@@ -1,0 +1,8 @@
+# Fog Mode Stage 3C dependencies
+# Recorded against the checked Python 3.14.6 host environment.
+catboost>=1.2.10
+duckdb>=2.0.1
+numpy>=2.5.4
+pandas>=3.1.1
+psutil>=7.2.2
+pyarrow>=26.0.1

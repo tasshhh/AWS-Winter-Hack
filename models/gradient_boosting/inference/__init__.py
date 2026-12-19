@@ -1,0 +1,41 @@
+"""Fog Mode Stage 3C inference and ETA package (Agent 3)."""
+
+from .predictor import (
+    CAT_FEATURES,
+    CAT_FEATURE_INDICES,
+    CONTRACT_VERSION,
+    EXPECTED_VALIDATION_ROWS,
+    EXPERIMENTS,
+    FEATURES,
+    IDS,
+    LABELS,
+    NUM_FEATURES,
+    PRED_COLUMNS,
+    RELEASE_NAME,
+    DelayPredictor,
+    PredictionArtifactError,
+    PredictionInputError,
+    compute_eta_ist,
+    sha256_file,
+    validate_run_id,
+)
+
+__all__ = [
+    "CAT_FEATURES",
+    "CAT_FEATURE_INDICES",
+    "CONTRACT_VERSION",
+    "EXPECTED_VALIDATION_ROWS",
+    "EXPERIMENTS",
+    "FEATURES",
+    "IDS",
+    "LABELS",
+    "NUM_FEATURES",
+    "PRED_COLUMNS",
+    "RELEASE_NAME",
+    "DelayPredictor",
+    "PredictionArtifactError",
+    "PredictionInputError",
+    "compute_eta_ist",
+    "sha256_file",
+    "validate_run_id",
+]
