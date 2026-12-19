@@ -160,8 +160,57 @@ const timestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\d\d:\d\d)$
   Number.isFinite(Date.parse(value)) ? value : null;
 const station = value => value && ({ code: text(value.code), name: text(value.name) });
 const level = value => Object.hasOwn(riskLabels, value) ? value : "unknown";
-const probability = (value, kind, fixture) => fixture && kind === "demo_simulated" &&
-  number(value) !== null && value >= 0 && value <= 100 ? value : null;
+
+const H6_KIND = "h6_empirical_fixed_deadline";
+const DEMO_KIND = "demo_simulated";
+const ACTIVE_LEVELS = new Set(["normal", "warning", "critical"]);
+
+const wholePercent = value =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 100 ? value : null;
+
+function sanitizeInterval(interval, dest, raw) {
+  if (!interval || raw.supported !== true || raw.stale === true) return null;
+  if (raw.data_mode !== "live_ml" || raw.journey_status === "completed") return null;
+  if (!dest || dest.prediction_status !== "available" || dest.actual_arrival != null) return null;
+  if (!timestamp(dest.model_arrival)) return null;
+  if (interval.method !== "h6_u1_duration" || interval.nominal_coverage !== 0.8) return null;
+  const lower = timestamp(interval.lower);
+  const upper = timestamp(interval.upper);
+  if (!lower || !upper || Date.parse(lower) > Date.parse(upper)) return null;
+  return { lower, upper, nominal_coverage: 0.8, method: "h6_u1_duration" };
+}
+
+function sanitizeProbability(raw, dest, c, departure) {
+  if (!c || c.available !== true || !ACTIVE_LEVELS.has(c.risk_level)) {
+    return { percent: null, kind: null };
+  }
+  const pct = wholePercent(c.miss_probability_percent);
+  if (pct === null) return { percent: null, kind: null };
+
+  if (raw.data_mode === "fixture") {
+    return c.probability_kind === DEMO_KIND ? { percent: pct, kind: DEMO_KIND } : { percent: null, kind: null };
+  }
+
+  if (raw.data_mode === "live_ml") {
+    if (c.probability_kind !== H6_KIND) return { percent: null, kind: null };
+    // Enforce matching risk_basis when present on raw server response (idempotent if already projected):
+    if (Object.hasOwn(c, "risk_basis") && c.risk_basis !== H6_KIND) return { percent: null, kind: null };
+    if (raw.supported !== true || raw.stale === true || raw.journey_status === "completed") return { percent: null, kind: null };
+    if (!dest || dest.prediction_status !== "available" || dest.actual_arrival != null || !timestamp(dest.model_arrival)) {
+      return { percent: null, kind: null };
+    }
+    if (c.type === "connection") {
+      if (departure?.departure_state === "departed" || departure?.departure_state === "unconfirmed") {
+        return { percent: null, kind: null };
+      }
+      if (!timestamp(departure?.used)) return { percent: null, kind: null };
+    }
+    if (!timestamp(c.latest_safe_station_arrival)) return { percent: null, kind: null };
+    return { percent: pct, kind: H6_KIND };
+  }
+
+  return { percent: null, kind: null }; // live_baseline or unknown: fail closed
+}
 
 // Only passenger fields cross into React or persistence. In particular, old
 // backend warning/error strings may contain provider diagnostics.
@@ -169,14 +218,20 @@ export function passengerAssessment(raw) {
   if (!raw || typeof raw.supported !== "boolean" || !modeFamily(raw.data_mode)) {
     throw new JourneyError("unavailable");
   }
-  const fixture = raw.data_mode === "fixture";
   const dest = raw.destination;
   const c = raw.commitment;
   const departure = c?.connection?.departure;
-  const alerts = items => Array.isArray(items) ? items.map(a => ({
-    level: level(a.level), at: timestamp(a.at),
-    probability: probability(a.probability_percent ?? a.probability, a.probability_kind, fixture),
-  })) : [];
+  const prob = sanitizeProbability(raw, dest, c, departure);
+  const alerts = items => Array.isArray(items) ? items.map(a => {
+    const at = timestamp(a?.at);
+    const pct = wholePercent(a?.probability_percent ?? a?.probability);
+    const k = a?.probability_kind;
+    const validKind = at && pct !== null && (
+      (raw.data_mode === "fixture" && k === DEMO_KIND) ||
+      (raw.data_mode === "live_ml" && k === H6_KIND)
+    ) ? k : null;
+    return { level: level(a?.level), at, probability: validKind ? pct : null, probability_kind: validKind };
+  }) : [];
   return {
     supported: raw.supported, data_mode: raw.data_mode, train_number: text(raw.train_number),
     uncovered: raw.uncovered === true || raw.unsupported_reason?.code === "destination_not_covered",
@@ -191,6 +246,8 @@ export function passengerAssessment(raw) {
       last_reported_at: timestamp(raw.current.last_reported_at), delay_minutes: number(raw.current.delay_minutes) } : null,
     destination: dest ? { scheduled_arrival: timestamp(dest.scheduled_arrival),
       predicted_arrival: timestamp(dest.predicted_arrival), carry_forward_arrival: timestamp(dest.carry_forward_arrival),
+      model_arrival: timestamp(dest.model_arrival),
+      prediction_interval: sanitizeInterval(dest.prediction_interval, dest, raw),
       actual_arrival: timestamp(dest.actual_arrival), predicted_delay_minutes: number(dest.predicted_delay_minutes),
       prediction_status: ["available", "overdue", "completed", "unavailable"].includes(dest.prediction_status) ?
         dest.prediction_status : "unavailable" } : null,
@@ -205,9 +262,8 @@ export function passengerAssessment(raw) {
       available: c.available === true, priority: number(c.priority), risk_level: level(c.risk_level),
       commitment_time: timestamp(c.commitment_time), buffer_minutes: number(c.buffer_minutes),
       latest_safe_station_arrival: timestamp(c.latest_safe_station_arrival), margin_minutes: number(c.margin_minutes),
-      miss_probability_percent: ["normal", "warning", "critical"].includes(c.risk_level) ?
-        probability(c.miss_probability_percent, c.probability_kind, fixture) : null,
-      probability_kind: fixture ? c.probability_kind : null,
+      miss_probability_percent: prob.percent,
+      probability_kind: prob.kind,
       connection: c.connection ? { train_number: text(c.connection.train_number),
         boarding_station: station(c.connection.boarding_station),
         boarding_station_text: text(c.connection.boarding_station_text),

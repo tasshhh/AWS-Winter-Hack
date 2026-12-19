@@ -196,4 +196,8 @@ def test_normal_to_feasible_does_not_alert_but_elevated_to_settled_does():
 def test_alert_history_keeps_the_demo_label():
     from app.service import _kind
 
-    assert _kind({"probability_percent": 43}) == "demo_simulated" and _kind({"probability_percent": None}) is None
+    assert _kind({"probability_percent": 43, "probability_kind": "demo_simulated"}) == "demo_simulated"
+    assert _kind({"probability_percent": 13, "probability_kind": "h6_empirical_fixed_deadline"}) == "h6_empirical_fixed_deadline"
+    assert _kind({"probability_percent": 43}) is None
+    assert _kind({"probability_percent": 43, "probability_kind": "unexpected"}) is None
+    assert _kind({"probability_percent": None, "probability_kind": "demo_simulated"}) is None

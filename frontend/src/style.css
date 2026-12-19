@@ -623,6 +623,33 @@ dialog p a,
 .form-error { color: #ffcf85; margin-top: 14px; }
 .backend-stats strong { font-size: clamp(26px, 2.5vw, 40px); margin: 8px 0; }
 .backend-stats b { white-space: normal; text-align: right; }
+.arrival-interval {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0c1010;
+  overflow-wrap: anywhere;
+}
+.arrival-interval-label { font-size: 13px; color: #91ded1; margin: 0 0 2px; }
+.arrival-interval-range { font-size: 18px; font-weight: 500; color: #f8f8f6; margin: 0; }
+.arrival-interval-note { margin-top: 6px; }
+.risk-probability, .empirical-risk { min-width: 0; overflow-wrap: anywhere; }
+.risk-grid .empirical-risk-headline {
+  display: block;
+  padding: 0;
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 550;
+  line-height: 1.3;
+  color: #f8f8f6;
+}
+.risk-grid .empirical-risk-copy {
+  display: block;
+  padding: 0;
+  margin: 0;
+  line-height: 1.5;
+}
 .risk-level.unknown { color: #c7cece; background: #303737; }
 .risk-level.infeasible, .risk-level.missed { color: #ffaaa6; background: #431e20; }
 .new-alert { border-left: 2px solid #84efdd; padding-left: 12px; }

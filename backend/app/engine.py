@@ -182,6 +182,12 @@ class PredictionContext:
 class StopPrediction:
     stop_index: int
     delay_min: float
+    scheduled_segment_duration_min: float | None = None
+    model_identity: str | None = None
+    model_config_name: str | None = None
+    model_variant: str | None = None
+    model_min_support: int | None = None
+    model_k: float | None = None
 
 
 @dataclass(frozen=True)
@@ -302,6 +308,8 @@ class TrainedModelEngine(PredictionEngine):
             raise ModelUnavailable("No candidate stops provided for trained model prediction.")
 
         current_stop = ctx.train.stops[ctx.last_index]
+        observed_identity = getattr(predictor, "model_identity", None)
+        observed_identity_str = observed_identity if isinstance(observed_identity, str) else None
         predictions: list[StopPrediction] = []
         stop_fallbacks: list[tuple[int, str]] = []
         diagnostics: list[str] = []
@@ -345,7 +353,18 @@ class TrainedModelEngine(PredictionEngine):
                 continue
 
             pred_delay_f = float(pred_delay)
-            predictions.append(StopPrediction(stop_idx, pred_delay_f))
+            predictions.append(
+                StopPrediction(
+                    stop_idx,
+                    pred_delay_f,
+                    scheduled_segment_duration_min=float(features["scheduled_segment_duration_min"]),
+                    model_identity=observed_identity_str,
+                    model_config_name=self.config_name,
+                    model_variant=self.variant,
+                    model_min_support=self.min_support,
+                    model_k=self.k,
+                )
+            )
             diagnostics.append(
                 f"H4({current_stop.code}->{dest_stop.code}): level={out.get('selected_level')}, "
                 f"levels_used={out.get('levels_used')}, n={out.get('selected_journey_count')}, "

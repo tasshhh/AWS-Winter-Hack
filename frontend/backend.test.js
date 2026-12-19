@@ -583,3 +583,228 @@ test("stop during pending recovery survives another lost response", async () => 
   assert.equal((await h.tracker.refresh()).status, "stopped");
   assert.equal(h.calls.at(-1), "DELETE");
 });
+
+function h6Raw(overrides = {}) {
+  const body = mapTrackingRequest({ ...form, date: "2026-12-20",
+    commitment: { ...connection, date: "2026-12-20", time: "18:15", buffer: "15" } });
+  const base = assessment(body, "live_ml");
+  base.generated_at = "2026-12-20T15:00:00+05:30";
+  base.prediction_as_of = "2026-12-20T14:55:00+05:30";
+  base.destination = {
+    ...base.destination,
+    prediction_status: "available",
+    actual_arrival: null,
+    model_arrival: "2026-12-20T17:30:00+05:30",
+    predicted_arrival: "2026-12-20T17:30:00+05:30",
+    prediction_interval: {
+      lower: "2026-12-20T17:03:30.861082+05:30",
+      upper: "2026-12-20T18:06:21.458145+05:30",
+      nominal_coverage: 0.8,
+      method: "h6_u1_duration",
+    },
+  };
+  base.commitment = {
+    ...base.commitment,
+    type: "connection",
+    available: true,
+    priority: 5,
+    buffer_minutes: 15,
+    latest_safe_station_arrival: "2026-12-20T18:00:00+05:30",
+    margin_minutes: 30.0,
+    risk_level: "warning",
+    miss_probability_percent: 13,
+    probability_kind: "h6_empirical_fixed_deadline",
+    risk_basis: "h6_empirical_fixed_deadline",
+    calibrated: false,
+    connection: {
+      ...base.commitment.connection,
+      departure: {
+        ...base.commitment.connection.departure,
+        used: "2026-12-20T18:15:00+05:30",
+        used_source: "passenger_entered",
+        departure_state: "pending",
+      },
+    },
+  };
+  base.alerts = {
+    new: [{ level: "warning", at: "2026-12-20T15:00:00+05:30",
+      probability_percent: 13, probability_kind: "h6_empirical_fixed_deadline" }],
+    recent: [{ level: "warning", at: "2026-12-20T15:00:00+05:30",
+      probability_percent: 13, probability_kind: "h6_empirical_fixed_deadline" }],
+  };
+  return { ...base, ...overrides };
+}
+
+test("H6 canonical live_ml assessment projects interval, empirical risk, and alerts without leaking risk_basis", () => {
+  const raw = h6Raw();
+  const projected = passengerAssessment(raw);
+  assert.deepEqual(projected.destination.prediction_interval, {
+    lower: "2026-12-20T17:03:30.861082+05:30",
+    upper: "2026-12-20T18:06:21.458145+05:30",
+    nominal_coverage: 0.8,
+    method: "h6_u1_duration",
+  });
+  assert.equal(projected.destination.model_arrival, "2026-12-20T17:30:00+05:30");
+  assert.equal(projected.commitment.miss_probability_percent, 13);
+  assert.equal(projected.commitment.probability_kind, "h6_empirical_fixed_deadline");
+  assert.equal(projected.commitment.risk_level, "warning");
+  assert.equal(Object.hasOwn(projected.commitment, "risk_basis"), false);
+  assert.deepEqual(projected.alerts.new, [{
+    level: "warning", at: "2026-12-20T15:00:00+05:30",
+    probability: 13, probability_kind: "h6_empirical_fixed_deadline",
+  }]);
+  assert.deepEqual(projected.alerts.recent, projected.alerts.new);
+  assert.doesNotMatch(JSON.stringify(projected), /INTERNAL|risk_basis|debug|thresholds|sigma/);
+});
+
+test("H6 preserves server risk_level across priority 5 vs 1 for the same empirical percentage", () => {
+  const p5 = passengerAssessment(h6Raw());
+  const rawP1 = h6Raw();
+  rawP1.commitment = {
+    ...rawP1.commitment,
+    type: "personal",
+    priority: 1,
+    risk_level: "normal",
+    connection: null,
+  };
+  const p1 = passengerAssessment(rawP1);
+  assert.equal(p5.commitment.miss_probability_percent, 13);
+  assert.equal(p5.commitment.risk_level, "warning");
+  assert.equal(p1.commitment.miss_probability_percent, 13);
+  assert.equal(p1.commitment.risk_level, "normal");
+  assert.equal(p1.commitment.probability_kind, "h6_empirical_fixed_deadline");
+});
+
+test("H6 preserves boundary percentages 0 and 100 on commitments and alerts", () => {
+  for (const pct of [0, 100]) {
+    const raw = h6Raw();
+    raw.commitment.miss_probability_percent = pct;
+    raw.alerts.new[0].probability_percent = pct;
+    raw.alerts.recent[0].probability_percent = pct;
+    const projected = passengerAssessment(raw);
+    assert.equal(projected.commitment.miss_probability_percent, pct);
+    assert.equal(projected.commitment.probability_kind, "h6_empirical_fixed_deadline");
+    assert.equal(projected.alerts.new[0].probability, pct);
+    assert.equal(projected.alerts.new[0].probability_kind, "h6_empirical_fixed_deadline");
+    assert.equal(projected.alerts.recent[0].probability, pct);
+    assert.equal(projected.alerts.recent[0].probability_kind, "h6_empirical_fixed_deadline");
+  }
+});
+
+test("passengerAssessment is idempotent on saved H6 and fixture assessments", () => {
+  const h6Once = passengerAssessment(h6Raw());
+  const h6Twice = passengerAssessment(h6Once);
+  assert.deepEqual(h6Twice, h6Once);
+  assert.deepEqual(h6Twice.destination.prediction_interval, h6Once.destination.prediction_interval);
+  assert.equal(h6Twice.commitment.probability_kind, "h6_empirical_fixed_deadline");
+  assert.equal(h6Twice.alerts.recent[0].probability_kind, "h6_empirical_fixed_deadline");
+
+  const fixtureBody = mapTrackingRequest(form);
+  const fixOnce = passengerAssessment(assessment(fixtureBody, "fixture"));
+  const fixTwice = passengerAssessment(fixOnce);
+  assert.deepEqual(fixTwice, fixOnce);
+  assert.equal(fixTwice.commitment.miss_probability_percent, 27);
+  assert.equal(fixTwice.commitment.probability_kind, "demo_simulated");
+  assert.equal(fixTwice.alerts.recent[0].probability, 27);
+  assert.equal(fixTwice.alerts.recent[0].probability_kind, "demo_simulated");
+});
+
+test("H6 no-commitment live_ml response still preserves destination prediction_interval", () => {
+  const raw = h6Raw({ commitment: null, alerts: { new: [], recent: [] } });
+  const projected = passengerAssessment(raw);
+  assert.equal(projected.commitment, null);
+  assert.deepEqual(projected.destination.prediction_interval, {
+    lower: "2026-12-20T17:03:30.861082+05:30",
+    upper: "2026-12-20T18:06:21.458145+05:30",
+    nominal_coverage: 0.8,
+    method: "h6_u1_duration",
+  });
+});
+
+test("H6 fail-closed cases drop invalid intervals, probabilities, and alert probabilities", () => {
+  const probNullCases = [
+    ["live_baseline", raw => { raw.data_mode = "live_baseline"; }],
+    ["demo_simulated in live_ml", raw => {
+      raw.commitment.probability_kind = "demo_simulated";
+      raw.commitment.risk_basis = "demo_simulated";
+      raw.alerts.recent[0].probability_kind = "demo_simulated";
+    }],
+    ["mismatched risk_basis", raw => { raw.commitment.risk_basis = "heuristic_margin"; }],
+    ["unknown probability_kind", raw => {
+      raw.commitment.probability_kind = "future_kind";
+      raw.alerts.recent[0].probability_kind = "future_kind";
+    }],
+    ["non-integer percent", raw => {
+      raw.commitment.miss_probability_percent = 13.5;
+      raw.alerts.recent[0].probability_percent = 13.5;
+    }],
+    ["negative percent", raw => {
+      raw.commitment.miss_probability_percent = -1;
+      raw.alerts.recent[0].probability_percent = -1;
+    }],
+    ["percent above 100", raw => {
+      raw.commitment.miss_probability_percent = 101;
+      raw.alerts.recent[0].probability_percent = 101;
+    }],
+    ["stale=true", raw => { raw.stale = true; }],
+    ["missing model_arrival", raw => { raw.destination.model_arrival = null; }],
+    ["completed journey", raw => { raw.journey_status = "completed"; }],
+    ["overdue destination", raw => { raw.destination.prediction_status = "overdue"; }],
+    ["actual_arrival present", raw => { raw.destination.actual_arrival = "2026-12-20T17:35:00+05:30"; }],
+    ["departed connection", raw => { raw.commitment.connection.departure.departure_state = "departed"; }],
+    ["unconfirmed connection", raw => { raw.commitment.connection.departure.departure_state = "unconfirmed"; }],
+    ["missing departure.used", raw => { raw.commitment.connection.departure.used = null; }],
+    ["missing latest_safe_station_arrival", raw => { raw.commitment.latest_safe_station_arrival = null; }],
+    ["settled risk level", raw => { raw.commitment.risk_level = "feasible"; }],
+  ];
+  for (const [label, mutate] of probNullCases) {
+    const raw = h6Raw();
+    mutate(raw);
+    const projected = passengerAssessment(raw);
+    assert.equal(projected.commitment.miss_probability_percent, null, `${label}: percent must be null`);
+    assert.equal(projected.commitment.probability_kind, null, `${label}: kind must be null`);
+  }
+
+  const intervalNullCases = [
+    ["live_baseline", raw => { raw.data_mode = "live_baseline"; }],
+    ["stale=true", raw => { raw.stale = true; }],
+    ["missing model_arrival", raw => { raw.destination.model_arrival = null; }],
+    ["completed journey", raw => { raw.journey_status = "completed"; }],
+    ["overdue destination", raw => { raw.destination.prediction_status = "overdue"; }],
+    ["actual_arrival present", raw => { raw.destination.actual_arrival = "2026-12-20T17:35:00+05:30"; }],
+    ["inverted lower > upper", raw => {
+      raw.destination.prediction_interval.lower = "2026-12-20T18:30:00+05:30";
+      raw.destination.prediction_interval.upper = "2026-12-20T17:30:00+05:30";
+    }],
+    ["wrong method", raw => { raw.destination.prediction_interval.method = "other"; }],
+    ["wrong nominal_coverage", raw => { raw.destination.prediction_interval.nominal_coverage = 0.9; }],
+  ];
+  for (const [label, mutate] of intervalNullCases) {
+    const raw = h6Raw();
+    mutate(raw);
+    const projected = passengerAssessment(raw);
+    assert.equal(projected.destination.prediction_interval, null, `${label}: interval must be null`);
+  }
+
+  const missingAtRaw = h6Raw();
+  missingAtRaw.alerts.recent[0].at = null;
+  missingAtRaw.alerts.new[0].at = "not-a-timestamp";
+  const missingAt = passengerAssessment(missingAtRaw);
+  assert.equal(missingAt.alerts.recent[0].at, null);
+  assert.equal(missingAt.alerts.recent[0].probability, null);
+  assert.equal(missingAt.alerts.recent[0].probability_kind, null);
+  assert.equal(missingAt.alerts.new[0].at, null);
+  assert.equal(missingAt.alerts.new[0].probability, null);
+  assert.equal(missingAt.alerts.new[0].probability_kind, null);
+
+  const legacyRaw = assessment(mapTrackingRequest(form), "live_ml");
+  delete legacyRaw.destination.model_arrival;
+  delete legacyRaw.destination.prediction_interval;
+  delete legacyRaw.commitment.probability_kind;
+  delete legacyRaw.commitment.risk_basis;
+  const legacy = passengerAssessment(legacyRaw);
+  assert.equal(legacy.destination.model_arrival, null);
+  assert.equal(legacy.destination.prediction_interval, null);
+  assert.equal(legacy.commitment.miss_probability_percent, null);
+  assert.equal(legacy.commitment.probability_kind, null);
+});

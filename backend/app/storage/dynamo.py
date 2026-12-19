@@ -579,7 +579,17 @@ class DynamoAlertStore:
         if not item:
             return None, [], 0
         data = json.loads(item["data"])
-        prev = Notified(**data["previous"]) if data.get("previous") else None
+        prev_raw = data.get("previous")
+        prev = (
+            Notified(
+                level=prev_raw["level"],
+                probability=prev_raw.get("probability"),
+                margin_min=prev_raw.get("margin_min"),
+                probability_kind=prev_raw.get("probability_kind"),
+            )
+            if prev_raw
+            else None
+        )
         history = [{**a, "at": datetime.fromisoformat(a["at"])} for a in data.get("history", [])]
         return prev, history, int(item.get("version", 0))
 
@@ -600,7 +610,12 @@ class DynamoAlertStore:
             if not new and new_prev is prev:
                 return [], list(history)
             body = json.dumps({
-                "previous": {"level": new_prev.level, "probability": new_prev.probability, "margin_min": new_prev.margin_min},
+                "previous": {
+                    "level": new_prev.level,
+                    "probability": new_prev.probability,
+                    "margin_min": new_prev.margin_min,
+                    "probability_kind": new_prev.probability_kind,
+                },
                 "history": [{**a, "at": _iso(a["at"])} for a in new_history],
             })
             try:

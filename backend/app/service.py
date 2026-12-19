@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import dataclass
 import datetime as dt
 import logging
+import math
 from typing import Optional
 
 from . import budget
@@ -11,17 +13,18 @@ from . import budget
 from .connection_estimator import estimate_departure
 from .deps import Services
 from .discovery import resolve_known_train
-from .engine import BaselineEngine, PredictionContext
+from .engine import BaselineEngine, PredictionContext, StopPrediction
 from .errors import AppError, ModelUnavailable, ProviderUnavailable
 from .features import load_model_metadata
 from .freshness import check_observation
+from .h6_u1 import U1
 from .providers.base import Provenance, ReplayHint
 from .registry import Stop, Train
-from .risk import Notified, POLICY, level_for_margin, margin_cutoffs, miss_probability_pct
+from .risk import Notified, POLICY, level_for_margin, level_for_probability, margin_cutoffs, miss_probability_pct
 from .schemas import (
     AlertOut, AlertsOut, CommitmentOut, ConnectionOut, CurrentStatus, DebugInfo, DestinationOut,
-    PredictionRequest, PredictionResponse, SourceInfo, StationRef, StopPredictionOut, Thresholds,
-    UnsupportedReason, WeatherOut, WeatherPointOut,
+    PredictionIntervalOut, PredictionRequest, PredictionResponse, SourceInfo, StationRef, StopPredictionOut,
+    Thresholds, UnsupportedReason, WeatherOut, WeatherPointOut,
 )
 from .timeutil import ist_datetime, ist_from_parts, minutes_between, to_ist
 
@@ -31,6 +34,14 @@ log = logging.getLogger("fogmode.service")
 # Validated zone scope for H4 generalization on unverified/newly typed trains (owner + model team decision,
 # 19 Dec 23:57 IST). Confirmed against app/data/model_metadata.json station_zones (LJN is NER -> excluded).
 H4_VALIDATED_ZONES: frozenset[str] = frozenset({"NR", "NCR"})
+ALLOWED_PROBABILITY_KINDS = frozenset({"demo_simulated", "h6_empirical_fixed_deadline"})
+
+
+@dataclass(frozen=True)
+class _H6DestinationContext:
+    u1: U1
+    duration_min: float
+    unrounded_eta: dt.datetime
 
 
 def _ref(services: Services, code: str, train: Train | None = None) -> StationRef:
@@ -200,6 +211,7 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
     scheduled_dest = sched_at(d_idx)
 
     predictions: list[StopPredictionOut] = []
+    h4_meta: dict[int, StopPrediction] = {}
     method: Optional[str] = None
     model_version: Optional[str] = None
     unavailable: Optional[str] = None
@@ -238,6 +250,8 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
                 if result.predictions:
                     method, model_version = result.method, result.model_version
                     delays.update({p.stop_index: (p.delay_min, result.method) for p in result.predictions})
+                    if result.method == "trained_model":
+                        h4_meta.update({p.stop_index: p for p in result.predictions})
                 missed_ml = tuple((i, s) for i, s in ml_stops if i not in predicted_indices)
                 if result.stop_fallbacks:
                     for _, reason in result.stop_fallbacks:
@@ -308,6 +322,56 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
             dest.unavailable_reason = unavailable
             dest.prediction_status = "unavailable"
 
+    # ---- H6 U1 empirical residual interval (destination only; strict provenance & fail-closed)
+    h6_ctx: Optional[_H6DestinationContext] = None
+    if (
+        settings.h6_enabled
+        and settings.data_mode == "live_ml"
+        and not completed
+        and not stale
+        and dest.prediction_status == "available"
+        and dest.actual_arrival is None
+        and dest.predicted_arrival is not None
+        and dest.model_arrival is not None
+    ):
+        sp = h4_meta.get(d_idx)
+        if (
+            sp is not None
+            and sp.model_config_name == "H4_s1_k10"
+            and sp.model_variant == "H4"
+            and sp.model_min_support == 1
+            and sp.model_k == 10.0
+            and sp.scheduled_segment_duration_min is not None
+            and not isinstance(sp.scheduled_segment_duration_min, bool)
+            and math.isfinite(sp.scheduled_segment_duration_min)
+            and sp.scheduled_segment_duration_min >= 0
+        ):
+            u1, h6_err = services.load_h6(sp.model_identity)
+            if h6_err:
+                diag.append(h6_err)
+            if u1 is not None:
+                unrounded_eta = dest.model_arrival
+                duration_min = float(sp.scheduled_segment_duration_min)
+                try:
+                    q10, q90 = u1.offsets(duration_min)
+                    if not (math.isfinite(q10) and math.isfinite(q90) and q10 <= q90):
+                        raise ValueError(f"invalid offsets ({q10!r}, {q90!r})")
+                    lower = unrounded_eta + dt.timedelta(minutes=q10)
+                    upper = unrounded_eta + dt.timedelta(minutes=q90)
+                    if lower > upper:
+                        raise ValueError("interval lower exceeds upper")
+                    dest.prediction_interval = PredictionIntervalOut(
+                        lower=lower,
+                        upper=upper,
+                        nominal_coverage=0.8,
+                        method="h6_u1_duration",
+                    )
+                    h6_ctx = _H6DestinationContext(u1=u1, duration_min=duration_min, unrounded_eta=unrounded_eta)
+                except Exception as exc:  # noqa: BLE001 - fail closed without disrupting H4 ETA
+                    dest.prediction_interval = None
+                    h6_ctx = None
+                    diag.append(f"H6 interval failed closed: {exc}")
+
     # ---- weather
     weather_out = None
     if not completed:
@@ -346,6 +410,7 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
             req, services, dest.predicted_arrival, actual_arrival, completed, fallback_reason is not None,
             warnings, diag, primary_reliable=not stale, primary_last_observed=run.last_reported_at,
             primary_overdue=any(p.state == "overdue" and p.station.code == dest_stop.code for p in predictions),
+            h6_ctx=h6_ctx,
         )
         alerts_out = _alerts(req, services, commitment_out)
 
@@ -423,6 +488,7 @@ async def _assess_commitment(
     req, services, predicted: Optional[dt.datetime], actual: Optional[dt.datetime], completed: bool,
     fell_back: bool, warnings: list[str], diag: list[str], *, primary_reliable: bool,
     primary_last_observed: dt.datetime, primary_overdue: bool,
+    h6_ctx: Optional[_H6DestinationContext] = None,
 ) -> CommitmentOut:
     c = req.commitment
     sigma = services.settings.provisional_sigma_min
@@ -436,10 +502,12 @@ async def _assess_commitment(
         warning_margin_minutes=cut["warning_at_or_below_min"],
         critical_margin_minutes=cut["critical_at_or_below_min"],
     )
-    diag.append(
+    heuristic_diag = (
         f"Risk levels are heuristic: deterministic margins derived from a provisional {sigma:g}-minute "
         "spread, not a calibrated or validated model."
     )
+    if h6_ctx is None:
+        diag.append(heuristic_diag)
 
     connection, dep = None, None
     if c.type == "connection":
@@ -527,37 +595,77 @@ async def _assess_commitment(
         out.unavailable_reason = "No destination arrival estimate is available."
         return out
 
-    margin = minutes_between(deadline, predicted)
+    margin_exact = (deadline - predicted).total_seconds() / 60.0
     out.available = True
-    out.margin_minutes = round(margin, 1)
-    out.risk_level = level_for_margin(margin, priority, sigma)
+    out.margin_minutes = round(margin_exact, 1)
+    if h6_ctx is not None:
+        try:
+            p_frac = h6_ctx.u1.probability(h6_ctx.duration_min, margin_exact)
+            if not math.isfinite(p_frac) or not (0.0 <= p_frac <= 1.0):
+                raise ValueError(f"invalid probability {p_frac!r}")
+            p_pct_exact = 100.0 * p_frac
+            out.risk_level = level_for_probability(p_pct_exact, priority)
+            out.miss_probability_percent = round(p_pct_exact)
+            out.probability_kind = "h6_empirical_fixed_deadline"
+            out.risk_basis = "h6_empirical_fixed_deadline"
+            out.calibrated = False
+            out.sigma_minutes = None
+            out.thresholds = Thresholds(
+                warning_percent=warn_pct,
+                critical_percent=crit_pct,
+                warning_margin_minutes=None,
+                critical_margin_minutes=None,
+                basis="h6_empirical_fixed_deadline",
+            )
+            out.advice = _advice(out.risk_level, c.type)
+            diag.append(
+                f"H6 U1 empirical fixed-deadline estimate: D={h6_ctx.duration_min:.2f}m, "
+                f"M={margin_exact:.4f}m, p={p_pct_exact:.4f}%."
+            )
+            return out
+        except Exception as exc:  # noqa: BLE001 - fail closed to heuristic
+            diag.append(f"H6 risk failed closed to heuristic: {exc}")
+            diag.append(heuristic_diag)
+
+    out.risk_level = level_for_margin(margin_exact, priority, sigma)
     out.advice = _advice(out.risk_level, c.type)
     # Demo probabilities are never shown when the requested prediction method fell back.
     if services.settings.demo_probabilities and services.settings.data_mode == "fixture" and not fell_back:
-        out.miss_probability_percent = round(miss_probability_pct(margin, sigma))
+        out.miss_probability_percent = round(miss_probability_pct(margin_exact, sigma))
         out.probability_kind = "demo_simulated"
         warnings.append("Miss probability is simulated demo data; not calibrated.")
     return out
 
+
 def _kind(alert: dict) -> Optional[str]:
-    """A stored percentage only ever exists in fixture mode, where it is a simulation; keep it labelled."""
-    return "demo_simulated" if alert.get("probability_percent") is not None else None
+    kind = alert.get("probability_kind")
+    return kind if (alert.get("probability_percent") is not None and kind in ALLOWED_PROBABILITY_KINDS) else None
 
 
 def _alerts(req, services, assessed: CommitmentOut) -> AlertsOut:
+    def out(a: dict) -> AlertOut:
+        kind = _kind(a)
+        return AlertOut(
+            level=a["level"],
+            probability_percent=a["probability_percent"] if kind is not None else None,
+            probability_kind=kind,
+            message=a["message"],
+            at=a["at"],
+        )
+
     if assessed.risk_level == "unknown":
         # Nothing new to say, but the history already shown to the passenger must not vanish.
         recent = services.alerts.history(req.session_id) if req.session_id else []
         return AlertsOut(tracking_session=req.session_id, deduplicated=bool(req.session_id),
-                         recent=[AlertOut(level=a["level"], probability_percent=a["probability_percent"],
-                                          probability_kind=_kind(a), message=a["message"], at=a["at"]) for a in recent])
-    current = Notified(assessed.risk_level, assessed.miss_probability_percent, assessed.margin_minutes)
+                         recent=[out(a) for a in recent])
+    current = Notified(
+        assessed.risk_level,
+        assessed.miss_probability_percent,
+        assessed.margin_minutes,
+        assessed.probability_kind,
+    )
     now = services.clock()
     message = f"{LABEL.get(assessed.risk_level, assessed.risk_level.capitalize())}: {assessed.advice}"
-
-    def out(a: dict) -> AlertOut:
-        return AlertOut(level=a["level"], probability_percent=a["probability_percent"],
-                        probability_kind=_kind(a), message=a["message"], at=a["at"])
 
     if req.session_id:
         new, recent = services.alerts.evaluate(req.session_id, current, message, now)
@@ -565,6 +673,12 @@ def _alerts(req, services, assessed: CommitmentOut) -> AlertsOut:
                          new=[out(a) for a in new], recent=[out(a) for a in recent])
     # Stateless request: alert on any elevated level, nothing to deduplicate against.
     elevated = assessed.risk_level in ("warning", "critical", "infeasible", "missed")
-    new = [AlertOut(level=current.level, probability_percent=current.probability,
-                    probability_kind=assessed.probability_kind, message=message, at=now)] if elevated else []
+    stateless_alert = {
+        "level": current.level,
+        "probability_percent": current.probability,
+        "probability_kind": current.probability_kind,
+        "message": message,
+        "at": now,
+    }
+    new = [out(stateless_alert)] if elevated else []
     return AlertsOut(new=new)
