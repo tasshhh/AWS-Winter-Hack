@@ -13,7 +13,7 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any
 
-from ..errors import ProviderUnavailable
+from ..errors import ProviderUnavailable, RunNotAvailable
 from ..timeutil import to_ist
 from .base import HaltInfo, RunStatus
 
@@ -42,9 +42,14 @@ def parse_live_status(raw: Any, train_number: str, origin_date: dt.date) -> RunS
             raise KeyError("train")
         if data["startDate"] != origin_date.isoformat():
             raise KeyError("date")
+        kinds = {str(e.get("type", "")).upper() for e in (data.get("exceptions") or []) if isinstance(e, dict)}
+        if data.get("status") == "cancelled" or "CANCELLED" in kinds:
+            raise RunNotAvailable(f"Train {train_number} is cancelled on {origin_date.isoformat()}.", reason="cancelled")
         halts_raw = sorted((s for s in data["route"] if s.get("isHalt")), key=lambda s: s["sequence"])
         observed = [s for s in halts_raw if s.get("provenance") == "observed"]
         if not observed:
+            if data.get("status") == "not-started":
+                raise RunNotAvailable("This train has not started its journey yet.", reason="not_started")
             raise ProviderUnavailable("Provider has no observed running information for this run yet.")
         stop = observed[-1]
         departed = stop.get("actualDeparture") is not None

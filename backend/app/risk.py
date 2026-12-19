@@ -70,7 +70,8 @@ def should_alert(previous: Notified | None, current: Notified, margin_step_min: 
     if previous is None:
         return current.level not in NON_ELEVATED
     if previous.level != current.level:
-        return True
+        # Moving between non-elevated states (normal, feasible, unknown) is not worth a notification.
+        return not (previous.level in NON_ELEVATED and current.level in NON_ELEVATED)
     if current.level in NON_ELEVATED or current.level in SETTLED:
         return False
     if previous.probability is not None and current.probability is not None:

@@ -22,7 +22,7 @@ Parameters:
     Default: "rate(10 minutes)"
   MonitorState:
     Type: String
-    Default: ENABLED
+    Default: DISABLED
     AllowedValues: [ENABLED, DISABLED]
   ApiRatePerSecond:
     Type: Number

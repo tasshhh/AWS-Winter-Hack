@@ -106,24 +106,51 @@ def test_one_failing_session_does_not_stop_the_others_and_quota_refusals_are_cou
     c, services = make(rail)
     for _ in range(3):
         start(c)
-    rail.error = ProviderUnavailable("down")
+    real = services.rail.get_run_status
+    n = {"i": 0}
+
+    async def flaky(train, day, replay=None):  # exactly the first session's lookup fails
+        n["i"] += 1
+        if n["i"] == 1:
+            raise ProviderUnavailable("down")
+        return await real(train, day, replay)
+
+    services.rail.get_run_status = flaky
     s1 = asyncio.run(run_monitor(services))
-    assert s1["errors"] == 0 or s1["errors"] <= 3  # cached data may still answer; never raises
+    assert s1["errors"] == 1 and s1["assessed"] == 2  # one failure never stops the other two
+    services.rail.get_run_status = real
     rail.error = QuotaExhausted("budget")
     s2 = asyncio.run(run_monitor(services))
     assert s2["sessions"] == 3 and s2["assessed"] + s2["errors"] + s2["quota_refusals"] == 3
 
 
 def test_identical_runs_share_one_cache_entry_in_a_monitor_pass(table_unused=None):
-    from app.cache import CachedFetcher
+    import httpx
+    from app.cache import CachedFetcher, MemoryCache
+    from app.providers.railradar import RailRadarProvider
+    from app.providers.railradar_parser import parse_live_status
+    from app.quota import QuotaTracker
+    import json
+    from pathlib import Path
 
-    rail = Rail()
-    c, services = make(rail)
+    raw = json.loads((Path(__file__).parent / "fixtures" / "railradar_live_12004_20261218.json").read_text("utf-8"))
+    hits = []
+
+    def handler(request):
+        hits.append(1)
+        return httpx.Response(200, json=raw)
+
+    c, services = make(Rail())
+    services.registry = Registry.from_files()  # the recording uses the provider's station codes (LJN)
+    services.rail = RailRadarProvider("k", CachedFetcher(MemoryCache(), lambda: NOW),
+                                      QuotaTracker(500, 0, "demo", None, lambda: NOW),
+                                      300, parse_live_status, transport=httpx.MockTransport(handler))
+    services.clock = lambda: NOW + timedelta(hours=1, minutes=10)  # after the recorded run's last update
     for _ in range(5):
         start(c)
-    before = rail.calls
+    hits.clear()
     asyncio.run(run_monitor(services))
-    assert rail.calls - before <= 5  # the provider-level cache (railradar) is what de-duplicates in production
+    assert len(hits) <= 1  # five passengers on the same run share one railway request
 
 
 def test_a_database_failure_marking_one_session_final_does_not_stop_the_rest_of_the_pass():

@@ -122,7 +122,7 @@ class CachedFetcher:
         lock: LockBackend | None = None,
         *,
         lock_ttl_s: float = 20.0,
-        wait_s: float = 22.0,
+        wait_s: float = 18.0,
         poll_s: float = 0.25,
         failure_cooldown_s: float = 15.0,
         max_stale_s: float = 86400.0,
@@ -143,7 +143,7 @@ class CachedFetcher:
     async def get(
         self,
         key: str,
-        ttl_s: int,
+        ttl_s: "int | Callable[[Any], int]",
         fetch: Callable[[], Awaitable[Any]],
         *,
         source: str,
@@ -222,7 +222,8 @@ class CachedFetcher:
                 failed = True
                 raise ProviderUnavailable(f"Provider request failed ({type(exc).__name__}).") from exc
             now = self.clock()
-            record = CacheRecord(key, value, source, now, now + timedelta(seconds=ttl_s), entity_id)
+            ttl = ttl_s(value) if callable(ttl_s) else ttl_s
+            record = CacheRecord(key, value, source, now, now + timedelta(seconds=ttl), entity_id)
             stored = await self.backend.put(record, Fence(lock_key, owner, int(self.clock().timestamp() * 1000)))
             if not stored:
                 # We lost the lock while fetching (it expired and another instance took over): never overwrite
