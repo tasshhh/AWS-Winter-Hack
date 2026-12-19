@@ -1,0 +1,89 @@
+{
+  "elapsed_sec": 55.38,
+  "variants": {
+    "delta_0m": {
+      "train": {
+        "total_samples": 3108366,
+        "curr_metar_available": 335386,
+        "curr_metar_coverage_pct": 10.7898,
+        "curr_visibility_numeric": 335386,
+        "curr_vis_below_1km": 90528,
+        "curr_fg_count": 87152,
+        "dest_metar_available": 285571,
+        "dest_metar_coverage_pct": 9.1872,
+        "dest_visibility_numeric": 285571,
+        "dest_vis_below_1km": 90773,
+        "dest_fg_count": 88408
+      },
+      "validation": {
+        "total_samples": 1518787,
+        "curr_metar_available": 171370,
+        "curr_metar_coverage_pct": 11.2833,
+        "curr_visibility_numeric": 171370,
+        "curr_vis_below_1km": 40106,
+        "curr_fg_count": 39760,
+        "dest_metar_available": 147522,
+        "dest_metar_coverage_pct": 9.7131,
+        "dest_visibility_numeric": 147522,
+        "dest_vis_below_1km": 44119,
+        "dest_fg_count": 43688
+      }
+    },
+    "delta_30m": {
+      "train": {
+        "total_samples": 3108366,
+        "curr_metar_available": 330709,
+        "curr_metar_coverage_pct": 10.6393,
+        "curr_visibility_numeric": 330709,
+        "curr_vis_below_1km": 88503,
+        "curr_fg_count": 85315,
+        "dest_metar_available": 282123,
+        "dest_metar_coverage_pct": 9.0762,
+        "dest_visibility_numeric": 282123,
+        "dest_vis_below_1km": 88894,
+        "dest_fg_count": 86560
+      },
+      "validation": {
+        "total_samples": 1518787,
+        "curr_metar_available": 169609,
+        "curr_metar_coverage_pct": 11.1674,
+        "curr_visibility_numeric": 169609,
+        "curr_vis_below_1km": 40525,
+        "curr_fg_count": 40255,
+        "dest_metar_available": 146073,
+        "dest_metar_coverage_pct": 9.6177,
+        "dest_visibility_numeric": 146073,
+        "dest_vis_below_1km": 44042,
+        "dest_fg_count": 43457
+      }
+    },
+    "delta_60m": {
+      "train": {
+        "total_samples": 3108366,
+        "curr_metar_available": 320961,
+        "curr_metar_coverage_pct": 10.3257,
+        "curr_visibility_numeric": 320961,
+        "curr_vis_below_1km": 84914,
+        "curr_fg_count": 81885,
+        "dest_metar_available": 274232,
+        "dest_metar_coverage_pct": 8.8224,
+        "dest_visibility_numeric": 274232,
+        "dest_vis_below_1km": 85415,
+        "dest_fg_count": 82978
+      },
+      "validation": {
+        "total_samples": 1518787,
+        "curr_metar_available": 164602,
+        "curr_metar_coverage_pct": 10.8377,
+        "curr_visibility_numeric": 164602,
+        "curr_vis_below_1km": 39381,
+        "curr_fg_count": 39114,
+        "dest_metar_available": 142198,
+        "dest_metar_coverage_pct": 9.3626,
+        "dest_visibility_numeric": 142198,
+        "dest_vis_below_1km": 42402,
+        "dest_fg_count": 41703
+      }
+    }
+  }
+}

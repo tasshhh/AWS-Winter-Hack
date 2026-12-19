@@ -1,0 +1,17 @@
+# Keep large generated Parquet outputs, raw API caches, temp files, and Python caches local and untracked.
+cache/
+output/*.parquet
+output/forecast_features/
+output/metar_delta_0m/
+output/metar_delta_30m/
+output/metar_delta_60m/
+output/route_features/
+output/audit/
+*.tmp
+*.bak
+*.zip
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+

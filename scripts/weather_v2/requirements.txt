@@ -1,0 +1,7 @@
+# Validated Python dependencies for Fog Mode Weather V2 pipeline
+# Validated on Python 3.14.6 (also compatible with Python 3.12+ using equivalent minor versions)
+duckdb==2.0.1
+numpy==2.5.4
+pandas==3.1.1
+pyarrow==26.0.1
+requests==2.34.2

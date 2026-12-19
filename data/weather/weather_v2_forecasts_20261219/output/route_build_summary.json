@@ -1,0 +1,72 @@
+{
+  "elapsed_sec": 95.09,
+  "forecast_model": "icon_global",
+  "route_selection_policy": "per_sample_scheduled_segment_duration_min_static_ptt_only_no_cross_split_median",
+  "duration_guard_threshold_min": 60.0,
+  "splits": {
+    "train": {
+      "n_files": 40,
+      "n_rows": 3108366,
+      "n_mid_ok": 2723951,
+      "n_agg_ok": 2768878,
+      "n_has_inter": 2771011,
+      "n_inter_all_resolved": 2633203,
+      "n_inter_partial_mid_ok": 90748,
+      "n_inter_partial_mid_null": 44927,
+      "n_inter_zero_resolved": 2133,
+      "n_adj": 321394,
+      "n_dur_rej": 456,
+      "n_unmatched_train": 12418,
+      "n_unmatched_stop": 3087,
+      "n_unmatched": 15505,
+      "n_multi_candidate_samples": 0,
+      "min_mid_margin_h": 8.603776931762695,
+      "min_agg_margin_h": 6.000125408172607,
+      "mid_coverage_pct": 87.6329,
+      "agg_coverage_pct": 89.0782,
+      "mid_coverage_among_matched_duration_ok_with_intermediates_pct": 98.3017,
+      "mutually_exclusive_breakdown": {
+        "matched_with_intermediates_all_resolved": 2633203,
+        "matched_with_intermediates_partial_resolved_mid_ok": 90748,
+        "matched_with_intermediates_partial_resolved_mid_null": 44927,
+        "matched_with_intermediates_zero_resolved": 2133,
+        "matched_adjacent_no_intermediate": 321394,
+        "unmatched_train": 12418,
+        "unmatched_stop": 3087,
+        "duration_mismatch_rejected": 456
+      }
+    },
+    "validation": {
+      "n_files": 39,
+      "n_rows": 1518787,
+      "n_mid_ok": 1317751,
+      "n_agg_ok": 1338798,
+      "n_has_inter": 1339767,
+      "n_inter_all_resolved": 1274459,
+      "n_inter_partial_mid_ok": 43292,
+      "n_inter_partial_mid_null": 21047,
+      "n_inter_zero_resolved": 969,
+      "n_adj": 157056,
+      "n_dur_rej": 1947,
+      "n_unmatched_train": 12641,
+      "n_unmatched_stop": 7376,
+      "n_unmatched": 20017,
+      "n_multi_candidate_samples": 0,
+      "min_mid_margin_h": 8.286072731018066,
+      "min_agg_margin_h": 6.000482082366943,
+      "mid_coverage_pct": 86.7634,
+      "agg_coverage_pct": 88.1492,
+      "mid_coverage_among_matched_duration_ok_with_intermediates_pct": 98.3567,
+      "mutually_exclusive_breakdown": {
+        "matched_with_intermediates_all_resolved": 1274459,
+        "matched_with_intermediates_partial_resolved_mid_ok": 43292,
+        "matched_with_intermediates_partial_resolved_mid_null": 21047,
+        "matched_with_intermediates_zero_resolved": 969,
+        "matched_adjacent_no_intermediate": 157056,
+        "unmatched_train": 12641,
+        "unmatched_stop": 7376,
+        "duration_mismatch_rejected": 1947
+      }
+    }
+  }
+}

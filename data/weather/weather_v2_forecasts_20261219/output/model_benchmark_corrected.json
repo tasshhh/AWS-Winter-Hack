@@ -1,0 +1,3589 @@
+{
+  "methodology": {
+    "strict_pre_aggregation_timestamp_filter": true,
+    "train_period_ist": "2025-12-01 00:00:00+05:30 to < 2026-01-01 00:00:00+05:30",
+    "train_period_utc": "2025-11-30T18:30:00+00:00 to < 2025-12-31T18:30:00+00:00",
+    "validation_period_ist": "2026-01-01 00:00:00+05:30 to < 2026-01-16 00:00:00+05:30",
+    "validation_period_utc": "2025-12-31T18:30:00+00:00 to < 2026-01-15T18:30:00+00:00",
+    "testing_cutoff_excluded_ist": "2026-01-16 00:00:00+05:30",
+    "testing_cutoff_excluded_utc": "2026-01-15T18:30:00+00:00",
+    "raw_metar_counts": {
+      "total_non_ambiguous_v1": 17345,
+      "excluded_before_dec1_ist": 206,
+      "excluded_on_or_after_jan16_ist_sealed_test_period": 5289,
+      "retained_train_dec_ist": 7881,
+      "retained_validation_jan_1_15_ist": 3969
+    },
+    "event_definitions": {
+      "explicit_fg": "Any METAR in the UTC hour with wxcodes token matching FG/MIFG/BCFG/PRFG/FZFG/VCFG",
+      "low_vis_lt_1km": "Any METAR in the UTC hour with numeric vis_m < 1000 m",
+      "combined_fg_or_lt_1km": "explicit_fg OR low_vis_lt_1km"
+    },
+    "feature_thresholds_tuned": false,
+    "railway_test_dataset_accessed": false
+  },
+  "airport_cache_coverage": {
+    "VEBN": {
+      "airport_lat": 25.4524,
+      "airport_lon": 82.8593,
+      "snapped_0125_cell_id": "icon-g125:25.500:82.875",
+      "in_cached_grid": true,
+      "airport_to_returned_grid_km": 12.414
+    },
+    "VECT": {
+      "airport_lat": 25.1677,
+      "airport_lon": 80.9358,
+      "snapped_0125_cell_id": "icon-g125:25.125:80.875",
+      "in_cached_grid": false,
+      "airport_to_returned_grid_km": null
+    },
+    "VERB": {
+      "airport_lat": 26.25,
+      "airport_lon": 81.3667,
+      "snapped_0125_cell_id": "icon-g125:26.250:81.375",
+      "in_cached_grid": true,
+      "airport_to_returned_grid_km": 10.187
+    },
+    "VIAR": {
+      "airport_lat": 31.6333,
+      "airport_lon": 74.8667,
+      "snapped_0125_cell_id": "icon-g125:31.625:74.875",
+      "in_cached_grid": true,
+      "airport_to_returned_grid_km": 6.098
+    },
+    "VIDD": {
+      "airport_lat": 28.5833,
+      "airport_lon": 77.2107,
+      "snapped_0125_cell_id": "icon-g125:28.625:77.250",
+      "in_cached_grid": true,
+      "airport_to_returned_grid_km": 11.519
+    },
+    "VIDN": {
+      "airport_lat": 30.1897,
+      "airport_lon": 78.1803,
+      "snapped_0125_cell_id": "icon-g125:30.250:78.125",
+      "in_cached_grid": true,
+      "airport_to_returned_grid_km": 9.124
+    },
+    "VIDP": {
+      "airport_lat": 28.5667,
+      "airport_lon": 77.1167,
+      "snapped_0125_cell_id": "icon-g125:28.625:77.125",
+      "in_cached_grid": true,
+      "airport_to_returned_grid_km": 9.367
+    },
+    "VIGG": {
+      "airport_lat": 32.1651,
+      "airport_lon": 76.2634,
+      "snapped_0125_cell_id": "icon-g125:32.125:76.250",
+      "in_cached_grid": false,
+      "airport_to_returned_grid_km": null
+    },
+    "VIJP": {
+      "airport_lat": 26.8242,
+      "airport_lon": 75.8122,
+      "snapped_0125_cell_id": "icon-g125:26.875:75.750",
+      "in_cached_grid": false,
+      "airport_to_returned_grid_km": null
+    },
+    "VILD": {
+      "airport_lat": 30.8547,
+      "airport_lon": 75.9526,
+      "snapped_0125_cell_id": "icon-g125:30.875:76.000",
+      "in_cached_grid": true,
+      "airport_to_returned_grid_km": 7.454
+    },
+    "VILK": {
+      "airport_lat": 26.7606,
+      "airport_lon": 80.8893,
+      "snapped_0125_cell_id": "icon-g125:26.750:80.875",
+      "in_cached_grid": true,
+      "airport_to_returned_grid_km": 8.854
+    },
+    "VIPT": {
+      "airport_lat": 29.0334,
+      "airport_lon": 79.4737,
+      "snapped_0125_cell_id": "icon-g125:29.000:79.500",
+      "in_cached_grid": false,
+      "airport_to_returned_grid_km": null
+    },
+    "VISM": {
+      "airport_lat": 31.0818,
+      "airport_lon": 77.068,
+      "snapped_0125_cell_id": "icon-g125:31.125:77.125",
+      "in_cached_grid": true,
+      "airport_to_returned_grid_km": 9.429
+    }
+  },
+  "cached_models_evaluated_offline": {
+    "icon_global": {
+      "model": "icon_global",
+      "cached_on_disk": true,
+      "grid_note": "Evaluated offline from cached output/grid_prev_runs_hourly.parquet (0.125-deg snapped cell per airport, zero new API calls).",
+      "primary_two_airports_VIDP_VILK": {
+        "train_dec_2025_ist": {
+          "n_hours": 1478,
+          "n_raw_metar_reports": 2919,
+          "min_hour_utc": "2025-11-30 18:00:00+00:00",
+          "max_hour_utc": "2025-12-31 18:00:00+00:00",
+          "t_mae_day1_c": 1.4719,
+          "t_mae_day2_c": 1.6531,
+          "d_mae_day1_c": 1.5707,
+          "d_mae_day2_c": 1.5709,
+          "event_counts": {
+            "explicit_fg": 462,
+            "low_vis_lt_1km": 457,
+            "combined_fg_or_lt_1km": 474
+          },
+          "confusion_matrices": {
+            "explicit_fg": {
+              "wmo_45_48_day1": {
+                "n": 1478,
+                "actual_positive": 462,
+                "predicted_positive": 186,
+                "TP": 158,
+                "FP": 28,
+                "FN": 304,
+                "TN": 988,
+                "precision": 0.849462,
+                "recall": 0.341991,
+                "f1": 0.487654
+              },
+              "wmo_45_48_day2": {
+                "n": 1478,
+                "actual_positive": 462,
+                "predicted_positive": 138,
+                "TP": 126,
+                "FP": 12,
+                "FN": 336,
+                "TN": 1004,
+                "precision": 0.913043,
+                "recall": 0.272727,
+                "f1": 0.42
+              },
+              "potential_fog_day1": {
+                "n": 1478,
+                "actual_positive": 462,
+                "predicted_positive": 460,
+                "TP": 319,
+                "FP": 141,
+                "FN": 143,
+                "TN": 875,
+                "precision": 0.693478,
+                "recall": 0.690476,
+                "f1": 0.691974
+              },
+              "potential_fog_day2": {
+                "n": 1478,
+                "actual_positive": 462,
+                "predicted_positive": 434,
+                "TP": 311,
+                "FP": 123,
+                "FN": 151,
+                "TN": 893,
+                "precision": 0.71659,
+                "recall": 0.67316,
+                "f1": 0.694196
+              }
+            },
+            "low_vis_lt_1km": {
+              "wmo_45_48_day1": {
+                "n": 1478,
+                "actual_positive": 457,
+                "predicted_positive": 186,
+                "TP": 159,
+                "FP": 27,
+                "FN": 298,
+                "TN": 994,
+                "precision": 0.854839,
+                "recall": 0.347921,
+                "f1": 0.494557
+              },
+              "wmo_45_48_day2": {
+                "n": 1478,
+                "actual_positive": 457,
+                "predicted_positive": 138,
+                "TP": 126,
+                "FP": 12,
+                "FN": 331,
+                "TN": 1009,
+                "precision": 0.913043,
+                "recall": 0.275711,
+                "f1": 0.423529
+              },
+              "potential_fog_day1": {
+                "n": 1478,
+                "actual_positive": 457,
+                "predicted_positive": 460,
+                "TP": 317,
+                "FP": 143,
+                "FN": 140,
+                "TN": 878,
+                "precision": 0.68913,
+                "recall": 0.693654,
+                "f1": 0.691385
+              },
+              "potential_fog_day2": {
+                "n": 1478,
+                "actual_positive": 457,
+                "predicted_positive": 434,
+                "TP": 309,
+                "FP": 125,
+                "FN": 148,
+                "TN": 896,
+                "precision": 0.711982,
+                "recall": 0.676149,
+                "f1": 0.693603
+              }
+            },
+            "combined_fg_or_lt_1km": {
+              "wmo_45_48_day1": {
+                "n": 1478,
+                "actual_positive": 474,
+                "predicted_positive": 186,
+                "TP": 159,
+                "FP": 27,
+                "FN": 315,
+                "TN": 977,
+                "precision": 0.854839,
+                "recall": 0.335443,
+                "f1": 0.481818
+              },
+              "wmo_45_48_day2": {
+                "n": 1478,
+                "actual_positive": 474,
+                "predicted_positive": 138,
+                "TP": 126,
+                "FP": 12,
+                "FN": 348,
+                "TN": 992,
+                "precision": 0.913043,
+                "recall": 0.265823,
+                "f1": 0.411765
+              },
+              "potential_fog_day1": {
+                "n": 1478,
+                "actual_positive": 474,
+                "predicted_positive": 460,
+                "TP": 320,
+                "FP": 140,
+                "FN": 154,
+                "TN": 864,
+                "precision": 0.695652,
+                "recall": 0.675105,
+                "f1": 0.685225
+              },
+              "potential_fog_day2": {
+                "n": 1478,
+                "actual_positive": 474,
+                "predicted_positive": 434,
+                "TP": 312,
+                "FP": 122,
+                "FN": 162,
+                "TN": 882,
+                "precision": 0.718894,
+                "recall": 0.658228,
+                "f1": 0.687225
+              }
+            }
+          }
+        },
+        "validation_jan_1_15_2026_ist": {
+          "n_hours": 718,
+          "n_raw_metar_reports": 1425,
+          "min_hour_utc": "2025-12-31 18:00:00+00:00",
+          "max_hour_utc": "2026-01-15 18:00:00+00:00",
+          "t_mae_day1_c": 1.3695,
+          "t_mae_day2_c": 1.5772,
+          "d_mae_day1_c": 1.5325,
+          "d_mae_day2_c": 1.9616,
+          "event_counts": {
+            "explicit_fg": 146,
+            "low_vis_lt_1km": 145,
+            "combined_fg_or_lt_1km": 148
+          },
+          "confusion_matrices": {
+            "explicit_fg": {
+              "wmo_45_48_day1": {
+                "n": 718,
+                "actual_positive": 146,
+                "predicted_positive": 109,
+                "TP": 56,
+                "FP": 53,
+                "FN": 90,
+                "TN": 519,
+                "precision": 0.513761,
+                "recall": 0.383562,
+                "f1": 0.439216
+              },
+              "wmo_45_48_day2": {
+                "n": 718,
+                "actual_positive": 146,
+                "predicted_positive": 127,
+                "TP": 56,
+                "FP": 71,
+                "FN": 90,
+                "TN": 501,
+                "precision": 0.440945,
+                "recall": 0.383562,
+                "f1": 0.410257
+              },
+              "potential_fog_day1": {
+                "n": 718,
+                "actual_positive": 146,
+                "predicted_positive": 306,
+                "TP": 115,
+                "FP": 191,
+                "FN": 31,
+                "TN": 381,
+                "precision": 0.375817,
+                "recall": 0.787671,
+                "f1": 0.50885
+              },
+              "potential_fog_day2": {
+                "n": 718,
+                "actual_positive": 146,
+                "predicted_positive": 325,
+                "TP": 120,
+                "FP": 205,
+                "FN": 26,
+                "TN": 367,
+                "precision": 0.369231,
+                "recall": 0.821918,
+                "f1": 0.509554
+              }
+            },
+            "low_vis_lt_1km": {
+              "wmo_45_48_day1": {
+                "n": 718,
+                "actual_positive": 145,
+                "predicted_positive": 109,
+                "TP": 53,
+                "FP": 56,
+                "FN": 92,
+                "TN": 517,
+                "precision": 0.486239,
+                "recall": 0.365517,
+                "f1": 0.417323
+              },
+              "wmo_45_48_day2": {
+                "n": 718,
+                "actual_positive": 145,
+                "predicted_positive": 127,
+                "TP": 53,
+                "FP": 74,
+                "FN": 92,
+                "TN": 499,
+                "precision": 0.417323,
+                "recall": 0.365517,
+                "f1": 0.389706
+              },
+              "potential_fog_day1": {
+                "n": 718,
+                "actual_positive": 145,
+                "predicted_positive": 306,
+                "TP": 113,
+                "FP": 193,
+                "FN": 32,
+                "TN": 380,
+                "precision": 0.369281,
+                "recall": 0.77931,
+                "f1": 0.501109
+              },
+              "potential_fog_day2": {
+                "n": 718,
+                "actual_positive": 145,
+                "predicted_positive": 325,
+                "TP": 118,
+                "FP": 207,
+                "FN": 27,
+                "TN": 366,
+                "precision": 0.363077,
+                "recall": 0.813793,
+                "f1": 0.502128
+              }
+            },
+            "combined_fg_or_lt_1km": {
+              "wmo_45_48_day1": {
+                "n": 718,
+                "actual_positive": 148,
+                "predicted_positive": 109,
+                "TP": 56,
+                "FP": 53,
+                "FN": 92,
+                "TN": 517,
+                "precision": 0.513761,
+                "recall": 0.378378,
+                "f1": 0.435797
+              },
+              "wmo_45_48_day2": {
+                "n": 718,
+                "actual_positive": 148,
+                "predicted_positive": 127,
+                "TP": 56,
+                "FP": 71,
+                "FN": 92,
+                "TN": 499,
+                "precision": 0.440945,
+                "recall": 0.378378,
+                "f1": 0.407273
+              },
+              "potential_fog_day1": {
+                "n": 718,
+                "actual_positive": 148,
+                "predicted_positive": 306,
+                "TP": 116,
+                "FP": 190,
+                "FN": 32,
+                "TN": 380,
+                "precision": 0.379085,
+                "recall": 0.783784,
+                "f1": 0.511013
+              },
+              "potential_fog_day2": {
+                "n": 718,
+                "actual_positive": 148,
+                "predicted_positive": 325,
+                "TP": 121,
+                "FP": 204,
+                "FN": 27,
+                "TN": 366,
+                "precision": 0.372308,
+                "recall": 0.817568,
+                "f1": 0.511628
+              }
+            }
+          }
+        }
+      },
+      "all_cached_airports_pooled": {
+        "train_dec_2025_ist": {
+          "n_hours": 2859,
+          "n_raw_metar_reports": 5354,
+          "min_hour_utc": "2025-11-30 18:00:00+00:00",
+          "max_hour_utc": "2025-12-31 18:00:00+00:00",
+          "t_mae_day1_c": 1.6352,
+          "t_mae_day2_c": 1.7946,
+          "d_mae_day1_c": 1.4925,
+          "d_mae_day2_c": 1.5658,
+          "event_counts": {
+            "explicit_fg": 998,
+            "low_vis_lt_1km": 1005,
+            "combined_fg_or_lt_1km": 1024
+          },
+          "confusion_matrices": {
+            "explicit_fg": {
+              "wmo_45_48_day1": {
+                "n": 2859,
+                "actual_positive": 998,
+                "predicted_positive": 266,
+                "TP": 236,
+                "FP": 30,
+                "FN": 762,
+                "TN": 1831,
+                "precision": 0.887218,
+                "recall": 0.236473,
+                "f1": 0.373418
+              },
+              "wmo_45_48_day2": {
+                "n": 2859,
+                "actual_positive": 998,
+                "predicted_positive": 198,
+                "TP": 185,
+                "FP": 13,
+                "FN": 813,
+                "TN": 1848,
+                "precision": 0.934343,
+                "recall": 0.185371,
+                "f1": 0.309365
+              },
+              "potential_fog_day1": {
+                "n": 2859,
+                "actual_positive": 998,
+                "predicted_positive": 722,
+                "TP": 550,
+                "FP": 172,
+                "FN": 448,
+                "TN": 1689,
+                "precision": 0.761773,
+                "recall": 0.551102,
+                "f1": 0.639535
+              },
+              "potential_fog_day2": {
+                "n": 2859,
+                "actual_positive": 998,
+                "predicted_positive": 669,
+                "TP": 514,
+                "FP": 155,
+                "FN": 484,
+                "TN": 1706,
+                "precision": 0.768311,
+                "recall": 0.51503,
+                "f1": 0.616677
+              }
+            },
+            "low_vis_lt_1km": {
+              "wmo_45_48_day1": {
+                "n": 2859,
+                "actual_positive": 1005,
+                "predicted_positive": 266,
+                "TP": 236,
+                "FP": 30,
+                "FN": 769,
+                "TN": 1824,
+                "precision": 0.887218,
+                "recall": 0.234826,
+                "f1": 0.371361
+              },
+              "wmo_45_48_day2": {
+                "n": 2859,
+                "actual_positive": 1005,
+                "predicted_positive": 198,
+                "TP": 184,
+                "FP": 14,
+                "FN": 821,
+                "TN": 1840,
+                "precision": 0.929293,
+                "recall": 0.183085,
+                "f1": 0.305903
+              },
+              "potential_fog_day1": {
+                "n": 2859,
+                "actual_positive": 1005,
+                "predicted_positive": 722,
+                "TP": 547,
+                "FP": 175,
+                "FN": 458,
+                "TN": 1679,
+                "precision": 0.757618,
+                "recall": 0.544279,
+                "f1": 0.633469
+              },
+              "potential_fog_day2": {
+                "n": 2859,
+                "actual_positive": 1005,
+                "predicted_positive": 669,
+                "TP": 511,
+                "FP": 158,
+                "FN": 494,
+                "TN": 1696,
+                "precision": 0.763827,
+                "recall": 0.508458,
+                "f1": 0.610514
+              }
+            },
+            "combined_fg_or_lt_1km": {
+              "wmo_45_48_day1": {
+                "n": 2859,
+                "actual_positive": 1024,
+                "predicted_positive": 266,
+                "TP": 237,
+                "FP": 29,
+                "FN": 787,
+                "TN": 1806,
+                "precision": 0.890977,
+                "recall": 0.231445,
+                "f1": 0.367441
+              },
+              "wmo_45_48_day2": {
+                "n": 2859,
+                "actual_positive": 1024,
+                "predicted_positive": 198,
+                "TP": 185,
+                "FP": 13,
+                "FN": 839,
+                "TN": 1822,
+                "precision": 0.934343,
+                "recall": 0.180664,
+                "f1": 0.302782
+              },
+              "potential_fog_day1": {
+                "n": 2859,
+                "actual_positive": 1024,
+                "predicted_positive": 722,
+                "TP": 551,
+                "FP": 171,
+                "FN": 473,
+                "TN": 1664,
+                "precision": 0.763158,
+                "recall": 0.538086,
+                "f1": 0.631157
+              },
+              "potential_fog_day2": {
+                "n": 2859,
+                "actual_positive": 1024,
+                "predicted_positive": 669,
+                "TP": 515,
+                "FP": 154,
+                "FN": 509,
+                "TN": 1681,
+                "precision": 0.769806,
+                "recall": 0.50293,
+                "f1": 0.608388
+              }
+            }
+          }
+        },
+        "validation_jan_1_15_2026_ist": {
+          "n_hours": 1485,
+          "n_raw_metar_reports": 2771,
+          "min_hour_utc": "2025-12-31 18:00:00+00:00",
+          "max_hour_utc": "2026-01-15 18:00:00+00:00",
+          "t_mae_day1_c": 1.7821,
+          "t_mae_day2_c": 2.0709,
+          "d_mae_day1_c": 1.7055,
+          "d_mae_day2_c": 2.1144,
+          "event_counts": {
+            "explicit_fg": 577,
+            "low_vis_lt_1km": 574,
+            "combined_fg_or_lt_1km": 579
+          },
+          "confusion_matrices": {
+            "explicit_fg": {
+              "wmo_45_48_day1": {
+                "n": 1485,
+                "actual_positive": 577,
+                "predicted_positive": 230,
+                "TP": 170,
+                "FP": 60,
+                "FN": 407,
+                "TN": 848,
+                "precision": 0.73913,
+                "recall": 0.294627,
+                "f1": 0.421313
+              },
+              "wmo_45_48_day2": {
+                "n": 1485,
+                "actual_positive": 577,
+                "predicted_positive": 248,
+                "TP": 174,
+                "FP": 74,
+                "FN": 403,
+                "TN": 834,
+                "precision": 0.701613,
+                "recall": 0.30156,
+                "f1": 0.421818
+              },
+              "potential_fog_day1": {
+                "n": 1485,
+                "actual_positive": 577,
+                "predicted_positive": 600,
+                "TP": 359,
+                "FP": 241,
+                "FN": 218,
+                "TN": 667,
+                "precision": 0.598333,
+                "recall": 0.622184,
+                "f1": 0.610025
+              },
+              "potential_fog_day2": {
+                "n": 1485,
+                "actual_positive": 577,
+                "predicted_positive": 626,
+                "TP": 363,
+                "FP": 263,
+                "FN": 214,
+                "TN": 645,
+                "precision": 0.579872,
+                "recall": 0.629116,
+                "f1": 0.603491
+              }
+            },
+            "low_vis_lt_1km": {
+              "wmo_45_48_day1": {
+                "n": 1485,
+                "actual_positive": 574,
+                "predicted_positive": 230,
+                "TP": 167,
+                "FP": 63,
+                "FN": 407,
+                "TN": 848,
+                "precision": 0.726087,
+                "recall": 0.290941,
+                "f1": 0.415423
+              },
+              "wmo_45_48_day2": {
+                "n": 1485,
+                "actual_positive": 574,
+                "predicted_positive": 248,
+                "TP": 171,
+                "FP": 77,
+                "FN": 403,
+                "TN": 834,
+                "precision": 0.689516,
+                "recall": 0.297909,
+                "f1": 0.416058
+              },
+              "potential_fog_day1": {
+                "n": 1485,
+                "actual_positive": 574,
+                "predicted_positive": 600,
+                "TP": 356,
+                "FP": 244,
+                "FN": 218,
+                "TN": 667,
+                "precision": 0.593333,
+                "recall": 0.620209,
+                "f1": 0.606473
+              },
+              "potential_fog_day2": {
+                "n": 1485,
+                "actual_positive": 574,
+                "predicted_positive": 626,
+                "TP": 360,
+                "FP": 266,
+                "FN": 214,
+                "TN": 645,
+                "precision": 0.57508,
+                "recall": 0.627178,
+                "f1": 0.6
+              }
+            },
+            "combined_fg_or_lt_1km": {
+              "wmo_45_48_day1": {
+                "n": 1485,
+                "actual_positive": 579,
+                "predicted_positive": 230,
+                "TP": 170,
+                "FP": 60,
+                "FN": 409,
+                "TN": 846,
+                "precision": 0.73913,
+                "recall": 0.29361,
+                "f1": 0.420272
+              },
+              "wmo_45_48_day2": {
+                "n": 1485,
+                "actual_positive": 579,
+                "predicted_positive": 248,
+                "TP": 174,
+                "FP": 74,
+                "FN": 405,
+                "TN": 832,
+                "precision": 0.701613,
+                "recall": 0.300518,
+                "f1": 0.420798
+              },
+              "potential_fog_day1": {
+                "n": 1485,
+                "actual_positive": 579,
+                "predicted_positive": 600,
+                "TP": 360,
+                "FP": 240,
+                "FN": 219,
+                "TN": 666,
+                "precision": 0.6,
+                "recall": 0.621762,
+                "f1": 0.610687
+              },
+              "potential_fog_day2": {
+                "n": 1485,
+                "actual_positive": 579,
+                "predicted_positive": 626,
+                "TP": 364,
+                "FP": 262,
+                "FN": 215,
+                "TN": 644,
+                "precision": 0.58147,
+                "recall": 0.62867,
+                "f1": 0.60415
+              }
+            }
+          }
+        }
+      },
+      "per_airport": {
+        "VEBN": {
+          "mapping": {
+            "airport_lat": 25.4524,
+            "airport_lon": 82.8593,
+            "snapped_0125_cell_id": "icon-g125:25.500:82.875",
+            "in_cached_grid": true,
+            "airport_to_returned_grid_km": 12.414
+          },
+          "periods": {
+            "train_dec_2025_ist": {
+              "n_hours": 287,
+              "n_raw_metar_reports": 471,
+              "min_hour_utc": "2025-12-01 00:00:00+00:00",
+              "max_hour_utc": "2025-12-31 09:00:00+00:00",
+              "t_mae_day1_c": 1.8437,
+              "t_mae_day2_c": 2.1199,
+              "d_mae_day1_c": 1.3885,
+              "d_mae_day2_c": 1.4115,
+              "event_counts": {
+                "explicit_fg": 129,
+                "low_vis_lt_1km": 127,
+                "combined_fg_or_lt_1km": 129
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 287,
+                    "actual_positive": 129,
+                    "predicted_positive": 25,
+                    "TP": 24,
+                    "FP": 1,
+                    "FN": 105,
+                    "TN": 157,
+                    "precision": 0.96,
+                    "recall": 0.186047,
+                    "f1": 0.311689
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 287,
+                    "actual_positive": 129,
+                    "predicted_positive": 24,
+                    "TP": 23,
+                    "FP": 1,
+                    "FN": 106,
+                    "TN": 157,
+                    "precision": 0.958333,
+                    "recall": 0.178295,
+                    "f1": 0.300654
+                  },
+                  "potential_fog_day1": {
+                    "n": 287,
+                    "actual_positive": 129,
+                    "predicted_positive": 73,
+                    "TP": 58,
+                    "FP": 15,
+                    "FN": 71,
+                    "TN": 143,
+                    "precision": 0.794521,
+                    "recall": 0.449612,
+                    "f1": 0.574257
+                  },
+                  "potential_fog_day2": {
+                    "n": 287,
+                    "actual_positive": 129,
+                    "predicted_positive": 73,
+                    "TP": 57,
+                    "FP": 16,
+                    "FN": 72,
+                    "TN": 142,
+                    "precision": 0.780822,
+                    "recall": 0.44186,
+                    "f1": 0.564356
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 287,
+                    "actual_positive": 127,
+                    "predicted_positive": 25,
+                    "TP": 23,
+                    "FP": 2,
+                    "FN": 104,
+                    "TN": 158,
+                    "precision": 0.92,
+                    "recall": 0.181102,
+                    "f1": 0.302631
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 287,
+                    "actual_positive": 127,
+                    "predicted_positive": 24,
+                    "TP": 22,
+                    "FP": 2,
+                    "FN": 105,
+                    "TN": 158,
+                    "precision": 0.916667,
+                    "recall": 0.173228,
+                    "f1": 0.29139
+                  },
+                  "potential_fog_day1": {
+                    "n": 287,
+                    "actual_positive": 127,
+                    "predicted_positive": 73,
+                    "TP": 57,
+                    "FP": 16,
+                    "FN": 70,
+                    "TN": 144,
+                    "precision": 0.780822,
+                    "recall": 0.448819,
+                    "f1": 0.57
+                  },
+                  "potential_fog_day2": {
+                    "n": 287,
+                    "actual_positive": 127,
+                    "predicted_positive": 73,
+                    "TP": 56,
+                    "FP": 17,
+                    "FN": 71,
+                    "TN": 143,
+                    "precision": 0.767123,
+                    "recall": 0.440945,
+                    "f1": 0.56
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 287,
+                    "actual_positive": 129,
+                    "predicted_positive": 25,
+                    "TP": 24,
+                    "FP": 1,
+                    "FN": 105,
+                    "TN": 157,
+                    "precision": 0.96,
+                    "recall": 0.186047,
+                    "f1": 0.311689
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 287,
+                    "actual_positive": 129,
+                    "predicted_positive": 24,
+                    "TP": 23,
+                    "FP": 1,
+                    "FN": 106,
+                    "TN": 157,
+                    "precision": 0.958333,
+                    "recall": 0.178295,
+                    "f1": 0.300654
+                  },
+                  "potential_fog_day1": {
+                    "n": 287,
+                    "actual_positive": 129,
+                    "predicted_positive": 73,
+                    "TP": 58,
+                    "FP": 15,
+                    "FN": 71,
+                    "TN": 143,
+                    "precision": 0.794521,
+                    "recall": 0.449612,
+                    "f1": 0.574257
+                  },
+                  "potential_fog_day2": {
+                    "n": 287,
+                    "actual_positive": 129,
+                    "predicted_positive": 73,
+                    "TP": 57,
+                    "FP": 16,
+                    "FN": 72,
+                    "TN": 142,
+                    "precision": 0.780822,
+                    "recall": 0.44186,
+                    "f1": 0.564356
+                  }
+                }
+              }
+            },
+            "validation_jan_1_15_2026_ist": {
+              "n_hours": 238,
+              "n_raw_metar_reports": 423,
+              "min_hour_utc": "2026-01-01 04:00:00+00:00",
+              "max_hour_utc": "2026-01-15 18:00:00+00:00",
+              "t_mae_day1_c": 1.7214,
+              "t_mae_day2_c": 1.9492,
+              "d_mae_day1_c": 1.7681,
+              "d_mae_day2_c": 2.1916,
+              "event_counts": {
+                "explicit_fg": 97,
+                "low_vis_lt_1km": 96,
+                "combined_fg_or_lt_1km": 97
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 238,
+                    "actual_positive": 97,
+                    "predicted_positive": 39,
+                    "TP": 37,
+                    "FP": 2,
+                    "FN": 60,
+                    "TN": 139,
+                    "precision": 0.948718,
+                    "recall": 0.381443,
+                    "f1": 0.544117
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 238,
+                    "actual_positive": 97,
+                    "predicted_positive": 37,
+                    "TP": 35,
+                    "FP": 2,
+                    "FN": 62,
+                    "TN": 139,
+                    "precision": 0.945946,
+                    "recall": 0.360825,
+                    "f1": 0.522388
+                  },
+                  "potential_fog_day1": {
+                    "n": 238,
+                    "actual_positive": 97,
+                    "predicted_positive": 90,
+                    "TP": 66,
+                    "FP": 24,
+                    "FN": 31,
+                    "TN": 117,
+                    "precision": 0.733333,
+                    "recall": 0.680412,
+                    "f1": 0.705882
+                  },
+                  "potential_fog_day2": {
+                    "n": 238,
+                    "actual_positive": 97,
+                    "predicted_positive": 106,
+                    "TP": 73,
+                    "FP": 33,
+                    "FN": 24,
+                    "TN": 108,
+                    "precision": 0.688679,
+                    "recall": 0.752577,
+                    "f1": 0.719212
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 238,
+                    "actual_positive": 96,
+                    "predicted_positive": 39,
+                    "TP": 37,
+                    "FP": 2,
+                    "FN": 59,
+                    "TN": 140,
+                    "precision": 0.948718,
+                    "recall": 0.385417,
+                    "f1": 0.548148
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 238,
+                    "actual_positive": 96,
+                    "predicted_positive": 37,
+                    "TP": 35,
+                    "FP": 2,
+                    "FN": 61,
+                    "TN": 140,
+                    "precision": 0.945946,
+                    "recall": 0.364583,
+                    "f1": 0.526315
+                  },
+                  "potential_fog_day1": {
+                    "n": 238,
+                    "actual_positive": 96,
+                    "predicted_positive": 90,
+                    "TP": 65,
+                    "FP": 25,
+                    "FN": 31,
+                    "TN": 117,
+                    "precision": 0.722222,
+                    "recall": 0.677083,
+                    "f1": 0.698924
+                  },
+                  "potential_fog_day2": {
+                    "n": 238,
+                    "actual_positive": 96,
+                    "predicted_positive": 106,
+                    "TP": 72,
+                    "FP": 34,
+                    "FN": 24,
+                    "TN": 108,
+                    "precision": 0.679245,
+                    "recall": 0.75,
+                    "f1": 0.712871
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 238,
+                    "actual_positive": 97,
+                    "predicted_positive": 39,
+                    "TP": 37,
+                    "FP": 2,
+                    "FN": 60,
+                    "TN": 139,
+                    "precision": 0.948718,
+                    "recall": 0.381443,
+                    "f1": 0.544117
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 238,
+                    "actual_positive": 97,
+                    "predicted_positive": 37,
+                    "TP": 35,
+                    "FP": 2,
+                    "FN": 62,
+                    "TN": 139,
+                    "precision": 0.945946,
+                    "recall": 0.360825,
+                    "f1": 0.522388
+                  },
+                  "potential_fog_day1": {
+                    "n": 238,
+                    "actual_positive": 97,
+                    "predicted_positive": 90,
+                    "TP": 66,
+                    "FP": 24,
+                    "FN": 31,
+                    "TN": 117,
+                    "precision": 0.733333,
+                    "recall": 0.680412,
+                    "f1": 0.705882
+                  },
+                  "potential_fog_day2": {
+                    "n": 238,
+                    "actual_positive": 97,
+                    "predicted_positive": 106,
+                    "TP": 73,
+                    "FP": 33,
+                    "FN": 24,
+                    "TN": 108,
+                    "precision": 0.688679,
+                    "recall": 0.752577,
+                    "f1": 0.719212
+                  }
+                }
+              }
+            }
+          }
+        },
+        "VERB": {
+          "mapping": {
+            "airport_lat": 26.25,
+            "airport_lon": 81.3667,
+            "snapped_0125_cell_id": "icon-g125:26.250:81.375",
+            "in_cached_grid": true,
+            "airport_to_returned_grid_km": 10.187
+          },
+          "periods": {
+            "train_dec_2025_ist": {
+              "n_hours": 5,
+              "n_raw_metar_reports": 5,
+              "min_hour_utc": "2025-12-14 06:00:00+00:00",
+              "max_hour_utc": "2025-12-26 06:00:00+00:00",
+              "t_mae_day1_c": 4.4,
+              "t_mae_day2_c": 4.74,
+              "d_mae_day1_c": 1.14,
+              "d_mae_day2_c": 0.64,
+              "event_counts": {
+                "explicit_fg": 2,
+                "low_vis_lt_1km": 2,
+                "combined_fg_or_lt_1km": 2
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day1": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day2": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day1": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day2": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day1": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day2": {
+                    "n": 5,
+                    "actual_positive": 2,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 2,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            },
+            "validation_jan_1_15_2026_ist": {
+              "n_hours": 3,
+              "n_raw_metar_reports": 3,
+              "min_hour_utc": "2026-01-05 12:00:00+00:00",
+              "max_hour_utc": "2026-01-15 06:00:00+00:00",
+              "t_mae_day1_c": 0.7667,
+              "t_mae_day2_c": 0.7667,
+              "d_mae_day1_c": 1.4667,
+              "d_mae_day2_c": 0.7667,
+              "event_counts": {
+                "explicit_fg": 1,
+                "low_vis_lt_1km": 1,
+                "combined_fg_or_lt_1km": 1
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day1": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day2": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day1": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day2": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day1": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  },
+                  "potential_fog_day2": {
+                    "n": 3,
+                    "actual_positive": 1,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 1,
+                    "TN": 2,
+                    "precision": null,
+                    "recall": 0.0,
+                    "f1": 0.0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "VIAR": {
+          "mapping": {
+            "airport_lat": 31.6333,
+            "airport_lon": 74.8667,
+            "snapped_0125_cell_id": "icon-g125:31.625:74.875",
+            "in_cached_grid": true,
+            "airport_to_returned_grid_km": 6.098
+          },
+          "periods": {
+            "train_dec_2025_ist": {
+              "n_hours": 736,
+              "n_raw_metar_reports": 1454,
+              "min_hour_utc": "2025-11-30 18:00:00+00:00",
+              "max_hour_utc": "2025-12-31 18:00:00+00:00",
+              "t_mae_day1_c": 1.3807,
+              "t_mae_day2_c": 1.5075,
+              "d_mae_day1_c": 1.0561,
+              "d_mae_day2_c": 1.2012,
+              "event_counts": {
+                "explicit_fg": 364,
+                "low_vis_lt_1km": 376,
+                "combined_fg_or_lt_1km": 376
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 736,
+                    "actual_positive": 364,
+                    "predicted_positive": 51,
+                    "TP": 51,
+                    "FP": 0,
+                    "FN": 313,
+                    "TN": 372,
+                    "precision": 1.0,
+                    "recall": 0.14011,
+                    "f1": 0.245783
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 736,
+                    "actual_positive": 364,
+                    "predicted_positive": 34,
+                    "TP": 34,
+                    "FP": 0,
+                    "FN": 330,
+                    "TN": 372,
+                    "precision": 1.0,
+                    "recall": 0.093407,
+                    "f1": 0.170855
+                  },
+                  "potential_fog_day1": {
+                    "n": 736,
+                    "actual_positive": 364,
+                    "predicted_positive": 182,
+                    "TP": 168,
+                    "FP": 14,
+                    "FN": 196,
+                    "TN": 358,
+                    "precision": 0.923077,
+                    "recall": 0.461538,
+                    "f1": 0.615384
+                  },
+                  "potential_fog_day2": {
+                    "n": 736,
+                    "actual_positive": 364,
+                    "predicted_positive": 156,
+                    "TP": 141,
+                    "FP": 15,
+                    "FN": 223,
+                    "TN": 357,
+                    "precision": 0.903846,
+                    "recall": 0.387363,
+                    "f1": 0.542308
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 736,
+                    "actual_positive": 376,
+                    "predicted_positive": 51,
+                    "TP": 51,
+                    "FP": 0,
+                    "FN": 325,
+                    "TN": 360,
+                    "precision": 1.0,
+                    "recall": 0.135638,
+                    "f1": 0.238875
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 736,
+                    "actual_positive": 376,
+                    "predicted_positive": 34,
+                    "TP": 34,
+                    "FP": 0,
+                    "FN": 342,
+                    "TN": 360,
+                    "precision": 1.0,
+                    "recall": 0.090426,
+                    "f1": 0.165854
+                  },
+                  "potential_fog_day1": {
+                    "n": 736,
+                    "actual_positive": 376,
+                    "predicted_positive": 182,
+                    "TP": 168,
+                    "FP": 14,
+                    "FN": 208,
+                    "TN": 346,
+                    "precision": 0.923077,
+                    "recall": 0.446809,
+                    "f1": 0.602151
+                  },
+                  "potential_fog_day2": {
+                    "n": 736,
+                    "actual_positive": 376,
+                    "predicted_positive": 156,
+                    "TP": 141,
+                    "FP": 15,
+                    "FN": 235,
+                    "TN": 345,
+                    "precision": 0.903846,
+                    "recall": 0.375,
+                    "f1": 0.530075
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 736,
+                    "actual_positive": 376,
+                    "predicted_positive": 51,
+                    "TP": 51,
+                    "FP": 0,
+                    "FN": 325,
+                    "TN": 360,
+                    "precision": 1.0,
+                    "recall": 0.135638,
+                    "f1": 0.238875
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 736,
+                    "actual_positive": 376,
+                    "predicted_positive": 34,
+                    "TP": 34,
+                    "FP": 0,
+                    "FN": 342,
+                    "TN": 360,
+                    "precision": 1.0,
+                    "recall": 0.090426,
+                    "f1": 0.165854
+                  },
+                  "potential_fog_day1": {
+                    "n": 736,
+                    "actual_positive": 376,
+                    "predicted_positive": 182,
+                    "TP": 168,
+                    "FP": 14,
+                    "FN": 208,
+                    "TN": 346,
+                    "precision": 0.923077,
+                    "recall": 0.446809,
+                    "f1": 0.602151
+                  },
+                  "potential_fog_day2": {
+                    "n": 736,
+                    "actual_positive": 376,
+                    "predicted_positive": 156,
+                    "TP": 141,
+                    "FP": 15,
+                    "FN": 235,
+                    "TN": 345,
+                    "precision": 0.903846,
+                    "recall": 0.375,
+                    "f1": 0.530075
+                  }
+                }
+              }
+            },
+            "validation_jan_1_15_2026_ist": {
+              "n_hours": 360,
+              "n_raw_metar_reports": 709,
+              "min_hour_utc": "2025-12-31 18:00:00+00:00",
+              "max_hour_utc": "2026-01-15 18:00:00+00:00",
+              "t_mae_day1_c": 2.3869,
+              "t_mae_day2_c": 2.8983,
+              "d_mae_day1_c": 1.8733,
+              "d_mae_day2_c": 2.3142,
+              "event_counts": {
+                "explicit_fg": 276,
+                "low_vis_lt_1km": 276,
+                "combined_fg_or_lt_1km": 276
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 79,
+                    "TP": 75,
+                    "FP": 4,
+                    "FN": 201,
+                    "TN": 80,
+                    "precision": 0.949367,
+                    "recall": 0.271739,
+                    "f1": 0.422535
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 80,
+                    "TP": 80,
+                    "FP": 0,
+                    "FN": 196,
+                    "TN": 84,
+                    "precision": 1.0,
+                    "recall": 0.289855,
+                    "f1": 0.449438
+                  },
+                  "potential_fog_day1": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 193,
+                    "TP": 170,
+                    "FP": 23,
+                    "FN": 106,
+                    "TN": 61,
+                    "precision": 0.880829,
+                    "recall": 0.615942,
+                    "f1": 0.724947
+                  },
+                  "potential_fog_day2": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 184,
+                    "TP": 162,
+                    "FP": 22,
+                    "FN": 114,
+                    "TN": 62,
+                    "precision": 0.880435,
+                    "recall": 0.586957,
+                    "f1": 0.704348
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 79,
+                    "TP": 75,
+                    "FP": 4,
+                    "FN": 201,
+                    "TN": 80,
+                    "precision": 0.949367,
+                    "recall": 0.271739,
+                    "f1": 0.422535
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 80,
+                    "TP": 80,
+                    "FP": 0,
+                    "FN": 196,
+                    "TN": 84,
+                    "precision": 1.0,
+                    "recall": 0.289855,
+                    "f1": 0.449438
+                  },
+                  "potential_fog_day1": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 193,
+                    "TP": 170,
+                    "FP": 23,
+                    "FN": 106,
+                    "TN": 61,
+                    "precision": 0.880829,
+                    "recall": 0.615942,
+                    "f1": 0.724947
+                  },
+                  "potential_fog_day2": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 184,
+                    "TP": 162,
+                    "FP": 22,
+                    "FN": 114,
+                    "TN": 62,
+                    "precision": 0.880435,
+                    "recall": 0.586957,
+                    "f1": 0.704348
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 79,
+                    "TP": 75,
+                    "FP": 4,
+                    "FN": 201,
+                    "TN": 80,
+                    "precision": 0.949367,
+                    "recall": 0.271739,
+                    "f1": 0.422535
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 80,
+                    "TP": 80,
+                    "FP": 0,
+                    "FN": 196,
+                    "TN": 84,
+                    "precision": 1.0,
+                    "recall": 0.289855,
+                    "f1": 0.449438
+                  },
+                  "potential_fog_day1": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 193,
+                    "TP": 170,
+                    "FP": 23,
+                    "FN": 106,
+                    "TN": 61,
+                    "precision": 0.880829,
+                    "recall": 0.615942,
+                    "f1": 0.724947
+                  },
+                  "potential_fog_day2": {
+                    "n": 360,
+                    "actual_positive": 276,
+                    "predicted_positive": 184,
+                    "TP": 162,
+                    "FP": 22,
+                    "FN": 114,
+                    "TN": 62,
+                    "precision": 0.880435,
+                    "recall": 0.586957,
+                    "f1": 0.704348
+                  }
+                }
+              }
+            }
+          }
+        },
+        "VIDD": {
+          "mapping": {
+            "airport_lat": 28.5833,
+            "airport_lon": 77.2107,
+            "snapped_0125_cell_id": "icon-g125:28.625:77.250",
+            "in_cached_grid": true,
+            "airport_to_returned_grid_km": 11.519
+          },
+          "periods": {
+            "train_dec_2025_ist": {
+              "n_hours": 0
+            },
+            "validation_jan_1_15_2026_ist": {
+              "n_hours": 3,
+              "n_raw_metar_reports": 3,
+              "min_hour_utc": "2026-01-04 04:00:00+00:00",
+              "max_hour_utc": "2026-01-07 05:00:00+00:00",
+              "t_mae_day1_c": 1.0333,
+              "t_mae_day2_c": 1.9,
+              "d_mae_day1_c": 1.4667,
+              "d_mae_day2_c": 0.9,
+              "event_counts": {
+                "explicit_fg": 0,
+                "low_vis_lt_1km": 0,
+                "combined_fg_or_lt_1km": 0
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "VIDN": {
+          "mapping": {
+            "airport_lat": 30.1897,
+            "airport_lon": 78.1803,
+            "snapped_0125_cell_id": "icon-g125:30.250:78.125",
+            "in_cached_grid": true,
+            "airport_to_returned_grid_km": 9.124
+          },
+          "periods": {
+            "train_dec_2025_ist": {
+              "n_hours": 0
+            },
+            "validation_jan_1_15_2026_ist": {
+              "n_hours": 3,
+              "n_raw_metar_reports": 4,
+              "min_hour_utc": "2026-01-05 11:00:00+00:00",
+              "max_hour_utc": "2026-01-13 07:00:00+00:00",
+              "t_mae_day1_c": 1.5,
+              "t_mae_day2_c": 1.9,
+              "d_mae_day1_c": 2.6333,
+              "d_mae_day2_c": 2.7,
+              "event_counts": {
+                "explicit_fg": 0,
+                "low_vis_lt_1km": 0,
+                "combined_fg_or_lt_1km": 0
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 3,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 3,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "VIDP": {
+          "mapping": {
+            "airport_lat": 28.5667,
+            "airport_lon": 77.1167,
+            "snapped_0125_cell_id": "icon-g125:28.625:77.125",
+            "in_cached_grid": true,
+            "airport_to_returned_grid_km": 9.367
+          },
+          "periods": {
+            "train_dec_2025_ist": {
+              "n_hours": 745,
+              "n_raw_metar_reports": 1481,
+              "min_hour_utc": "2025-11-30 18:00:00+00:00",
+              "max_hour_utc": "2025-12-31 18:00:00+00:00",
+              "t_mae_day1_c": 1.3526,
+              "t_mae_day2_c": 1.515,
+              "d_mae_day1_c": 1.8483,
+              "d_mae_day2_c": 1.7318,
+              "event_counts": {
+                "explicit_fg": 225,
+                "low_vis_lt_1km": 235,
+                "combined_fg_or_lt_1km": 235
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 745,
+                    "actual_positive": 225,
+                    "predicted_positive": 92,
+                    "TP": 79,
+                    "FP": 13,
+                    "FN": 146,
+                    "TN": 507,
+                    "precision": 0.858696,
+                    "recall": 0.351111,
+                    "f1": 0.498423
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 745,
+                    "actual_positive": 225,
+                    "predicted_positive": 64,
+                    "TP": 64,
+                    "FP": 0,
+                    "FN": 161,
+                    "TN": 520,
+                    "precision": 1.0,
+                    "recall": 0.284444,
+                    "f1": 0.442906
+                  },
+                  "potential_fog_day1": {
+                    "n": 745,
+                    "actual_positive": 225,
+                    "predicted_positive": 226,
+                    "TP": 162,
+                    "FP": 64,
+                    "FN": 63,
+                    "TN": 456,
+                    "precision": 0.716814,
+                    "recall": 0.72,
+                    "f1": 0.718403
+                  },
+                  "potential_fog_day2": {
+                    "n": 745,
+                    "actual_positive": 225,
+                    "predicted_positive": 199,
+                    "TP": 153,
+                    "FP": 46,
+                    "FN": 72,
+                    "TN": 474,
+                    "precision": 0.768844,
+                    "recall": 0.68,
+                    "f1": 0.721698
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 745,
+                    "actual_positive": 235,
+                    "predicted_positive": 92,
+                    "TP": 80,
+                    "FP": 12,
+                    "FN": 155,
+                    "TN": 498,
+                    "precision": 0.869565,
+                    "recall": 0.340426,
+                    "f1": 0.489297
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 745,
+                    "actual_positive": 235,
+                    "predicted_positive": 64,
+                    "TP": 64,
+                    "FP": 0,
+                    "FN": 171,
+                    "TN": 510,
+                    "precision": 1.0,
+                    "recall": 0.27234,
+                    "f1": 0.428093
+                  },
+                  "potential_fog_day1": {
+                    "n": 745,
+                    "actual_positive": 235,
+                    "predicted_positive": 226,
+                    "TP": 163,
+                    "FP": 63,
+                    "FN": 72,
+                    "TN": 447,
+                    "precision": 0.721239,
+                    "recall": 0.693617,
+                    "f1": 0.707158
+                  },
+                  "potential_fog_day2": {
+                    "n": 745,
+                    "actual_positive": 235,
+                    "predicted_positive": 199,
+                    "TP": 153,
+                    "FP": 46,
+                    "FN": 82,
+                    "TN": 464,
+                    "precision": 0.768844,
+                    "recall": 0.651064,
+                    "f1": 0.705069
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 745,
+                    "actual_positive": 235,
+                    "predicted_positive": 92,
+                    "TP": 80,
+                    "FP": 12,
+                    "FN": 155,
+                    "TN": 498,
+                    "precision": 0.869565,
+                    "recall": 0.340426,
+                    "f1": 0.489297
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 745,
+                    "actual_positive": 235,
+                    "predicted_positive": 64,
+                    "TP": 64,
+                    "FP": 0,
+                    "FN": 171,
+                    "TN": 510,
+                    "precision": 1.0,
+                    "recall": 0.27234,
+                    "f1": 0.428093
+                  },
+                  "potential_fog_day1": {
+                    "n": 745,
+                    "actual_positive": 235,
+                    "predicted_positive": 226,
+                    "TP": 163,
+                    "FP": 63,
+                    "FN": 72,
+                    "TN": 447,
+                    "precision": 0.721239,
+                    "recall": 0.693617,
+                    "f1": 0.707158
+                  },
+                  "potential_fog_day2": {
+                    "n": 745,
+                    "actual_positive": 235,
+                    "predicted_positive": 199,
+                    "TP": 153,
+                    "FP": 46,
+                    "FN": 82,
+                    "TN": 464,
+                    "precision": 0.768844,
+                    "recall": 0.651064,
+                    "f1": 0.705069
+                  }
+                }
+              }
+            },
+            "validation_jan_1_15_2026_ist": {
+              "n_hours": 361,
+              "n_raw_metar_reports": 719,
+              "min_hour_utc": "2025-12-31 18:00:00+00:00",
+              "max_hour_utc": "2026-01-15 18:00:00+00:00",
+              "t_mae_day1_c": 1.2357,
+              "t_mae_day2_c": 1.4299,
+              "d_mae_day1_c": 1.7036,
+              "d_mae_day2_c": 2.2307,
+              "event_counts": {
+                "explicit_fg": 88,
+                "low_vis_lt_1km": 90,
+                "combined_fg_or_lt_1km": 90
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 361,
+                    "actual_positive": 88,
+                    "predicted_positive": 54,
+                    "TP": 31,
+                    "FP": 23,
+                    "FN": 57,
+                    "TN": 250,
+                    "precision": 0.574074,
+                    "recall": 0.352273,
+                    "f1": 0.43662
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 361,
+                    "actual_positive": 88,
+                    "predicted_positive": 51,
+                    "TP": 26,
+                    "FP": 25,
+                    "FN": 62,
+                    "TN": 248,
+                    "precision": 0.509804,
+                    "recall": 0.295455,
+                    "f1": 0.374101
+                  },
+                  "potential_fog_day1": {
+                    "n": 361,
+                    "actual_positive": 88,
+                    "predicted_positive": 154,
+                    "TP": 71,
+                    "FP": 83,
+                    "FN": 17,
+                    "TN": 190,
+                    "precision": 0.461039,
+                    "recall": 0.806818,
+                    "f1": 0.586777
+                  },
+                  "potential_fog_day2": {
+                    "n": 361,
+                    "actual_positive": 88,
+                    "predicted_positive": 166,
+                    "TP": 74,
+                    "FP": 92,
+                    "FN": 14,
+                    "TN": 181,
+                    "precision": 0.445783,
+                    "recall": 0.840909,
+                    "f1": 0.582677
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 361,
+                    "actual_positive": 90,
+                    "predicted_positive": 54,
+                    "TP": 31,
+                    "FP": 23,
+                    "FN": 59,
+                    "TN": 248,
+                    "precision": 0.574074,
+                    "recall": 0.344444,
+                    "f1": 0.430555
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 361,
+                    "actual_positive": 90,
+                    "predicted_positive": 51,
+                    "TP": 26,
+                    "FP": 25,
+                    "FN": 64,
+                    "TN": 246,
+                    "precision": 0.509804,
+                    "recall": 0.288889,
+                    "f1": 0.368794
+                  },
+                  "potential_fog_day1": {
+                    "n": 361,
+                    "actual_positive": 90,
+                    "predicted_positive": 154,
+                    "TP": 72,
+                    "FP": 82,
+                    "FN": 18,
+                    "TN": 189,
+                    "precision": 0.467532,
+                    "recall": 0.8,
+                    "f1": 0.590164
+                  },
+                  "potential_fog_day2": {
+                    "n": 361,
+                    "actual_positive": 90,
+                    "predicted_positive": 166,
+                    "TP": 75,
+                    "FP": 91,
+                    "FN": 15,
+                    "TN": 180,
+                    "precision": 0.451807,
+                    "recall": 0.833333,
+                    "f1": 0.585937
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 361,
+                    "actual_positive": 90,
+                    "predicted_positive": 54,
+                    "TP": 31,
+                    "FP": 23,
+                    "FN": 59,
+                    "TN": 248,
+                    "precision": 0.574074,
+                    "recall": 0.344444,
+                    "f1": 0.430555
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 361,
+                    "actual_positive": 90,
+                    "predicted_positive": 51,
+                    "TP": 26,
+                    "FP": 25,
+                    "FN": 64,
+                    "TN": 246,
+                    "precision": 0.509804,
+                    "recall": 0.288889,
+                    "f1": 0.368794
+                  },
+                  "potential_fog_day1": {
+                    "n": 361,
+                    "actual_positive": 90,
+                    "predicted_positive": 154,
+                    "TP": 72,
+                    "FP": 82,
+                    "FN": 18,
+                    "TN": 189,
+                    "precision": 0.467532,
+                    "recall": 0.8,
+                    "f1": 0.590164
+                  },
+                  "potential_fog_day2": {
+                    "n": 361,
+                    "actual_positive": 90,
+                    "predicted_positive": 166,
+                    "TP": 75,
+                    "FP": 91,
+                    "FN": 15,
+                    "TN": 180,
+                    "precision": 0.451807,
+                    "recall": 0.833333,
+                    "f1": 0.585937
+                  }
+                }
+              }
+            }
+          }
+        },
+        "VILD": {
+          "mapping": {
+            "airport_lat": 30.8547,
+            "airport_lon": 75.9526,
+            "snapped_0125_cell_id": "icon-g125:30.875:76.000",
+            "in_cached_grid": true,
+            "airport_to_returned_grid_km": 7.454
+          },
+          "periods": {
+            "train_dec_2025_ist": {
+              "n_hours": 178,
+              "n_raw_metar_reports": 183,
+              "min_hour_utc": "2025-12-01 04:00:00+00:00",
+              "max_hour_utc": "2025-12-31 08:00:00+00:00",
+              "t_mae_day1_c": 1.8107,
+              "t_mae_day2_c": 2.0348,
+              "d_mae_day1_c": 1.6185,
+              "d_mae_day2_c": 1.6427,
+              "event_counts": {
+                "explicit_fg": 41,
+                "low_vis_lt_1km": 43,
+                "combined_fg_or_lt_1km": 43
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 178,
+                    "actual_positive": 41,
+                    "predicted_positive": 4,
+                    "TP": 3,
+                    "FP": 1,
+                    "FN": 38,
+                    "TN": 136,
+                    "precision": 0.75,
+                    "recall": 0.073171,
+                    "f1": 0.133334
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 178,
+                    "actual_positive": 41,
+                    "predicted_positive": 2,
+                    "TP": 2,
+                    "FP": 0,
+                    "FN": 39,
+                    "TN": 137,
+                    "precision": 1.0,
+                    "recall": 0.04878,
+                    "f1": 0.093022
+                  },
+                  "potential_fog_day1": {
+                    "n": 178,
+                    "actual_positive": 41,
+                    "predicted_positive": 6,
+                    "TP": 5,
+                    "FP": 1,
+                    "FN": 36,
+                    "TN": 136,
+                    "precision": 0.833333,
+                    "recall": 0.121951,
+                    "f1": 0.212766
+                  },
+                  "potential_fog_day2": {
+                    "n": 178,
+                    "actual_positive": 41,
+                    "predicted_positive": 6,
+                    "TP": 5,
+                    "FP": 1,
+                    "FN": 36,
+                    "TN": 136,
+                    "precision": 0.833333,
+                    "recall": 0.121951,
+                    "f1": 0.212766
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 178,
+                    "actual_positive": 43,
+                    "predicted_positive": 4,
+                    "TP": 3,
+                    "FP": 1,
+                    "FN": 40,
+                    "TN": 134,
+                    "precision": 0.75,
+                    "recall": 0.069767,
+                    "f1": 0.127659
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 178,
+                    "actual_positive": 43,
+                    "predicted_positive": 2,
+                    "TP": 2,
+                    "FP": 0,
+                    "FN": 41,
+                    "TN": 135,
+                    "precision": 1.0,
+                    "recall": 0.046512,
+                    "f1": 0.08889
+                  },
+                  "potential_fog_day1": {
+                    "n": 178,
+                    "actual_positive": 43,
+                    "predicted_positive": 6,
+                    "TP": 5,
+                    "FP": 1,
+                    "FN": 38,
+                    "TN": 134,
+                    "precision": 0.833333,
+                    "recall": 0.116279,
+                    "f1": 0.204082
+                  },
+                  "potential_fog_day2": {
+                    "n": 178,
+                    "actual_positive": 43,
+                    "predicted_positive": 6,
+                    "TP": 5,
+                    "FP": 1,
+                    "FN": 38,
+                    "TN": 134,
+                    "precision": 0.833333,
+                    "recall": 0.116279,
+                    "f1": 0.204082
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 178,
+                    "actual_positive": 43,
+                    "predicted_positive": 4,
+                    "TP": 3,
+                    "FP": 1,
+                    "FN": 40,
+                    "TN": 134,
+                    "precision": 0.75,
+                    "recall": 0.069767,
+                    "f1": 0.127659
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 178,
+                    "actual_positive": 43,
+                    "predicted_positive": 2,
+                    "TP": 2,
+                    "FP": 0,
+                    "FN": 41,
+                    "TN": 135,
+                    "precision": 1.0,
+                    "recall": 0.046512,
+                    "f1": 0.08889
+                  },
+                  "potential_fog_day1": {
+                    "n": 178,
+                    "actual_positive": 43,
+                    "predicted_positive": 6,
+                    "TP": 5,
+                    "FP": 1,
+                    "FN": 38,
+                    "TN": 134,
+                    "precision": 0.833333,
+                    "recall": 0.116279,
+                    "f1": 0.204082
+                  },
+                  "potential_fog_day2": {
+                    "n": 178,
+                    "actual_positive": 43,
+                    "predicted_positive": 6,
+                    "TP": 5,
+                    "FP": 1,
+                    "FN": 38,
+                    "TN": 134,
+                    "precision": 0.833333,
+                    "recall": 0.116279,
+                    "f1": 0.204082
+                  }
+                }
+              }
+            },
+            "validation_jan_1_15_2026_ist": {
+              "n_hours": 88,
+              "n_raw_metar_reports": 88,
+              "min_hour_utc": "2026-01-01 04:00:00+00:00",
+              "max_hour_utc": "2026-01-15 09:00:00+00:00",
+              "t_mae_day1_c": 2.175,
+              "t_mae_day2_c": 2.558,
+              "d_mae_day1_c": 1.4352,
+              "d_mae_day2_c": 1.6443,
+              "event_counts": {
+                "explicit_fg": 57,
+                "low_vis_lt_1km": 56,
+                "combined_fg_or_lt_1km": 57
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 88,
+                    "actual_positive": 57,
+                    "predicted_positive": 2,
+                    "TP": 2,
+                    "FP": 0,
+                    "FN": 55,
+                    "TN": 31,
+                    "precision": 1.0,
+                    "recall": 0.035088,
+                    "f1": 0.067797
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 88,
+                    "actual_positive": 57,
+                    "predicted_positive": 3,
+                    "TP": 3,
+                    "FP": 0,
+                    "FN": 54,
+                    "TN": 31,
+                    "precision": 1.0,
+                    "recall": 0.052632,
+                    "f1": 0.100001
+                  },
+                  "potential_fog_day1": {
+                    "n": 88,
+                    "actual_positive": 57,
+                    "predicted_positive": 9,
+                    "TP": 8,
+                    "FP": 1,
+                    "FN": 49,
+                    "TN": 30,
+                    "precision": 0.888889,
+                    "recall": 0.140351,
+                    "f1": 0.242424
+                  },
+                  "potential_fog_day2": {
+                    "n": 88,
+                    "actual_positive": 57,
+                    "predicted_positive": 9,
+                    "TP": 8,
+                    "FP": 1,
+                    "FN": 49,
+                    "TN": 30,
+                    "precision": 0.888889,
+                    "recall": 0.140351,
+                    "f1": 0.242424
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 88,
+                    "actual_positive": 56,
+                    "predicted_positive": 2,
+                    "TP": 2,
+                    "FP": 0,
+                    "FN": 54,
+                    "TN": 32,
+                    "precision": 1.0,
+                    "recall": 0.035714,
+                    "f1": 0.068965
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 88,
+                    "actual_positive": 56,
+                    "predicted_positive": 3,
+                    "TP": 3,
+                    "FP": 0,
+                    "FN": 53,
+                    "TN": 32,
+                    "precision": 1.0,
+                    "recall": 0.053571,
+                    "f1": 0.101694
+                  },
+                  "potential_fog_day1": {
+                    "n": 88,
+                    "actual_positive": 56,
+                    "predicted_positive": 9,
+                    "TP": 8,
+                    "FP": 1,
+                    "FN": 48,
+                    "TN": 31,
+                    "precision": 0.888889,
+                    "recall": 0.142857,
+                    "f1": 0.246154
+                  },
+                  "potential_fog_day2": {
+                    "n": 88,
+                    "actual_positive": 56,
+                    "predicted_positive": 9,
+                    "TP": 8,
+                    "FP": 1,
+                    "FN": 48,
+                    "TN": 31,
+                    "precision": 0.888889,
+                    "recall": 0.142857,
+                    "f1": 0.246154
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 88,
+                    "actual_positive": 57,
+                    "predicted_positive": 2,
+                    "TP": 2,
+                    "FP": 0,
+                    "FN": 55,
+                    "TN": 31,
+                    "precision": 1.0,
+                    "recall": 0.035088,
+                    "f1": 0.067797
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 88,
+                    "actual_positive": 57,
+                    "predicted_positive": 3,
+                    "TP": 3,
+                    "FP": 0,
+                    "FN": 54,
+                    "TN": 31,
+                    "precision": 1.0,
+                    "recall": 0.052632,
+                    "f1": 0.100001
+                  },
+                  "potential_fog_day1": {
+                    "n": 88,
+                    "actual_positive": 57,
+                    "predicted_positive": 9,
+                    "TP": 8,
+                    "FP": 1,
+                    "FN": 49,
+                    "TN": 30,
+                    "precision": 0.888889,
+                    "recall": 0.140351,
+                    "f1": 0.242424
+                  },
+                  "potential_fog_day2": {
+                    "n": 88,
+                    "actual_positive": 57,
+                    "predicted_positive": 9,
+                    "TP": 8,
+                    "FP": 1,
+                    "FN": 49,
+                    "TN": 30,
+                    "precision": 0.888889,
+                    "recall": 0.140351,
+                    "f1": 0.242424
+                  }
+                }
+              }
+            }
+          }
+        },
+        "VILK": {
+          "mapping": {
+            "airport_lat": 26.7606,
+            "airport_lon": 80.8893,
+            "snapped_0125_cell_id": "icon-g125:26.750:80.875",
+            "in_cached_grid": true,
+            "airport_to_returned_grid_km": 8.854
+          },
+          "periods": {
+            "train_dec_2025_ist": {
+              "n_hours": 733,
+              "n_raw_metar_reports": 1438,
+              "min_hour_utc": "2025-11-30 18:00:00+00:00",
+              "max_hour_utc": "2025-12-31 18:00:00+00:00",
+              "t_mae_day1_c": 1.5932,
+              "t_mae_day2_c": 1.7935,
+              "d_mae_day1_c": 1.2885,
+              "d_mae_day2_c": 1.4074,
+              "event_counts": {
+                "explicit_fg": 237,
+                "low_vis_lt_1km": 222,
+                "combined_fg_or_lt_1km": 239
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 733,
+                    "actual_positive": 237,
+                    "predicted_positive": 94,
+                    "TP": 79,
+                    "FP": 15,
+                    "FN": 158,
+                    "TN": 481,
+                    "precision": 0.840426,
+                    "recall": 0.333333,
+                    "f1": 0.477341
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 733,
+                    "actual_positive": 237,
+                    "predicted_positive": 74,
+                    "TP": 62,
+                    "FP": 12,
+                    "FN": 175,
+                    "TN": 484,
+                    "precision": 0.837838,
+                    "recall": 0.261603,
+                    "f1": 0.398713
+                  },
+                  "potential_fog_day1": {
+                    "n": 733,
+                    "actual_positive": 237,
+                    "predicted_positive": 234,
+                    "TP": 157,
+                    "FP": 77,
+                    "FN": 80,
+                    "TN": 419,
+                    "precision": 0.67094,
+                    "recall": 0.662447,
+                    "f1": 0.666666
+                  },
+                  "potential_fog_day2": {
+                    "n": 733,
+                    "actual_positive": 237,
+                    "predicted_positive": 235,
+                    "TP": 158,
+                    "FP": 77,
+                    "FN": 79,
+                    "TN": 419,
+                    "precision": 0.67234,
+                    "recall": 0.666667,
+                    "f1": 0.669491
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 733,
+                    "actual_positive": 222,
+                    "predicted_positive": 94,
+                    "TP": 79,
+                    "FP": 15,
+                    "FN": 143,
+                    "TN": 496,
+                    "precision": 0.840426,
+                    "recall": 0.355856,
+                    "f1": 0.5
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 733,
+                    "actual_positive": 222,
+                    "predicted_positive": 74,
+                    "TP": 62,
+                    "FP": 12,
+                    "FN": 160,
+                    "TN": 499,
+                    "precision": 0.837838,
+                    "recall": 0.279279,
+                    "f1": 0.418919
+                  },
+                  "potential_fog_day1": {
+                    "n": 733,
+                    "actual_positive": 222,
+                    "predicted_positive": 234,
+                    "TP": 154,
+                    "FP": 80,
+                    "FN": 68,
+                    "TN": 431,
+                    "precision": 0.65812,
+                    "recall": 0.693694,
+                    "f1": 0.675439
+                  },
+                  "potential_fog_day2": {
+                    "n": 733,
+                    "actual_positive": 222,
+                    "predicted_positive": 235,
+                    "TP": 156,
+                    "FP": 79,
+                    "FN": 66,
+                    "TN": 432,
+                    "precision": 0.66383,
+                    "recall": 0.702703,
+                    "f1": 0.682714
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 733,
+                    "actual_positive": 239,
+                    "predicted_positive": 94,
+                    "TP": 79,
+                    "FP": 15,
+                    "FN": 160,
+                    "TN": 479,
+                    "precision": 0.840426,
+                    "recall": 0.330544,
+                    "f1": 0.474475
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 733,
+                    "actual_positive": 239,
+                    "predicted_positive": 74,
+                    "TP": 62,
+                    "FP": 12,
+                    "FN": 177,
+                    "TN": 482,
+                    "precision": 0.837838,
+                    "recall": 0.259414,
+                    "f1": 0.396166
+                  },
+                  "potential_fog_day1": {
+                    "n": 733,
+                    "actual_positive": 239,
+                    "predicted_positive": 234,
+                    "TP": 157,
+                    "FP": 77,
+                    "FN": 82,
+                    "TN": 417,
+                    "precision": 0.67094,
+                    "recall": 0.656904,
+                    "f1": 0.663848
+                  },
+                  "potential_fog_day2": {
+                    "n": 733,
+                    "actual_positive": 239,
+                    "predicted_positive": 235,
+                    "TP": 159,
+                    "FP": 76,
+                    "FN": 80,
+                    "TN": 418,
+                    "precision": 0.676596,
+                    "recall": 0.665272,
+                    "f1": 0.670886
+                  }
+                }
+              }
+            },
+            "validation_jan_1_15_2026_ist": {
+              "n_hours": 357,
+              "n_raw_metar_reports": 706,
+              "min_hour_utc": "2025-12-31 18:00:00+00:00",
+              "max_hour_utc": "2026-01-15 18:00:00+00:00",
+              "t_mae_day1_c": 1.5048,
+              "t_mae_day2_c": 1.7261,
+              "d_mae_day1_c": 1.3594,
+              "d_mae_day2_c": 1.6894,
+              "event_counts": {
+                "explicit_fg": 58,
+                "low_vis_lt_1km": 55,
+                "combined_fg_or_lt_1km": 58
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 357,
+                    "actual_positive": 58,
+                    "predicted_positive": 55,
+                    "TP": 25,
+                    "FP": 30,
+                    "FN": 33,
+                    "TN": 269,
+                    "precision": 0.454545,
+                    "recall": 0.431034,
+                    "f1": 0.442477
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 357,
+                    "actual_positive": 58,
+                    "predicted_positive": 76,
+                    "TP": 30,
+                    "FP": 46,
+                    "FN": 28,
+                    "TN": 253,
+                    "precision": 0.394737,
+                    "recall": 0.517241,
+                    "f1": 0.447761
+                  },
+                  "potential_fog_day1": {
+                    "n": 357,
+                    "actual_positive": 58,
+                    "predicted_positive": 152,
+                    "TP": 44,
+                    "FP": 108,
+                    "FN": 14,
+                    "TN": 191,
+                    "precision": 0.289474,
+                    "recall": 0.758621,
+                    "f1": 0.419048
+                  },
+                  "potential_fog_day2": {
+                    "n": 357,
+                    "actual_positive": 58,
+                    "predicted_positive": 159,
+                    "TP": 46,
+                    "FP": 113,
+                    "FN": 12,
+                    "TN": 186,
+                    "precision": 0.289308,
+                    "recall": 0.793103,
+                    "f1": 0.423963
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 357,
+                    "actual_positive": 55,
+                    "predicted_positive": 55,
+                    "TP": 22,
+                    "FP": 33,
+                    "FN": 33,
+                    "TN": 269,
+                    "precision": 0.4,
+                    "recall": 0.4,
+                    "f1": 0.4
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 357,
+                    "actual_positive": 55,
+                    "predicted_positive": 76,
+                    "TP": 27,
+                    "FP": 49,
+                    "FN": 28,
+                    "TN": 253,
+                    "precision": 0.355263,
+                    "recall": 0.490909,
+                    "f1": 0.412214
+                  },
+                  "potential_fog_day1": {
+                    "n": 357,
+                    "actual_positive": 55,
+                    "predicted_positive": 152,
+                    "TP": 41,
+                    "FP": 111,
+                    "FN": 14,
+                    "TN": 191,
+                    "precision": 0.269737,
+                    "recall": 0.745455,
+                    "f1": 0.396136
+                  },
+                  "potential_fog_day2": {
+                    "n": 357,
+                    "actual_positive": 55,
+                    "predicted_positive": 159,
+                    "TP": 43,
+                    "FP": 116,
+                    "FN": 12,
+                    "TN": 186,
+                    "precision": 0.27044,
+                    "recall": 0.781818,
+                    "f1": 0.401869
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 357,
+                    "actual_positive": 58,
+                    "predicted_positive": 55,
+                    "TP": 25,
+                    "FP": 30,
+                    "FN": 33,
+                    "TN": 269,
+                    "precision": 0.454545,
+                    "recall": 0.431034,
+                    "f1": 0.442477
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 357,
+                    "actual_positive": 58,
+                    "predicted_positive": 76,
+                    "TP": 30,
+                    "FP": 46,
+                    "FN": 28,
+                    "TN": 253,
+                    "precision": 0.394737,
+                    "recall": 0.517241,
+                    "f1": 0.447761
+                  },
+                  "potential_fog_day1": {
+                    "n": 357,
+                    "actual_positive": 58,
+                    "predicted_positive": 152,
+                    "TP": 44,
+                    "FP": 108,
+                    "FN": 14,
+                    "TN": 191,
+                    "precision": 0.289474,
+                    "recall": 0.758621,
+                    "f1": 0.419048
+                  },
+                  "potential_fog_day2": {
+                    "n": 357,
+                    "actual_positive": 58,
+                    "predicted_positive": 159,
+                    "TP": 46,
+                    "FP": 113,
+                    "FN": 12,
+                    "TN": 186,
+                    "precision": 0.289308,
+                    "recall": 0.793103,
+                    "f1": 0.423963
+                  }
+                }
+              }
+            }
+          }
+        },
+        "VISM": {
+          "mapping": {
+            "airport_lat": 31.0818,
+            "airport_lon": 77.068,
+            "snapped_0125_cell_id": "icon-g125:31.125:77.125",
+            "in_cached_grid": true,
+            "airport_to_returned_grid_km": 9.429
+          },
+          "periods": {
+            "train_dec_2025_ist": {
+              "n_hours": 175,
+              "n_raw_metar_reports": 322,
+              "min_hour_utc": "2025-12-01 01:00:00+00:00",
+              "max_hour_utc": "2025-12-31 05:00:00+00:00",
+              "t_mae_day1_c": 3.4869,
+              "t_mae_day2_c": 3.3362,
+              "d_mae_day1_c": 2.7198,
+              "d_mae_day2_c": 3.257,
+              "event_counts": {
+                "explicit_fg": 0,
+                "low_vis_lt_1km": 0,
+                "combined_fg_or_lt_1km": 0
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 175,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 175,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 1,
+                    "TP": 0,
+                    "FP": 1,
+                    "FN": 0,
+                    "TN": 174,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 175,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 175,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 175,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 1,
+                    "TP": 0,
+                    "FP": 1,
+                    "FN": 0,
+                    "TN": 174,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 175,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 175,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 175,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 1,
+                    "TP": 0,
+                    "FP": 1,
+                    "FN": 0,
+                    "TN": 174,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 175,
+                    "actual_positive": 0,
+                    "predicted_positive": 0,
+                    "TP": 0,
+                    "FP": 0,
+                    "FN": 0,
+                    "TN": 175,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                }
+              }
+            },
+            "validation_jan_1_15_2026_ist": {
+              "n_hours": 72,
+              "n_raw_metar_reports": 116,
+              "min_hour_utc": "2026-01-01 01:00:00+00:00",
+              "max_hour_utc": "2026-01-15 05:00:00+00:00",
+              "t_mae_day1_c": 2.6782,
+              "t_mae_day2_c": 2.7338,
+              "d_mae_day1_c": 2.6968,
+              "d_mae_day2_c": 3.0412,
+              "event_counts": {
+                "explicit_fg": 0,
+                "low_vis_lt_1km": 0,
+                "combined_fg_or_lt_1km": 0
+              },
+              "confusion_matrices": {
+                "explicit_fg": {
+                  "wmo_45_48_day1": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 1,
+                    "TP": 0,
+                    "FP": 1,
+                    "FN": 0,
+                    "TN": 71,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 1,
+                    "TP": 0,
+                    "FP": 1,
+                    "FN": 0,
+                    "TN": 71,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 2,
+                    "TP": 0,
+                    "FP": 2,
+                    "FN": 0,
+                    "TN": 70,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 2,
+                    "TP": 0,
+                    "FP": 2,
+                    "FN": 0,
+                    "TN": 70,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "low_vis_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 1,
+                    "TP": 0,
+                    "FP": 1,
+                    "FN": 0,
+                    "TN": 71,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 1,
+                    "TP": 0,
+                    "FP": 1,
+                    "FN": 0,
+                    "TN": 71,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 2,
+                    "TP": 0,
+                    "FP": 2,
+                    "FN": 0,
+                    "TN": 70,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 2,
+                    "TP": 0,
+                    "FP": 2,
+                    "FN": 0,
+                    "TN": 70,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "combined_fg_or_lt_1km": {
+                  "wmo_45_48_day1": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 1,
+                    "TP": 0,
+                    "FP": 1,
+                    "FN": 0,
+                    "TN": 71,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "wmo_45_48_day2": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 1,
+                    "TP": 0,
+                    "FP": 1,
+                    "FN": 0,
+                    "TN": 71,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day1": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 2,
+                    "TP": 0,
+                    "FP": 2,
+                    "FN": 0,
+                    "TN": 70,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "potential_fog_day2": {
+                    "n": 72,
+                    "actual_positive": 0,
+                    "predicted_positive": 2,
+                    "TP": 0,
+                    "FP": 2,
+                    "FN": 0,
+                    "TN": 70,
+                    "precision": 0.0,
+                    "recall": null,
+                    "f1": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uncached_competing_models_limitation": {
+    "models": [
+      "ecmwf_ifs",
+      "ukmo_global_deterministic_10km",
+      "gfs_global",
+      "ecmwf_ifs025",
+      "meteofrance_arpege_world",
+      "best_match"
+    ],
+    "cached_on_disk": false,
+    "status": "unavailable_offline_without_new_api_calls",
+    "explanation": "During Phase 1, competing forecast models were evaluated interactively via in-memory API calls without caching raw responses to disk. Because no new API calls are permitted without approval, their Dec-train / Jan-validation pre-cutoff metrics are NOT recomputed or fabricated here. The original unsplit Dec 1 - Jan 16 UTC Phase 1 transcript is preserved separately in the audit bundle with explicit disclosure of the 118 post-cutoff raw METARs (58 hours / 22 fog hours). Note that qualitative disqualifications observed in Phase 1 (ecmwf_ifs025 100% null weather_code; meteofrance_arpege_world 100% null wind_speed_10m; ecmwf_ifs/best_match and gfs_global emitting 0/0 WMO fog codes 45/48; gfs_global ~10C dew-point bias) cannot be caused by the 58 post-cutoff hours, but full side-by-side Dec/Jan confusion matrices for competing models require explicit approval to re-query."
+  }
+}
