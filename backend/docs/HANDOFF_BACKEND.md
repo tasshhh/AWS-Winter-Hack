@@ -150,3 +150,21 @@ and the frontend is ready. If a live check is wanted, ask for exactly one call a
 `backend/docs/FRONTEND_INTEGRATION.md` (contract incl. addendum), `DYNAMODB.md`, `ADDING_TRAINS.md`, `API_CALL_LEDGER.md`,
 `MODEL_DEPLOYMENT_HANDOFF.md`, `backend/infra/DEPLOY.md`, `backend/tests/` (315 tests; `test_request_budget.py`,
 `test_audit_fixes.py`, `test_caps.py`, `test_packaging.py` show the newest patterns).
+
+## 11. Decisions made on 19 Dec 23:57 (owner + model agent), for the any-train-lookup work
+
+1. **When H4 may be used for a newly typed train** (owner chose the recommended rule): use H4 only when ALL hold: the train is in
+   `model_metadata.json` with a canonical type; both the current and destination stations have zones in the metadata AND those
+   zones are inside the validated scope (Northern Railway `NR`, North Central Railway `NCR`, Delhi-NCR; note e.g. `LJN` is `NER`
+   and is NOT in scope); the current stop is not the origin and the destination is not the terminal (existing rules stay).
+   Everything else gets the labelled carry-forward estimate. Do not run H4 on pan-India corridors outside that scope.
+   The existing `ml_pairs.json` gate stays as the first-choice path for the 8 known trains; the new rule extends it to
+   unverified pairs inside the scope. Confirm the exact zone set against `model_metadata.json` `station_zones` before coding.
+2. **No confidence label** in the API or UI (owner decision). `selected_level` / `selected_journey_count` stay internal in
+   `debug.diagnostics` (already emitted by `engine.py`). Never expose them as confidence or accuracy.
+3. Model agent's facts (session "H4 backend integration"): H4 validation (1,518,787 pairs, MAE 19.7352 vs 28.2535 carry-forward)
+   included 109,159 pairs with no train-specific history (L1=0) and still beat carry-forward (25.63 vs 33.37) inside NR/NCR/Delhi-NCR;
+   `L5`-only selections are unvalidated at the approved setting; L4 carries a +15.75 min bias. H4 is a heuristic, not calibrated.
+4. Still undecided (ask the owner before coding): the per-day cap for NEW train-discovery railway calls (separate from the app cap of 50),
+   whether to restrict typed numbers to an allow-list, and the frontend endpoint shape.
+5. Do not change `engine.py`, `h4_sqlite.py`, `features.py` or any model file; only the pair gate in `service.py` and the registry change.
