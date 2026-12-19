@@ -1,0 +1,7 @@
+# Keep raw third-party API responses local and untracked (redistribution not separately cleared)
+raw_responses/
+__pycache__/
+*.py[cod]
+*.tmp
+*.bak
+*.zip

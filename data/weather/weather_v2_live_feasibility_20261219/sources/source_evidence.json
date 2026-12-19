@@ -1,0 +1,42 @@
+{
+  "recorded_at_utc": "2026-12-19T02:42:12.522521+00:00",
+  "open_meteo_endpoints_probed": {
+    "previous_runs_api": "https://previous-runs-api.open-meteo.com/v1/forecast",
+    "standard_forecast_api": "https://api.open-meteo.com/v1/forecast",
+    "meta_dwd_icon": "https://api.open-meteo.com/data/dwd_icon/static/meta.json",
+    "meta_dwd_icon_global_native": "https://api.open-meteo.com/data/dwd_icon_global_native/static/meta.json"
+  },
+  "open_meteo_official_docs": {
+    "previous_runs_docs": "https://open-meteo.com/en/docs/previous-runs-api",
+    "model_updates_docs": "https://open-meteo.com/en/docs/model-updates",
+    "historical_forecast_docs": "https://open-meteo.com/en/docs/historical-forecast-api",
+    "single_runs_docs": "https://open-meteo.com/en/docs/single-runs-api",
+    "pricing_and_limits": "https://open-meteo.com/en/pricing"
+  },
+  "open_meteo_open_source_evidence": {
+    "repository": "https://github.com/open-meteo/open-meteo",
+    "inspected_files": [
+      "Sources/App/Helper/OmFileSplitter.swift (L353-391, L449-485: skip = previousDay * 86400 / time.dtSeconds)",
+      "Sources/App/Helper/Writer/GenericVariableHandle.swift (L58, L125-140: onlyGeneratePreviousDays pass)",
+      "Sources/App/Helper/File/OmFileType.swift (previous_day chunk path layout)",
+      "Sources/App/Helper/Reader/VariableAndMember.swift (_previous_day{k} parser)",
+      "Sources/App/Icon/Icon.swift (legacy 0.125-deg RegularGrid 2879x1441)",
+      "Sources/App/Icon/NativeGrid/Integration/IconNativeDomains.swift (dwd_icon_global_native)",
+      "Sources/App/Icon/IconDownloadDomains.swift (updateIntervalSeconds=21600, weather_code='ww')",
+      "Sources/App/Icon/IconVariable.swift (DWD ww-code fog 45/48 definition, elevation correction)",
+      "Sources/App/Controllers/ForecastapiController.swift (icon_global domain chaining)"
+    ],
+    "key_commits_and_prs": {
+      "pr_1993_native_icon_grid": "https://github.com/open-meteo/open-meteo/pull/1993 (commit 1cd0eaa1, merged 2026-10-03T12:23:58Z)",
+      "pr_2357_forecast_ref_time": "https://github.com/open-meteo/open-meteo/commit/2518fbfb (2026-11-25: started storing forecast_reference_time in .om files)",
+      "pr_2371_prefer_native_icon": "https://github.com/open-meteo/open-meteo/pull/2371 (commit fee8be5a, merged 2026-11-30T11:17:15Z: prefer native DWD ICON grids, removed ICON-D2-RUC visibility)"
+    }
+  },
+  "metar_sources_probed_and_inspected": {
+    "awc_live_metar_api": "https://aviationweather.gov/api/data/metar",
+    "iem_live_currents_api": "https://mesonet.agron.iastate.edu/api/1/currents.json",
+    "iem_asos_archive_docs": "https://mesonet.agron.iastate.edu/info/datasets/metar.html",
+    "iem_asos_cgi_docs": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?help",
+    "local_v1_cached_docs": "data/weather/weather_coverage_v1_20261218/cache/sources/"
+  }
+}

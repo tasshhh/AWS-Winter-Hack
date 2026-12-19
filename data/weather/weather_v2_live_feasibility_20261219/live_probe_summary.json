@@ -1,0 +1,271 @@
+{
+  "request_time_utc": "2026-12-19T02:36:07.555810+00:00",
+  "request_time_ist": "2026-12-19T08:06:07.555810+05:30",
+  "base_hour_utc": "2026-12-19T02:00:00+00:00",
+  "stations_probed": [
+    "NDLS",
+    "GZB",
+    "ALJN",
+    "TDL",
+    "ETW",
+    "CNB",
+    "LKO",
+    "ASR",
+    "BSB",
+    "PTTN"
+  ],
+  "requested_stations_absent_from_crosswalk": [
+    "LJN"
+  ],
+  "http_requests_made": 4,
+  "open_meteo_forecast_api_calls": 2,
+  "open_meteo_meta_api_calls": 2,
+  "full_returned_time_range_utc": [
+    "2026-12-18T00:00:00+00:00",
+    "2026-12-21T23:00:00+00:00"
+  ],
+  "day1_nonnull_range_utc": [
+    "2026-12-18T00:00:00+00:00",
+    "2026-12-21T23:00:00+00:00"
+  ],
+  "day1_null_count_in_response": 0,
+  "day1_first_null_utc": null,
+  "day2_nonnull_range_utc": [
+    "2026-12-18T00:00:00+00:00",
+    "2026-12-21T23:00:00+00:00"
+  ],
+  "day2_null_count_in_response": 0,
+  "day2_first_null_utc": null,
+  "meta_domains": {
+    "dwd_icon": {
+      "chunk_time_length": 253,
+      "crs_wkt": "GEOGCRS[\"ICON Native Grid\",\n    DATUM[\"Sphere\",\n        ELLIPSOID[\"Sphere\",6371229,0]],\n    CS[ellipsoidal,2],\n        AXIS[\"latitude\",north],\n        AXIS[\"longitude\",east],\n        ANGLEUNIT[\"degree\",0.0174532925199433]]",
+      "data_end_time": 1798052400,
+      "last_run_availability_time": 1797631348,
+      "last_run_initialisation_time": 1797616800,
+      "last_run_modification_time": 1797631348,
+      "temporal_resolution_seconds": 3600,
+      "update_interval_seconds": 21600
+    },
+    "dwd_icon_global_native": {
+      "chunk_time_length": 253,
+      "crs_wkt": "GEOGCRS[\"ICON Native Grid\",\n    DATUM[\"Sphere\",\n        ELLIPSOID[\"Sphere\",6371229,0]],\n    CS[ellipsoidal,2],\n        AXIS[\"latitude\",north],\n        AXIS[\"longitude\",east],\n        ANGLEUNIT[\"degree\",0.0174532925199433]]",
+      "data_end_time": 1798052400,
+      "last_run_availability_time": 1797631348,
+      "last_run_initialisation_time": 1797616800,
+      "last_run_modification_time": 1797631348,
+      "temporal_resolution_seconds": 3600,
+      "update_interval_seconds": 21600
+    }
+  },
+  "coordinate_displacement_summary": {
+    "max_disp_live_prev_vs_hist_km": 0.0,
+    "max_disp_live_std_vs_hist_km": 0.0,
+    "max_elev_diff_live_vs_hist_m": 0.0
+  },
+  "option_a_vs_b_discrepancy_summary": {
+    "n_comparable_station_horizons": 130,
+    "n_wmo_code_changed": 51,
+    "n_wmo_fog_flag_changed": 8,
+    "n_potential_fog_flag_changed": 17,
+    "continuous_variable_diffs": {
+      "diff_temp_c": {
+        "n": 130,
+        "mae": 0.5838,
+        "mean_signed_a_minus_b": 0.4238,
+        "p95_abs": 1.8,
+        "max_abs": 2.9
+      },
+      "diff_dewpoint_c": {
+        "n": 130,
+        "mae": 0.4646,
+        "mean_signed_a_minus_b": -0.0585,
+        "p95_abs": 1.2,
+        "max_abs": 1.8
+      },
+      "diff_dpd_c": {
+        "n": 130,
+        "mae": 0.6362,
+        "mean_signed_a_minus_b": 0.4823,
+        "p95_abs": 1.955,
+        "max_abs": 3.6
+      },
+      "diff_rh_pct": {
+        "n": 130,
+        "mae": 3.2846,
+        "mean_signed_a_minus_b": -2.4231,
+        "p95_abs": 12.0,
+        "max_abs": 17.0
+      },
+      "diff_wind_kmh": {
+        "n": 130,
+        "mae": 0.8515,
+        "mean_signed_a_minus_b": 0.3669,
+        "p95_abs": 2.5,
+        "max_abs": 3.7
+      },
+      "diff_precip_mm": {
+        "n": 130,
+        "mae": 0.0085,
+        "mean_signed_a_minus_b": 0.0054,
+        "p95_abs": 0.0,
+        "max_abs": 0.6
+      },
+      "diff_cloud_pct": {
+        "n": 130,
+        "mae": 18.7077,
+        "mean_signed_a_minus_b": -3.2462,
+        "p95_abs": 75.0,
+        "max_abs": 100.0
+      }
+    }
+  },
+  "horizon_summary": [
+    {
+      "requested_horizon_h": -3,
+      "valid_time_utc": "2026-12-18T23:00:00+00:00",
+      "required_k": 1,
+      "nominal_margin_h": 27.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": ""
+    },
+    {
+      "requested_horizon_h": 0,
+      "valid_time_utc": "2026-12-19T02:00:00+00:00",
+      "required_k": 1,
+      "nominal_margin_h": 24.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": ""
+    },
+    {
+      "requested_horizon_h": 1,
+      "valid_time_utc": "2026-12-19T03:00:00+00:00",
+      "required_k": 1,
+      "nominal_margin_h": 23.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": ""
+    },
+    {
+      "requested_horizon_h": 3,
+      "valid_time_utc": "2026-12-19T05:00:00+00:00",
+      "required_k": 1,
+      "nominal_margin_h": 21.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": ""
+    },
+    {
+      "requested_horizon_h": 6,
+      "valid_time_utc": "2026-12-19T08:00:00+00:00",
+      "required_k": 1,
+      "nominal_margin_h": 18.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": ""
+    },
+    {
+      "requested_horizon_h": 12,
+      "valid_time_utc": "2026-12-19T14:00:00+00:00",
+      "required_k": 1,
+      "nominal_margin_h": 12.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": ""
+    },
+    {
+      "requested_horizon_h": 18,
+      "valid_time_utc": "2026-12-19T20:00:00+00:00",
+      "required_k": 1,
+      "nominal_margin_h": 6.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": ""
+    },
+    {
+      "requested_horizon_h": 19,
+      "valid_time_utc": "2026-12-19T21:00:00+00:00",
+      "required_k": 2,
+      "nominal_margin_h": 29.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": ""
+    },
+    {
+      "requested_horizon_h": 24,
+      "valid_time_utc": "2026-12-20T02:00:00+00:00",
+      "required_k": 2,
+      "nominal_margin_h": 24.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": ""
+    },
+    {
+      "requested_horizon_h": 30,
+      "valid_time_utc": "2026-12-20T08:00:00+00:00",
+      "required_k": 2,
+      "nominal_margin_h": 18.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": "day1_populated_despite_future_nominal_ref_time"
+    },
+    {
+      "requested_horizon_h": 32,
+      "valid_time_utc": "2026-12-20T10:00:00+00:00",
+      "required_k": 2,
+      "nominal_margin_h": 16.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": "day1_populated_despite_future_nominal_ref_time"
+    },
+    {
+      "requested_horizon_h": 36,
+      "valid_time_utc": "2026-12-20T14:00:00+00:00",
+      "required_k": 2,
+      "nominal_margin_h": 12.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": "day1_populated_despite_future_nominal_ref_time"
+    },
+    {
+      "requested_horizon_h": 42,
+      "valid_time_utc": "2026-12-20T20:00:00+00:00",
+      "required_k": 2,
+      "nominal_margin_h": 6.6021,
+      "n_stations": 10,
+      "n_day1_populated": 10,
+      "n_day2_populated": 10,
+      "n_reproducible": 10,
+      "unexpected": "day1_populated_despite_future_nominal_ref_time"
+    }
+  ],
+  "total_estimated_weighted_units_discounted_legacy": 6.857,
+  "total_estimated_weighted_units_conservative": 24.0,
+  "weighted_units_note": "Open-Meteo's cached pricing FAQ confirms multipliers for >10 variables and >14 days, but does not confirm discounting <14-day requests below 1.0. Conservative estimate uses locs * max(1, days/14) * max(1, vars/10)."
+}
