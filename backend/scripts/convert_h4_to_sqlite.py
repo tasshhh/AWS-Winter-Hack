@@ -31,7 +31,17 @@ if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
 from app.engine import APPROVED_MODEL_IDENTITY
-from app.h4_sqlite import CONTRACT_VERSION, KEYS, LEVELS, RELEASE_NAME, SCHEMA_FORMAT, SQLiteHistoricalPredictor
+from app.h4_sqlite import (
+    APPROVED_SQLITE_SHA256,
+    CONTRACT_VERSION,
+    KEYS,
+    LEVELS,
+    RELEASE_NAME,
+    SCHEMA_FORMAT,
+    SQLiteHistoricalPredictor,
+    normalize_expected_sha256,
+    sha256_file,
+)
 from models.historical.inference.predictor import HistoricalPredictor
 
 _DDL: dict[str, str] = {
@@ -105,9 +115,11 @@ def convert_h4_artifacts_to_sqlite(
     *,
     require_production_training_rows: bool = True,
     expected_model_identity: str | None = APPROVED_MODEL_IDENTITY,
+    expected_sqlite_sha256: str | None = None,
+    sha256_output_path: Path | None = None,
     verify: bool = True,
 ) -> dict[str, Any]:
-    """Validate frozen Parquet artifacts, compile SQLite DB atomically, and verify parity."""
+    """Validate frozen Parquet artifacts, compile SQLite DB atomically, verify parity, and write external SHA-256."""
     t0 = time.perf_counter()
     src = Path(source_dir).resolve()
     out = Path(output_path).resolve()
@@ -178,17 +190,32 @@ def convert_h4_artifacts_to_sqlite(
     finally:
         con.close()
 
-    # 3. Verify conversion integrity before publishing
+    # 3. Compute complete SQLite SHA-256 and verify full row-by-row parity before publishing
+    sqlite_sha = sha256_file(tmp_path)
+    if expected_sqlite_sha256 is not None:
+        exp_clean = normalize_expected_sha256(expected_sqlite_sha256, label="expected_sqlite_sha256")
+        if sqlite_sha != exp_clean:
+            tmp_path.unlink(missing_ok=True)
+            raise ValueError(
+                f"Compiled SQLite SHA-256 mismatch: expected {exp_clean}, got {sqlite_sha}."
+            )
     if verify:
-        _verify_sqlite_matches_parquet(src, tmp_path, require_production_training_rows)
+        _verify_sqlite_matches_parquet(src, tmp_path, require_production_training_rows, sqlite_sha)
 
     tmp_path.replace(out)
+
+    # 4. Record the complete SQLite SHA-256 in a separate companion sidecar file
+    sidecar = Path(sha256_output_path).resolve() if sha256_output_path else out.with_name(out.name + ".sha256")
+    sidecar.parent.mkdir(parents=True, exist_ok=True)
+    sidecar.write_text(f"{sqlite_sha}  {out.name}\n", encoding="utf-8")
+
     elapsed_s = time.perf_counter() - t0
     return {
         "source_dir": str(src),
         "output_path": str(out),
+        "sha256_sidecar_path": str(sidecar),
         "model_identity": manifest_sha,
-        "sqlite_sha256": _sha256_file(out),
+        "sqlite_sha256": sqlite_sha,
         "size_bytes": out.stat().st_size,
         "row_counts": row_counts,
         "elapsed_s": round(elapsed_s, 3),
@@ -199,11 +226,12 @@ def _verify_sqlite_matches_parquet(
     source_dir: Path,
     sqlite_path: Path,
     require_production_training_rows: bool,
+    expected_sqlite_sha256: str,
 ) -> None:
     predictor = (
-        SQLiteHistoricalPredictor(sqlite_path)
+        SQLiteHistoricalPredictor(sqlite_path, expected_sqlite_sha256=expected_sqlite_sha256)
         if require_production_training_rows
-        else SQLiteHistoricalPredictor.from_fixture(sqlite_path)
+        else SQLiteHistoricalPredictor.from_fixture(sqlite_path, expected_sqlite_sha256=expected_sqlite_sha256)
     )
     try:
         con = sqlite3.connect(f"file:{sqlite_path.as_posix()}?mode=ro", uri=True)
@@ -248,6 +276,22 @@ def main() -> None:
         help="Destination SQLite file path (e.g. backend/dist/h4_v1.sqlite).",
     )
     parser.add_argument(
+        "--sha256-output",
+        type=Path,
+        default=None,
+        help="Optional path for the companion .sha256 file (defaults to <output>.sha256).",
+    )
+    parser.add_argument(
+        "--expected-sqlite-sha256",
+        default=None,
+        help="Optional expected SHA-256 to assert on the compiled SQLite output (defaults to approved hash in production mode unless --allow-unpinned-sha256 is set).",
+    )
+    parser.add_argument(
+        "--allow-unpinned-sha256",
+        action="store_true",
+        help="Do not fail if the compiled SQLite SHA-256 differs from APPROVED_SQLITE_SHA256.",
+    )
+    parser.add_argument(
         "--fixture-mode",
         action="store_true",
         help="Allow synthetic test fixtures (skips 3,108,366 row-count and production identity gates).",
@@ -255,11 +299,17 @@ def main() -> None:
     parser.add_argument("--no-verify", action="store_true", help="Skip full row-by-row post-conversion verification.")
     args = parser.parse_args()
 
+    expected_sqlite_sha = args.expected_sqlite_sha256
+    if expected_sqlite_sha is None and not args.fixture_mode and not args.allow_unpinned_sha256:
+        expected_sqlite_sha = APPROVED_SQLITE_SHA256
+
     result = convert_h4_artifacts_to_sqlite(
         source_dir=args.source_dir,
         output_path=args.output,
         require_production_training_rows=not args.fixture_mode,
         expected_model_identity=None if args.fixture_mode else APPROVED_MODEL_IDENTITY,
+        expected_sqlite_sha256=expected_sqlite_sha,
+        sha256_output_path=args.sha256_output,
         verify=not args.no_verify,
     )
     print(json.dumps(result, indent=2))
