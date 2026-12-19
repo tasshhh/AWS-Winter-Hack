@@ -185,3 +185,49 @@ class QuotaTracker:
             "mode": self.mode,
             "shared": self.shared,
         }
+
+class CappedQuota:
+    """The provider quota tracker plus a HARD CAP on the calls this app itself may spend.
+
+    Both counters are reserved atomically before every request. Whichever refuses first stops the request, and the
+    other reservation is given back, so a refused request is never counted. The cap counter lives in the same shared
+    store (scope "appcap"), so every Lambda instance sees the same total. It is per billing period, which for the
+    hackathon is the whole event. Calls made outside the app (manual recordings) are not counted here."""
+
+    def __init__(self, inner: QuotaTracker, cap: int, clock: Callable[[], datetime] = now_ist):
+        if cap < 1:
+            raise ValueError("cap must be at least 1")
+        self.inner = inner
+        self.cap_tracker = QuotaTracker(cap, 0, "demo", None, clock, store=inner.store, reset_day=inner.reset_day,
+                                        scope="appcap")
+        self.cap = cap
+        self.store = inner.store
+        self.shared = inner.shared
+
+    def reserve(self):
+        inner_period = self.inner.reserve()
+        try:
+            cap_period = self.cap_tracker.reserve()
+        except QuotaExhausted:
+            self.inner.release(inner_period)
+            raise QuotaExhausted(f"The app's railway call cap ({self.cap}) has been reached.") from None
+        return (inner_period, cap_period)
+
+    def release(self, token) -> None:
+        self.inner.release(token[0])
+        self.cap_tracker.release(token[1])
+
+    def settle(self, token, provider_remaining: int | None) -> None:
+        self.inner.settle(token[0], provider_remaining)
+
+    @property
+    def cap_remaining(self) -> Optional[int]:
+        return self.cap_tracker.remaining()
+
+    def remaining(self) -> int:
+        return min(self.inner.remaining(), self.cap_tracker.remaining())
+
+    def status(self) -> dict:
+        used = self.cap_tracker.status()["used"]
+        return {**self.inner.status(), "app_call_cap": self.cap, "app_calls_used": used,
+                "app_calls_remaining": max(0, self.cap - used)}

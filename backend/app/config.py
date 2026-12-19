@@ -58,6 +58,9 @@ class Settings:
     # Tracking: after the primary train arrives but the connection is still uncertain, keep monitoring for
     # at most this long (measured from the later of the arrival and the connecting departure time).
     monitor_window_min: int = 60
+    # HARD caps on the calls this app may spend itself (0 = no app-level cap). Counted across all Lambdas.
+    app_rail_call_cap: int = 0
+    app_weather_call_cap: int = 0
     # A retry of "start tracking" whose first attempt is still running waits up to this long for it to finish.
     idempotency_wait_s: float = 25.0
 
@@ -114,4 +117,6 @@ class Settings:
             observation_max_age_min=int(get("FOG_OBSERVATION_MAX_AGE_MIN", "30")),
             future_tolerance_min=int(get("FOG_FUTURE_TOLERANCE_MIN", "5")),
             monitor_window_min=int(get("FOG_MONITOR_WINDOW_MIN", "60")),
+            app_rail_call_cap=int(get("FOG_APP_RAIL_CALL_CAP", "0")),
+            app_weather_call_cap=int(get("FOG_APP_WEATHER_CALL_CAP", "0")),
         )
