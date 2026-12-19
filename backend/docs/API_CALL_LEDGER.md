@@ -17,3 +17,11 @@ Provider counter (`x-ratelimit-remaining-month`, 500/month) is the cross-check.
 | 10 | 2026-12-19 16:21 | `trains/12419/live?date=2026-12-19` | yes | inventory expansion (completed run: delay peaked 49 min, recovered to +1 at NDLS) | `tests/fixtures/railradar_live_12419_completed_20261219.json` | 487 |
 
 **Used: 10 of 30. Remaining: 20.** No weather calls made.
+
+## OpenWeather calls (separate limit; owner approves each call)
+
+| # | Date (IST) | Request | Approved | Purpose | Saved as |
+|---|---|---|---|---|---|
+| W1 | 2026-12-19 16:40 | `weather?lat=28.6418&lon=77.22&units=metric` (NDLS) | yes (1 call) | confirm response format | `tests/fixtures/openweather_current_NDLS_20261219.json` |
+
+**Weather used: 1. Approved and still unspent: 0.**
