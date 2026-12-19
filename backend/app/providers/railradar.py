@@ -47,7 +47,7 @@ class RailRadarProvider:
         status_ttl_s: int = 300,
         parser: Parser | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
-        timeout_s: float = 15.0,
+        timeout_s: float = 8.0,  # two attempts must finish inside the cache lock (20 s) and the Lambda timeout (29 s)
     ):
         self.api_key = api_key
         self.fetcher = fetcher
@@ -93,6 +93,15 @@ class RailRadarProvider:
         except ValueError as exc:
             raise ProviderUnavailable("Railway provider returned invalid JSON.") from exc
 
+    def _ttl_for(self, raw: Any) -> int:
+        """A finished or cancelled run never changes, so it is kept much longer than a running one (every
+        refresh of it would otherwise spend a railway call)."""
+        try:
+            state = raw["data"]["status"]
+        except (KeyError, TypeError):
+            return self.status_ttl_s
+        return {"completed": 6 * 3600, "cancelled": 3600}.get(state, self.status_ttl_s)
+
     async def get_run_status(self, train_number: str, origin_date: date, replay: ReplayHint | None = None):
         if self.parser is None:
             raise MappingUnverified(
@@ -103,7 +112,7 @@ class RailRadarProvider:
         key = f"railradar:live:{train_number}:{day}"  # shared across all passengers of the same run
         result = await self.fetcher.get(
             key,
-            self.status_ttl_s,
+            self._ttl_for,
             lambda: self._request(f"trains/{train_number}/live?date={day}"),
             source="railradar",
             entity_id=f"{train_number}:{day}",

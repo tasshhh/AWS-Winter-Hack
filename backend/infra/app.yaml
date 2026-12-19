@@ -22,7 +22,7 @@ Parameters:
     Default: "rate(10 minutes)"
   MonitorState:
     Type: String
-    Default: ENABLED
+    Default: DISABLED
     AllowedValues: [ENABLED, DISABLED]
   ApiRatePerSecond:
     Type: Number
@@ -37,7 +37,7 @@ Parameters:
     Description: HARD cap on railway calls the app itself may spend in total (shared by all Lambdas). 0 disables the cap.
   AppWeatherCallCap:
     Type: Number
-    Default: 15
+    Default: 200
     MinValue: 0
     Description: HARD cap on OpenWeather calls the app itself may spend in total. 0 disables the cap.
   ModelPath:

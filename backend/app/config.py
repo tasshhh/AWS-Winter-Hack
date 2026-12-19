@@ -62,7 +62,7 @@ class Settings:
     app_rail_call_cap: int = 0
     app_weather_call_cap: int = 0
     # A retry of "start tracking" whose first attempt is still running waits up to this long for it to finish.
-    idempotency_wait_s: float = 25.0
+    idempotency_wait_s: float = 15.0
 
     def __post_init__(self):
         # Simulated probabilities exist only in fixture mode, whatever the flag says.

@@ -26,6 +26,16 @@ class ProviderUnavailable(AppError):
     code = "provider_unavailable"
 
 
+class RunNotAvailable(ProviderUnavailable):
+    """The provider answered, but this run is cancelled or has not started: a fact to tell the passenger, not an outage."""
+    code = "run_not_available"
+    status_code = 409
+
+    def __init__(self, message: str, *, reason: str):
+        super().__init__(message)
+        self.reason = reason  # "cancelled" | "not_started"
+
+
 class QuotaExhausted(ProviderUnavailable):
     code = "quota_exhausted"
 

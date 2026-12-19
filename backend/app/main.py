@@ -16,7 +16,7 @@ from pydantic import ValidationError
 from .adapters.frontend_v13 import FrontendTrip, to_prediction_request
 from .config import Settings
 from .deps import Services, build_services
-from .errors import AppError, InvalidRequest, ProviderUnavailable
+from .errors import AppError, InvalidRequest, ProviderUnavailable, RunNotAvailable
 from .schemas import (
     MonitoringOut, PredictionRequest, PredictionResponse, ScheduleOut, StationRef, StopOut, TrackingRequest,
     TrackingState, TrainListOut, TrainOut,
@@ -96,6 +96,10 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
     @app.exception_handler(AppError)
     async def app_error(_: Request, exc: AppError):
         message = exc.message
+        if isinstance(exc, RunNotAvailable):
+            # A fact about the train, not an outage: say so plainly.
+            return JSONResponse(status_code=409, content={"error": {
+                "code": "train_cancelled" if exc.reason == "cancelled" else "train_not_started", "message": message}})
         if isinstance(exc, ProviderUnavailable):
             # Passengers never see provider, quota or cache internals; the detail stays in the server log.
             log.warning("Provider error %s: %s", exc.code, exc.message)

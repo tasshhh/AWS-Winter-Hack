@@ -46,5 +46,6 @@ def monitoring_state(assessment: PredictionResponse, settings: Settings, now: dt
         return MonitoringOut(state="active", reason="journey_in_progress")
 
     if completed:
-        return MonitoringOut(state="final", reason="commitment_assessed" if kind == "personal" else "journey_completed")
+        settled = kind == "personal" and c.available and c.risk_level in SETTLED
+        return MonitoringOut(state="final", reason="commitment_assessed" if settled else "journey_completed")
     return MonitoringOut(state="active", reason="journey_in_progress")

@@ -73,6 +73,14 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
                             f"We do not provide predictions for {req.destination_station} on train {train.number}.", train)
     origin_date, boarding_date = resolve_dates(train, b_idx, req)
 
+    fixture_mode = settings.data_mode == "fixture"
+    if not fixture_mode:
+        today = services.clock().date()
+        if not (today - dt.timedelta(days=2) <= origin_date <= today + dt.timedelta(days=1)):
+            # Live data exists only for runs around today; anything else would waste a railway request.
+            return _unsupported(req, services, "date_out_of_range",
+                                "Live running information is only available for journeys from two days ago to tomorrow.", train)
+
     warnings: list[str] = []  # passenger-facing: data freshness, unavailable estimates and demo labels only
     diag: list[str] = []  # internal technical notes (methods, heuristics, model availability)
     fixture = settings.data_mode == "fixture"
@@ -196,6 +204,8 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
                 carry = delays[i][0]
             elif s.coverage == "terminal_carry_forward":
                 delays[i] = (carry, "terminal_carry_forward")
+        if method is None and delays:
+            method = next(iter(delays.values()))[1]
         for i, s in future:
             if i not in delays:
                 continue
@@ -245,7 +255,8 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
     # ---- weather
     weather_out = None
     if not completed:
-        codes = [train.stops[i].code for i in range(last_idx + 1, d_idx + 1)]
+        # Only the next stop and the destination: weather for every remaining stop would spend many calls per request.
+        codes = list(dict.fromkeys([train.stops[last_idx + 1].code, train.stops[d_idx].code]))
         try:
             w = await services.weather.get_weather(codes)
             weather_out = WeatherOut(
@@ -457,20 +468,25 @@ async def _assess_commitment(
         warnings.append("Miss probability is simulated demo data; not calibrated.")
     return out
 
+def _kind(alert: dict) -> Optional[str]:
+    """A stored percentage only ever exists in fixture mode, where it is a simulation; keep it labelled."""
+    return "demo_simulated" if alert.get("probability_percent") is not None else None
+
+
 def _alerts(req, services, assessed: CommitmentOut) -> AlertsOut:
     if assessed.risk_level == "unknown":
         # Nothing new to say, but the history already shown to the passenger must not vanish.
         recent = services.alerts.history(req.session_id) if req.session_id else []
         return AlertsOut(tracking_session=req.session_id, deduplicated=bool(req.session_id),
                          recent=[AlertOut(level=a["level"], probability_percent=a["probability_percent"],
-                                          probability_kind=None, message=a["message"], at=a["at"]) for a in recent])
+                                          probability_kind=_kind(a), message=a["message"], at=a["at"]) for a in recent])
     current = Notified(assessed.risk_level, assessed.miss_probability_percent, assessed.margin_minutes)
     now = services.clock()
     message = f"{LABEL.get(assessed.risk_level, assessed.risk_level.capitalize())}: {assessed.advice}"
 
     def out(a: dict) -> AlertOut:
         return AlertOut(level=a["level"], probability_percent=a["probability_percent"],
-                        probability_kind=assessed.probability_kind, message=a["message"], at=a["at"])
+                        probability_kind=_kind(a), message=a["message"], at=a["at"])
 
     if req.session_id:
         new, recent = services.alerts.evaluate(req.session_id, current, message, now)

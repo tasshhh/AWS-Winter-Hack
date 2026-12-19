@@ -198,8 +198,9 @@ class CappedQuota:
         if cap < 1:
             raise ValueError("cap must be at least 1")
         self.inner = inner
+        self.label = inner.scope or "railway"
         self.cap_tracker = QuotaTracker(cap, 0, "demo", None, clock, store=inner.store, reset_day=inner.reset_day,
-                                        scope="appcap")
+                                        scope=f"appcap:{inner.scope}" if inner.scope else "appcap")
         self.cap = cap
         self.store = inner.store
         self.shared = inner.shared
@@ -210,7 +211,7 @@ class CappedQuota:
             cap_period = self.cap_tracker.reserve()
         except QuotaExhausted:
             self.inner.release(inner_period)
-            raise QuotaExhausted(f"The app's railway call cap ({self.cap}) has been reached.") from None
+            raise QuotaExhausted(f"The app's {self.label} call cap ({self.cap}) has been reached.") from None
         return (inner_period, cap_period)
 
     def release(self, token) -> None:

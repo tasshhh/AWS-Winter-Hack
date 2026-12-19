@@ -121,6 +121,12 @@ async def _estimate(
         return out, [], diag
 
     now = services.clock()
+    if train is None or entered < now - dt.timedelta(hours=24):
+        # Only trains in the supported set are looked up live (their day offsets are known, and unknown
+        # numbers could drain the railway call budget); long-past departures are never looked up.
+        out.live_estimate_note = "Live information for this connecting train is not available; using the departure time you entered."
+        diag.append("Connecting train outside the supported set or long past: no live lookup.")
+        return out, [], diag
     window_start = entered - dt.timedelta(minutes=s.connection_window_min)
     if now < window_start:
         out.live_check = "not_yet_due"
