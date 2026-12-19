@@ -22,8 +22,10 @@ import {
   dateLabel,
 } from "./services/journey";
 import { CommitmentFields, CommitmentRisk } from "./components/Commitment";
-import { REFRESH_MS, validateCommitment, normalizeCommitment } from "./services/commitment";
+import { REFRESH_MS, validateCommitment, normalizeCommitment, updateTransferStations } from "./services/commitment";
 import { Film, Credits } from "./components/Film";
+import { BackendApp } from "./components/BackendJourney";
+import { configuration } from "./services/backend.js";
 import "./style.css";
 
 const label = (t) => t.id + " · " + t.name;
@@ -38,6 +40,8 @@ function JourneyForm({ submit }) {
     [error, E] = useState("");
   const [commitment, C] = useState({type:""});
   const list = match(train && query === label(train) ? "" : query);
+  const candidate = train || (query.trim() && list.length === 1 ? list[0] : null);
+  const destination = train ? train.stops[to === "" ? -1 : +to]?.code : candidate?.stops.at(-1)?.code;
   useEffect(() => {
     if (open)
       document
@@ -50,6 +54,7 @@ function JourneyForm({ submit }) {
     O(false);
     F("0");
     Z(String(t.stops.length - 1));
+    C(c => updateTransferStations(c, destination, t.stops.at(-1)?.code));
     E("");
   }
   function keys(e) {
@@ -81,6 +86,8 @@ function JourneyForm({ submit }) {
           disabled={!train}
           value={start ? from : to}
           onChange={(e) => {
+            const nextTo = start ? (+to <= +e.target.value ? "" : to) : e.target.value;
+            C(c => updateTransferStations(c, destination, train.stops[nextTo === "" ? -1 : +nextTo]?.code));
             if (start) {
               F(e.target.value);
               if (+to <= +e.target.value) Z("");
@@ -153,7 +160,8 @@ function JourneyForm({ submit }) {
             onChange={(e) => {
               Q(e.target.value);
               const q = e.target.value.trim().toLowerCase();
-              const exact = match(q).filter(
+              const matches = match(q);
+              const exact = matches.filter(
                 (t) =>
                   t.id === q ||
                   t.name.toLowerCase() === q ||
@@ -161,6 +169,8 @@ function JourneyForm({ submit }) {
               );
               const selected = exact.length === 1 ? exact[0] : null;
               T(selected);
+              const nextCandidate = selected || (q && matches.length === 1 ? matches[0] : null);
+              C(c => updateTransferStations(c, destination, nextCandidate?.stops.at(-1)?.code));
               F(selected ? "0" : "");
               Z(selected ? String(selected.stops.length - 1) : "");
               P(0);
@@ -211,7 +221,7 @@ function JourneyForm({ submit }) {
         {station(false)}
       </div>
       <CommitmentFields value={commitment} change={C} date={date}
-        destination={train?.stops[+to]?.code} />
+        destination={destination} />
       <button type="submit" className="primary journey-submit">
         Predict arrival <ArrowRight />
       </button>
@@ -263,7 +273,7 @@ function Results({ data, date }) {
       </div>
       <div className="stats">
         <section>
-          <h2>Predicted arrival</h2>
+          <h2>{data.completed ? "Simulated arrival" : "Predicted arrival"}</h2>
           <strong>{clock(predicted)}</strong>
           <p className={delay ? "late" : "mint"}>
             Last reported at {last.name} ·{" "}
@@ -303,12 +313,21 @@ function App() {
     [search, S] = useState(!trip),
     [now, N] = useState(Date.now),
     [flash, A] = useState(false),
-    [persist, V] = useState(true);
+    [persist, V] = useState(true),
+    [replacement, setReplacement] = useState(null);
   const reduced = useReducedMotion();
   const data = readJourney(trip, now);
   const result = !search && !!data;
+  function begin(j) {
+    V(save(j));
+    N(Date.now());
+    set(j);
+    S(false);
+    A(!reduced);
+    setReplacement(null);
+  }
   useEffect(() => {
-    if (!trip) return;
+    if (!trip || trip.stoppedAt || data?.completed) return;
     function refresh() {
       N(Date.now());
     }
@@ -316,7 +335,7 @@ function App() {
     return () => {
       clearInterval(timer);
     };
-  }, [trip]);
+  }, [trip, data?.completed]);
   useEffect(() => {
     if (!flash) return;
     const skip = () => A(false);
@@ -358,6 +377,18 @@ function App() {
           )
         )}
       </header>
+      {trip && data && <div className="tracking-bar">
+        <span>{data.completed ? "Simulation complete · Final result retained" : trip.stoppedAt ? "Demo tracking stopped" : "Standalone demo · Simulated journey"}</span>
+        {!data.completed && !trip.stoppedAt && <button onClick={() => {
+          const stopped = { ...trip, stoppedAt: Date.now() };
+          V(save(stopped)); set(stopped); N(stopped.stoppedAt);
+        }}>Stop tracking</button>}
+      </div>}
+      {replacement && <div className="replacement journey-notice" role="alert">
+        <p>Replace the current simulated journey?</p>
+        <button onClick={() => begin(replacement)}>Replace demo journey</button>
+        <button onClick={() => setReplacement(null)}>Keep current journey</button>
+      </div>}
       <main className={result ? "results" : "home"}>
         {result ? (
           <>
@@ -371,11 +402,8 @@ function App() {
             <Film />
             <JourneyForm
               submit={(j) => {
-                V(save(j));
-                N(Date.now());
-                set(j);
-                S(false);
-                A(!reduced);
+                if (data && !data.completed && !trip.stoppedAt) setReplacement(j);
+                else begin(j);
               }}
             />
           </>
@@ -400,5 +428,8 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+const config = configuration(import.meta.env);
+createRoot(document.getElementById("root")).render(config.mode === "backend" ? <BackendApp config={config} /> :
+  config.mode === "standalone" ? <App /> :
+    <div className="risk-panel" role="alert">Journey configuration is invalid. Check the frontend configuration before continuing.</div>);
 

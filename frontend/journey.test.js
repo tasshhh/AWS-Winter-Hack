@@ -13,9 +13,14 @@ test("three distinct estimates", () => {
     "3:35 PM",
   ]);
 });
-test("journey survives schedule and ends on simulated observation", () => {
+test("journey survives schedule and retains its final simulated observation", () => {
   assert.ok(readJourney(j, 1000 + 200 * 60000));
-  assert.equal(readJourney(j, 1000 + 214 * 60000), null);
+  const final = readJourney(j, 1000 + 214 * 60000);
+  assert.equal(final.completed, true);
+  assert.equal(final.last.code, final.dest.code);
+  assert.equal(final.predicted, final.scheduled + final.delay);
+  assert.deepEqual(readJourney(j, 1000 + 9999 * 60000), final);
+  assert.equal(readJourney({ ...j, stoppedAt: j.start }, 1000 + 9999 * 60000).completed, false);
 });
 test("overnight arrival relative to boarding day", () => {
   const late = { ...j, id: "12230", to: 4 };
