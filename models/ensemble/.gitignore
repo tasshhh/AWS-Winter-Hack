@@ -1,0 +1,27 @@
+# Ensemble local outputs and packaged return bundles
+/local/
+*.zip
+
+# Python bytecode and caches
+__pycache__/
+*.py[codz]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local data and temporary staging files
+*.parquet
+*.duckdb*
+*.log
+*.tmp
+*.bak
+.staging_*
+
+# Environments and OS clutter
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
