@@ -5,6 +5,47 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 DATA_MODES = ("fixture", "live_baseline", "live_ml")
+DEFAULT_ALLOWED_TRAIN_RANGES_STR = "11000-15999,19000-22999,54000-55999,64000-64999"
+
+
+def parse_train_ranges(raw: str) -> tuple[tuple[int, int], ...]:
+    """Parse comma-separated 5-digit inclusive train-number ranges like '11000-15999,19000-22999'."""
+    text = (raw or "").strip()
+    if not text:
+        return ()
+    ranges: list[tuple[int, int]] = []
+    for part in text.split(","):
+        token = part.strip()
+        if not token:
+            continue
+        if "-" in token:
+            lo_s, sep, hi_s = token.partition("-")
+            if not sep or "-" in hi_s:
+                raise ValueError(f"Invalid train range {token!r}; expected 'start-end'.")
+            lo_s, hi_s = lo_s.strip(), hi_s.strip()
+        else:
+            lo_s = hi_s = token
+        if not (lo_s.isdigit() and hi_s.isdigit() and len(lo_s) == 5 and len(hi_s) == 5):
+            raise ValueError(f"Invalid train range {token!r}; endpoints must be 5-digit numbers.")
+        lo, hi = int(lo_s), int(hi_s)
+        if lo > hi:
+            raise ValueError(f"Invalid train range {token!r}; start must be <= end.")
+        ranges.append((lo, hi))
+    return tuple(ranges)
+
+
+DEFAULT_ALLOWED_TRAIN_RANGES = parse_train_ranges(DEFAULT_ALLOWED_TRAIN_RANGES_STR)
+
+
+def is_train_in_allowed_ranges(train_number: str, ranges: tuple[tuple[int, int], ...]) -> bool:
+    if not (isinstance(train_number, str) and len(train_number) == 5 and train_number.isdigit()):
+        return False
+    n = int(train_number)
+    return any(lo <= n <= hi for lo, hi in ranges)
+
+
+def format_train_ranges(ranges: tuple[tuple[int, int], ...]) -> str:
+    return ", ".join(f"{lo:05d}-{hi:05d}" for lo, hi in ranges)
 
 
 def _load_env_file(path: Path) -> dict[str, str]:
@@ -44,6 +85,8 @@ class Settings:
     cache_dir: str = ".cache"
     status_ttl_s: int = 300
     schedule_ttl_s: int = 86400
+    negative_lookup_ttl_s: int = 3600  # negative cache (1 h) for not-found / cancelled / no-route lookups
+    allowed_train_ranges: tuple[tuple[int, int], ...] = DEFAULT_ALLOWED_TRAIN_RANGES
     connection_window_min: int = 180  # live-monitor a connecting train only this long before departure
     alert_margin_step_min: float = 15.0  # heuristic-only dedup: re-alert on this margin change
     # Storage: "memory" (local development) or "dynamodb" (AWS). The table must already exist.
@@ -67,6 +110,7 @@ class Settings:
     # a slow weather or connecting-train lookup can never cost the passenger an otherwise valid railway prediction.
     request_budget_s: float = 24.0
     primary_budget_s: float = 18.0
+    lookup_budget_s: float = 15.0
     weather_budget_s: float = 4.0
     connection_budget_s: float = 8.0
 
@@ -117,6 +161,11 @@ class Settings:
             provisional_sigma_min=float(get("FOG_PROVISIONAL_SIGMA_MIN", "30")),
             demo_probabilities=demo,
             cache_dir=get("FOG_CACHE_DIR", ".cache"),
+            schedule_ttl_s=int(get("FOG_SCHEDULE_TTL_S", "86400")),
+            negative_lookup_ttl_s=int(get("FOG_NEGATIVE_LOOKUP_TTL_S", "3600")),
+            allowed_train_ranges=parse_train_ranges(
+                get("FOG_ALLOWED_TRAIN_RANGES", DEFAULT_ALLOWED_TRAIN_RANGES_STR)
+            ),
             connection_window_min=int(get("FOG_CONNECTION_WINDOW_MIN", "180")),
             alert_margin_step_min=float(get("FOG_ALERT_MARGIN_STEP_MIN", "15")),
             dwell_approximation_validated=get("FOG_DWELL_APPROX_VALIDATED").lower() in ("1", "true", "yes"),
@@ -125,6 +174,7 @@ class Settings:
             monitor_window_min=int(get("FOG_MONITOR_WINDOW_MIN", "60")),
             request_budget_s=float(get("FOG_REQUEST_BUDGET_S", "24")),
             primary_budget_s=float(get("FOG_PRIMARY_BUDGET_S", "18")),
+            lookup_budget_s=float(get("FOG_LOOKUP_BUDGET_S", "15")),
             weather_budget_s=float(get("FOG_WEATHER_BUDGET_S", "4")),
             connection_budget_s=float(get("FOG_CONNECTION_BUDGET_S", "8")),
             app_rail_call_cap=int(get("FOG_APP_RAIL_CALL_CAP", "0")),

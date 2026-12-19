@@ -10,11 +10,13 @@ from . import budget
 
 from .connection_estimator import estimate_departure
 from .deps import Services
+from .discovery import resolve_known_train
 from .engine import BaselineEngine, PredictionContext
 from .errors import AppError, ModelUnavailable, ProviderUnavailable
+from .features import load_model_metadata
 from .freshness import check_observation
 from .providers.base import Provenance, ReplayHint
-from .registry import Train
+from .registry import Stop, Train
 from .risk import Notified, POLICY, level_for_margin, margin_cutoffs, miss_probability_pct
 from .schemas import (
     AlertOut, AlertsOut, CommitmentOut, ConnectionOut, CurrentStatus, DebugInfo, DestinationOut,
@@ -26,9 +28,49 @@ from .timeutil import ist_datetime, ist_from_parts, minutes_between, to_ist
 
 log = logging.getLogger("fogmode.service")
 
+# Validated zone scope for H4 generalization on unverified/newly typed trains (owner + model team decision,
+# 19 Dec 23:57 IST). Confirmed against app/data/model_metadata.json station_zones (LJN is NER -> excluded).
+H4_VALIDATED_ZONES: frozenset[str] = frozenset({"NR", "NCR"})
 
-def _ref(services: Services, code: str) -> StationRef:
-    return StationRef(code=code, name=services.registry.station_name(code) or code)
+
+def _ref(services: Services, code: str, train: Train | None = None) -> StationRef:
+    name = services.registry.station_name(code)
+    if name is None and train is not None:
+        stop = next((s for s in train.stops if s.code == code), None)
+        if stop is not None:
+            name = stop.name
+    return StationRef(code=code, name=name or code)
+
+
+def _h4_pair_eligible(train: Train, last_idx: int, stop_idx: int, stop: Stop) -> bool:
+    """Decide whether H4 may predict `(train.stops[last_idx] -> stop)`.
+
+    1. First choice (for known inventory trains with `ml_pairs.json`): verified pair in `ml_pairs.json`
+       when `stop.coverage == "ml"`.
+    2. Scoped generalization (for newly typed trains and unverified pairs inside NR/NCR): allowed only when
+       ALL hold:
+         - stop is not terminal (`stop.coverage != "terminal_carry_forward"`, `stop_idx < len(stops) - 1`)
+           and is eligible (`stop.coverage in ("ml", "baseline_only")`),
+         - current stop is not the origin (`last_idx > 0`),
+         - the train exists in `model_metadata.json` with a canonical train type,
+         - both current and destination stations have zones in `model_metadata.json` inside `{"NR", "NCR"}`.
+    Everything else receives the labelled carry-forward baseline.
+    """
+    if stop.coverage == "ml" and train.pair_supported(train.stops[last_idx].code, stop.code):
+        return True
+    if stop.coverage not in ("ml", "baseline_only"):
+        return False
+    if last_idx <= 0 or stop_idx >= len(train.stops) - 1:
+        return False
+    try:
+        metadata = load_model_metadata()
+    except Exception:  # noqa: BLE001 - fail closed to baseline
+        return False
+    if metadata.train_type_for(train.number) is None:
+        return False
+    curr_zone = metadata.zone_for(train.stops[last_idx].code)
+    dest_zone = metadata.zone_for(stop.code)
+    return curr_zone in H4_VALIDATED_ZONES and dest_zone in H4_VALIDATED_ZONES
 
 
 def _source(p: Provenance, run=None, age: Optional[float] = None) -> SourceInfo:
@@ -61,8 +103,8 @@ def resolve_dates(train: Train, boarding_idx: int, req) -> tuple[dt.date, dt.dat
 
 
 async def predict_journey(req: PredictionRequest, services: Services) -> PredictionResponse:
-    reg, settings = services.registry, services.settings
-    train = reg.get(req.train_number)
+    settings = services.settings
+    train = await resolve_known_train(req.train_number, services, allow_stale=True)
     if train is None:
         return _unsupported(req, services, "unsupported_train",
                             f"Train {req.train_number} is not in the supported set.")
@@ -165,10 +207,11 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
 
     if not completed:
         future = [(i, train.stops[i]) for i in range(last_idx + 1, d_idx + 1)]
-        # The model may only predict (current station -> stop) pairs verified in the V2.2 coverage review.
-        # Every other stop that allows a prediction gets the labelled carry-forward baseline.
-        ml_stops = tuple((i, s) for i, s in future
-                         if s.coverage == "ml" and train.pair_supported(run.last_station_code, s.code))
+        # First choice: verified (current station -> stop) pairs in ml_pairs.json.
+        # Scoped extension for newly typed / unverified trains: only inside NR/NCR with a known canonical
+        # train type in model_metadata.json, excluding origin triggers and terminal stops.
+        # Every other eligible stop gets the labelled carry-forward baseline.
+        ml_stops = tuple((i, s) for i, s in future if _h4_pair_eligible(train, last_idx, i, s))
         base_stops = tuple((i, s) for i, s in future
                            if s.coverage in ("ml", "baseline_only") and (i, s) not in ml_stops)
         delays: dict[int, tuple[float, str]] = {}
@@ -227,7 +270,7 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
             arrival = sched + dt.timedelta(minutes=d)
             overdue = arrival < ref_now  # a predicted time that has already passed is not an upcoming ETA
             predictions.append(StopPredictionOut(
-                station=_ref(services, s.code), scheduled_arrival=sched,
+                station=_ref(services, s.code, train), scheduled_arrival=sched,
                 predicted_arrival=None if overdue else arrival,
                 predicted_delay_minutes=None if overdue else round(d, 1),
                 state="overdue" if overdue else "upcoming", basis=basis,
@@ -236,7 +279,7 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
             unavailable = "No prediction is available for this destination (outside supported coverage)."
 
     # ---- destination block
-    dest = DestinationOut(station=_ref(services, dest_stop.code), scheduled_arrival=scheduled_dest)
+    dest = DestinationOut(station=_ref(services, dest_stop.code, train), scheduled_arrival=scheduled_dest)
     dh = halts.get(dest_stop.code)
     if dh is not None and dh.provenance == "predicted" and dh.arr is not None and dh.arr >= ref_now and not completed:
         dest.provider_estimated_arrival = dh.arr
@@ -276,7 +319,7 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
             weather_out = WeatherOut(
                 source=_source(w.provenance),
                 points=[
-                    WeatherPointOut(station=_ref(services, p.station_code), sky=p.sky,
+                    WeatherPointOut(station=_ref(services, p.station_code, train), sky=p.sky,
                                     temperature_c=p.temperature_c, visibility_m=p.visibility_m)
                     for p in w.value
                 ],
@@ -314,14 +357,14 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
         journey_id=f"{train.number}-{origin_date.isoformat()}",
         origin_date=origin_date,
         boarding_date=boarding_date,
-        boarding_station=_ref(services, req.boarding_station),
-        destination_station=_ref(services, req.destination_station),
+        boarding_station=_ref(services, req.boarding_station, train),
+        destination_station=_ref(services, req.destination_station, train),
         generated_at=services.clock(),
         prediction_as_of=run.as_of,
         data_mode=settings.data_mode,
         journey_status="completed" if completed else "in_progress",
         current=CurrentStatus(
-            last_station=_ref(services, run.last_station_code),
+            last_station=_ref(services, run.last_station_code, train),
             last_reported_at=run.last_reported_at,
             delay_minutes=run.delay_min,
             arrival_delay_minutes=run.arrival_delay_min,
@@ -400,7 +443,14 @@ async def _assess_commitment(
 
     connection, dep = None, None
     if c.type == "connection":
+        conn_train_obj = await resolve_known_train(c.connecting_train, services, allow_stale=True)
         code = services.registry.resolve_station(c.connecting_station)
+        if code is None and conn_train_obj is not None:
+            t_text = c.connecting_station.strip()
+            if conn_train_obj.index_of(t_text.upper()) is not None:
+                code = t_text.upper()
+            else:
+                code = next((st.code for st in conn_train_obj.stops if st.name.lower() == t_text.lower()), None)
         sched = services.connections.lookup(c.connecting_train, code, c.date) if code else None
         dep, dep_warnings, dep_diag = await estimate_departure(
             services, c.connecting_train, c.connecting_station, entered)
@@ -410,7 +460,7 @@ async def _assess_commitment(
             dep.scheduled, dep.scheduled_source, dep.scheduled_verified = sched.at, sched.source, True
         connection = ConnectionOut(
             train_number=c.connecting_train,
-            boarding_station=_ref(services, code) if code else None,
+            boarding_station=_ref(services, code, conn_train_obj) if code else None,
             boarding_station_text=c.connecting_station.strip(),
             departure=dep,
         )

@@ -443,4 +443,18 @@ the live timetable), so a valid-looking index can never resolve to a different s
 - **New error codes**: `409 train_cancelled` and `409 train_not_started` (the railway says so; show the message as it is, it is not an outage), `503 provider_rate_limited` (try again later), `409 idempotency_key_conflict`, `409 request_in_progress`, `409 tracking_stopped`, `503 quota_exhausted` (shown to the passenger as the generic 'temporarily unavailable').
 - **unsupported_reason.code = date_out_of_range** (live modes only): live data exists for journeys from two days ago to tomorrow.
 - **monitoring.reason**: `journey_completed` is also used when a personal commitment could not be assessed because the railway never reported the arrival; `commitment_assessed` means the outcome is settled.
-- A connecting train that is not in the supported set is never looked up live; the passenger-entered departure time is used.
+- A connecting train that is not in the supported set (static inventory or already-cached discovered trains) is never looked up live; the passenger-entered departure time is used.
+
+## Addendum 2: any-train lookup (`POST /api/v1/trains/lookup`)
+
+Passengers can type a 5-digit train number outside the 8-train dropdown. Because discovering a new train spends **1 railway call** against the app cap (70 at next deploy), discovery is triggered **only** by an explicit `POST` action:
+
+- **`POST /api/v1/trains/lookup`** with `{"train_number": "12309"}` (optional `"date": "YYYY-MM-DD"`, IST origin date, defaults to today IST).
+  - Returns the same `ScheduleOut` shape (`{train, stops[], warnings[]}`) as `GET /api/v1/trains/{train_number}`.
+  - Static inventory trains (the 8 recorded trains, or 7 demo trains in fixture mode) return immediately with **0 provider calls**, even if outside the configured ranges.
+  - Typed numbers in live modes must fall inside the approved ranges (`11000-15999`, `19000-22999`, `54000-55999`, `64000-64999`, configurable via `FOG_ALLOWED_TRAIN_RANGES`). Numbers outside those ranges are rejected with `404 unsupported_train` **before** any provider call.
+  - Discovered schedules are cached for 24 h (shared across all users/Lambdas), and the underlying live response is cached in the shared 5-min live cache so an immediate `POST /api/v1/tracking` or `POST /api/v1/predictions` for the same date reuses it with **0 extra railway calls**.
+  - Out-of-window dates (outside today-2d..tomorrow IST) return `400 date_out_of_range` before any provider call (dates outside `2020-01-01..2100-12-31` return `422 invalid_request`).
+  - Strictly **1 railway call** per lookup (no silent retry on another date). Negative results (provider 404 -> `404 unsupported_train`, cancelled with no route -> `409 train_cancelled`, valid response with no usable route -> `404 unsupported_train`) are cached per `(train_number, date)` for 1 h. Transient 5xx / 429 / timeouts / malformed upstream responses return `503` and are not negative-cached.
+- **`GET /api/v1/trains/{train_number}`** stays strictly **read-only**: it serves static inventory trains plus any already-cached discovered train, and never spends a railway call.
+- **Model eligibility on newly typed trains**: in `live_ml` mode, the H4 historical model is used only when the train is in `model_metadata.json` with a canonical type, both the current and destination stations are in the validated Northern / North Central Railway scope (`NR` / `NCR`; e.g. `LJN` is `NER` and stays excluded), and neither stop is the origin or terminal. Every other stop receives the labelled carry-forward estimate. No confidence label is exposed in the API or UI.

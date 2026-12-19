@@ -15,11 +15,12 @@ from typing import Any, Callable
 import httpx
 
 from ..cache import CachedFetcher
-from ..errors import MappingUnverified, ProviderRateLimited, ProviderUnavailable
+from ..errors import MappingUnverified, ProviderNotFound, ProviderRateLimited, ProviderUnavailable
 from ..quota import QuotaTracker
 from .base import Provenance, ReplayHint, RunStatus, Sourced
 
 BASE_URL = "https://api.railradar.in/v1/"
+NOT_FOUND_SENTINEL_KEY = "_fog_not_found"
 
 Parser = Callable[[Any, str, date], RunStatus]
 
@@ -85,7 +86,10 @@ class RailRadarProvider:
         if response.status_code in (401, 403):
             raise ProviderUnavailable("Railway provider rejected the credentials.")
         if response.status_code == 404:
-            raise ProviderUnavailable("Train or run not found at the provider.")
+            # Return a cacheable sentinel so CachedFetcher writes it atomically inside the fetch lock:
+            # concurrent Lambdas immediately see the same 404 result (no 503 race) and stale live data
+            # is never served to mask a 404.
+            return {NOT_FOUND_SENTINEL_KEY: True}
         if response.status_code != 200:
             raise ProviderUnavailable(f"Railway provider returned HTTP {response.status_code}.")
         try:
@@ -94,13 +98,27 @@ class RailRadarProvider:
             raise ProviderUnavailable("Railway provider returned invalid JSON.") from exc
 
     def _ttl_for(self, raw: Any) -> int:
-        """A finished or cancelled run never changes, so it is kept much longer than a running one (every
-        refresh of it would otherwise spend a railway call)."""
+        """A finished, cancelled, or not-found run never changes rapidly, so it is kept longer than a
+        running one (every refresh of it would otherwise spend a railway call)."""
+        if isinstance(raw, dict) and raw.get(NOT_FOUND_SENTINEL_KEY):
+            return 3600
         try:
             state = raw["data"]["status"]
         except (KeyError, TypeError):
             return self.status_ttl_s
         return {"completed": 6 * 3600, "cancelled": 3600}.get(state, self.status_ttl_s)
+
+    async def get_raw_live(self, train_number: str, origin_date: date):
+        """Fetch (or read from the shared live cache) the raw RailRadar `trains/{no}/live` response."""
+        day = origin_date.isoformat()
+        key = f"railradar:live:{train_number}:{day}"  # shared across all passengers of the same run
+        return await self.fetcher.get(
+            key,
+            self._ttl_for,
+            lambda: self._request(f"trains/{train_number}/live?date={day}"),
+            source="railradar",
+            entity_id=f"{train_number}:{day}",
+        )
 
     async def get_run_status(self, train_number: str, origin_date: date, replay: ReplayHint | None = None):
         if self.parser is None:
@@ -108,15 +126,11 @@ class RailRadarProvider:
                 "Live railway response mapping is not verified yet (no recorded provider fixture). "
                 "No request was made."
             )
-        day = origin_date.isoformat()
-        key = f"railradar:live:{train_number}:{day}"  # shared across all passengers of the same run
-        result = await self.fetcher.get(
-            key,
-            self._ttl_for,
-            lambda: self._request(f"trains/{train_number}/live?date={day}"),
-            source="railradar",
-            entity_id=f"{train_number}:{day}",
-        )
+        result = await self.get_raw_live(train_number, origin_date)
+        if isinstance(result.value, dict) and result.value.get(NOT_FOUND_SENTINEL_KEY):
+            if result.freshness == "stale":
+                raise ProviderUnavailable("Railway provider temporarily unavailable.")
+            raise ProviderNotFound("Train or run not found at the provider.")
         status = self.parser(result.value, train_number, origin_date)
         return Sourced(
             status,

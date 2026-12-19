@@ -32,7 +32,7 @@ Parameters:
     Default: 20
   AppRailCallCap:
     Type: Number
-    Default: 50
+    Default: 70
     MinValue: 0
     Description: HARD cap on railway calls the app itself may spend in total (shared by all Lambdas). 0 disables the cap.
   AppWeatherCallCap:

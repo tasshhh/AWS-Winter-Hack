@@ -84,6 +84,48 @@ class Train:
         """Days after the origin date on which passengers board at stop `index` (overnight trains)."""
         return self.stops[index].boarding_min // 1440
 
+    def to_cache_dict(self) -> dict:
+        """Serialize a dynamic/discovered Train to plain JSON-compatible primitives for cache storage."""
+        return {
+            "number": self.number,
+            "name": self.name,
+            "source": self.schedule_source,
+            "verified_current_timetable": self.verified_current_timetable,
+            "stops": [
+                {
+                    "code": s.code,
+                    "name": s.name,
+                    "sched_min": s.sched_min,
+                    "dep_min": s.dep_min,
+                    "coverage": s.coverage,
+                }
+                for s in self.stops
+            ],
+        }
+
+    @classmethod
+    def from_cache_dict(cls, raw: dict) -> "Train":
+        """Reconstruct and validate a cached dynamic Train."""
+        number = str(raw["number"]).strip()
+        name = str(raw.get("name") or number).strip() or number
+        source = str(raw.get("source") or "railradar_live_discovered")
+        verified = bool(raw.get("verified_current_timetable", False))
+        stops: list[Stop] = []
+        for item in raw["stops"]:
+            cov = str(item["coverage"])
+            if cov not in COVERAGE:
+                raise ValueError(f"Train {number} stop {item.get('code')}: unknown coverage {cov!r}")
+            dep = item.get("dep_min")
+            stops.append(Stop(
+                code=str(item["code"]).strip().upper(),
+                name=str(item.get("name") or item["code"]).strip(),
+                sched_min=int(item["sched_min"]),
+                coverage=cov,
+                dep_min=None if dep is None else int(dep),
+            ))
+        _validate_stops(number, stops)
+        return cls(number, name, tuple(stops), 0, verified, source, None)
+
 
 def _train(number, name, codes, times, delay):
     codes = codes.split()

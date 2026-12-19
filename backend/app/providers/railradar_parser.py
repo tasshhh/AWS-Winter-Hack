@@ -13,8 +13,10 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any
 
-from ..errors import ProviderUnavailable, RunNotAvailable
-from ..timeutil import to_ist
+from ..errors import NoRouteAvailable, ProviderUnavailable, RunNotAvailable
+from ..registry import Stop, Train, _validate_stops
+from ..schemas import STATION_RE
+from ..timeutil import ist_datetime, to_ist
 from .base import HaltInfo, RunStatus
 
 
@@ -68,6 +70,88 @@ def parse_live_status(raw: Any, train_number: str, origin_date: dt.date) -> RunS
             arrival_delay_min=_num(stop.get("delayArrival")),
             departure_delay_min=_num(stop.get("delayDeparture")),
             delay_basis="departure" if departed else "arrival",
+        )
+    except ProviderUnavailable:
+        raise
+    except (KeyError, TypeError, ValueError, AttributeError) as exc:
+        raise ProviderUnavailable("Railway provider response did not match the expected format.") from exc
+
+
+def parse_train_schedule(
+    raw: Any,
+    train_number: str,
+    origin_date: dt.date,
+    *,
+    source: str = "railradar_live_discovered",
+) -> Train:
+    """Build a dynamic, validated `Train` from a RailRadar `trains/{no}/live?date=` payload.
+
+    Works for running, completed, and not-started runs (all include the full passenger halt list with
+    scheduled times). Cancelled runs (empty route) raise `RunNotAvailable(reason="cancelled")`.
+    """
+    try:
+        data = raw["data"]
+        if not raw.get("success") or str(data["trainNumber"]) != train_number:
+            raise KeyError("train")
+        if data.get("startDate") != origin_date.isoformat():
+            raise KeyError("date")
+        kinds = {str(e.get("type", "")).upper() for e in (data.get("exceptions") or []) if isinstance(e, dict)}
+        if data.get("status") == "cancelled" or "CANCELLED" in kinds:
+            raise RunNotAvailable(
+                f"Train {train_number} is cancelled on {origin_date.isoformat()}.", reason="cancelled"
+            )
+        route = data.get("route")
+        if route is None:
+            route = []
+        if not isinstance(route, list):
+            raise KeyError("route")
+        halts_raw = sorted(
+            (s for s in route if isinstance(s, dict) and s.get("isHalt") is True),
+            key=lambda s: s["sequence"],
+        )
+        if len(halts_raw) < 2:
+            raise NoRouteAvailable("Railway provider returned no usable stop schedule for this train.")
+        midnight = ist_datetime(origin_date)
+
+        def _mins(ts_str: str | None) -> int | None:
+            ts = _ts(ts_str)
+            if ts is None:
+                return None
+            return int(round((ts - midnight).total_seconds() / 60.0))
+
+        stops: list[Stop] = []
+        for i, s in enumerate(halts_raw):
+            last = i == len(halts_raw) - 1
+            raw_code = s.get("stationCode")
+            if not isinstance(raw_code, str):
+                raise KeyError("stationCode")
+            code = raw_code.strip().upper()
+            if not STATION_RE.match(code):
+                raise ValueError(f"Invalid station code {raw_code!r}")
+            name = str(s.get("stationName") or code).strip() or code
+            arr_min = _mins(s.get("scheduledArrival"))
+            dep_min = _mins(s.get("scheduledDeparture"))
+            first = arr_min if arr_min is not None else dep_min
+            if first is None:
+                raise KeyError(f"schedule:{code}")
+            stops.append(Stop(
+                code=code,
+                name=name,
+                sched_min=first,
+                coverage="terminal_carry_forward" if last else "baseline_only",
+                dep_min=None if last else dep_min,
+            ))
+        _validate_stops(train_number, stops)
+        train_info = data.get("train") if isinstance(data.get("train"), dict) else {}
+        train_name = str(data.get("trainName") or train_info.get("name") or train_number).strip() or train_number
+        return Train(
+            number=train_number,
+            name=train_name,
+            stops=tuple(stops),
+            fixture_delay_min=0,
+            verified_current_timetable=False,
+            schedule_source=source,
+            ml_pairs=None,
         )
     except ProviderUnavailable:
         raise

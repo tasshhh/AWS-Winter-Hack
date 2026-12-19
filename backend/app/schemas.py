@@ -110,6 +110,22 @@ class TrackingRequest(JourneyFields):
     """Create a tracking session. The server generates the session id."""
 
 
+class TrainLookupRequest(StrictModel):
+    """Explicitly look up a 5-digit train number to load its passenger halts and schedule."""
+    train_number: str
+    date: Optional[dt.date] = None  # IST origin date to query; defaults to today IST
+
+    _date = field_validator("date")(lambda cls, v: _check_date(v))
+
+    @field_validator("train_number")
+    @classmethod
+    def _train(cls, v: str) -> str:
+        v = v.strip()
+        if not TRAIN_RE.match(v):
+            raise ValueError("Train number must be five digits.")
+        return v
+
+
 # ---------------------------------------------------------------- responses
 class SourceInfo(BaseModel):
     mode: str  # "fixture" | "live"
