@@ -1,0 +1,44 @@
+{
+  "elapsed_sec": 56.71,
+  "forecast_model": "icon_global",
+  "splits": {
+    "train": {
+      "n_files": 40,
+      "n_rows": 3108366,
+      "n_curr_ok": 3107572,
+      "n_trend_ok": 3107572,
+      "n_dest_now_ok": 3108366,
+      "n_dest_eta_ok": 3108366,
+      "n_eta_k1": 3069183,
+      "n_eta_k2": 39183,
+      "n_eta_knull": 0,
+      "min_curr_margin_h": 24.000001907348633,
+      "min_dest_now_margin_h": 24.000001907348633,
+      "min_dest_eta_margin_h": 6.000125408172607,
+      "max_eta_horizon_h": 30.965946197509766,
+      "curr_coverage_pct": 99.9745,
+      "trend_coverage_pct": 99.9745,
+      "dest_now_coverage_pct": 100.0,
+      "dest_eta_coverage_pct": 100.0
+    },
+    "validation": {
+      "n_files": 39,
+      "n_rows": 1518787,
+      "n_curr_ok": 1517933,
+      "n_trend_ok": 1517933,
+      "n_dest_now_ok": 1518787,
+      "n_dest_eta_ok": 1518787,
+      "n_eta_k1": 1500197,
+      "n_eta_k2": 18590,
+      "n_eta_knull": 0,
+      "min_curr_margin_h": 24.0,
+      "min_dest_now_margin_h": 24.0,
+      "min_dest_eta_margin_h": 6.000482082366943,
+      "max_eta_horizon_h": 31.154069900512695,
+      "curr_coverage_pct": 99.9438,
+      "trend_coverage_pct": 99.9438,
+      "dest_now_coverage_pct": 100.0,
+      "dest_eta_coverage_pct": 100.0
+    }
+  }
+}

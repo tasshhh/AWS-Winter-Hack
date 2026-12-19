@@ -1,0 +1,573 @@
+{
+  "forbidden_output_check": {
+    "passed": true,
+    "forbidden_paths_found": 0
+  },
+  "cache_integrity": {
+    "passed": true,
+    "verified_batches": 92,
+    "raw_cache_bytes": 61541451
+  },
+  "id_and_schema_integrity": {
+    "splits": {
+      "train": {
+        "expected_rows": 3108366,
+        "n_partitions": 40,
+        "tables": {
+          "forecast_features": {
+            "rows": 3108366,
+            "unique_sample_ids": 3108366,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 39
+          },
+          "route_features": {
+            "rows": 3108366,
+            "unique_sample_ids": 3108366,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 19
+          },
+          "metar_delta_0m": {
+            "rows": 3108366,
+            "unique_sample_ids": 3108366,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 19
+          },
+          "metar_delta_30m": {
+            "rows": 3108366,
+            "unique_sample_ids": 3108366,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 19
+          },
+          "metar_delta_60m": {
+            "rows": 3108366,
+            "unique_sample_ids": 3108366,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 19
+          },
+          "audit/forecast_audit": {
+            "rows": 3108366,
+            "unique_sample_ids": 3108366,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 22
+          },
+          "audit/route_audit": {
+            "rows": 3108366,
+            "unique_sample_ids": 3108366,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 15
+          },
+          "audit/metar_audit_delta_0m": {
+            "rows": 3108366,
+            "unique_sample_ids": 3108366,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 12
+          },
+          "audit/metar_audit_delta_30m": {
+            "rows": 3108366,
+            "unique_sample_ids": 3108366,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 12
+          },
+          "audit/metar_audit_delta_60m": {
+            "rows": 3108366,
+            "unique_sample_ids": 3108366,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 12
+          }
+        }
+      },
+      "validation": {
+        "expected_rows": 1518787,
+        "n_partitions": 39,
+        "tables": {
+          "forecast_features": {
+            "rows": 1518787,
+            "unique_sample_ids": 1518787,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 39
+          },
+          "route_features": {
+            "rows": 1518787,
+            "unique_sample_ids": 1518787,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 19
+          },
+          "metar_delta_0m": {
+            "rows": 1518787,
+            "unique_sample_ids": 1518787,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 19
+          },
+          "metar_delta_30m": {
+            "rows": 1518787,
+            "unique_sample_ids": 1518787,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 19
+          },
+          "metar_delta_60m": {
+            "rows": 1518787,
+            "unique_sample_ids": 1518787,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 19
+          },
+          "audit/forecast_audit": {
+            "rows": 1518787,
+            "unique_sample_ids": 1518787,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 22
+          },
+          "audit/route_audit": {
+            "rows": 1518787,
+            "unique_sample_ids": 1518787,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 15
+          },
+          "audit/metar_audit_delta_0m": {
+            "rows": 1518787,
+            "unique_sample_ids": 1518787,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 12
+          },
+          "audit/metar_audit_delta_30m": {
+            "rows": 1518787,
+            "unique_sample_ids": 1518787,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 12
+          },
+          "audit/metar_audit_delta_60m": {
+            "rows": 1518787,
+            "unique_sample_ids": 1518787,
+            "symmetric_diff_vs_context": 0,
+            "n_columns": 12
+          }
+        }
+      }
+    },
+    "cross_split_schema_match": {
+      "forecast_features": true,
+      "route_features": true,
+      "metar_delta_0m": true,
+      "metar_delta_30m": true,
+      "metar_delta_60m": true,
+      "audit/forecast_audit": true,
+      "audit/route_audit": true,
+      "audit/metar_audit_delta_0m": true,
+      "audit/metar_audit_delta_30m": true,
+      "audit/metar_audit_delta_60m": true
+    },
+    "train_val_overlap": 0,
+    "passed": true
+  },
+  "forecast_leakage_and_logic": {
+    "splits": {
+      "train": {
+        "independent_raw_context_audit": {
+          "n_total": 3108366.0,
+          "bad_model": 0.0,
+          "t_pred_mismatch": 0.0,
+          "baseline_eta_mismatch": 0.0,
+          "curr_cell_mismatch": 0.0,
+          "dest_cell_mismatch": 0.0,
+          "curr_valid_mismatch": 0.0,
+          "lag3h_valid_mismatch": 0.0,
+          "dest_now_valid_mismatch": 0.0,
+          "dest_eta_valid_mismatch": 0.0,
+          "curr_k_mismatch": 0.0,
+          "dest_now_k_mismatch": 0.0,
+          "dest_eta_k_mismatch": 0.0,
+          "bad_curr_nom": 0.0,
+          "bad_eta_nom": 0.0,
+          "curr_margin_viol": 0.0,
+          "lag_margin_viol": 0.0,
+          "dnow_margin_viol": 0.0,
+          "deta_margin_viol": 0.0,
+          "boundary_viol": 0.0,
+          "n_overnight_utc": 401622.0,
+          "min_eta_margin_h": 6.0001254063888885,
+          "max_eta_horizon_h": 30.96594558861111,
+          "n_eta_k1": 3069183.0,
+          "n_eta_k2": 39183.0
+        },
+        "checks": {
+          "curr_miss_leak": 0.0,
+          "eta_miss_leak": 0.0,
+          "n_ckla_shgn": 794.0,
+          "ckla_shgn_nonnull": 0.0,
+          "n_wla": 6.0,
+          "wla_null_forecast": 0.0,
+          "n_v22_alias_curr": 13636.0,
+          "v22_alias_null_curr": 0.0,
+          "n_v22_alias_dest": 14354.0,
+          "v22_alias_null_dest": 0.0,
+          "cov_curr": 3107572.0,
+          "cov_trend": 3107572.0,
+          "cov_dest_now": 3108366.0,
+          "cov_dest_eta": 3108366.0,
+          "cov_endpoints": 3107572.0,
+          "bad_rh": 0.0,
+          "bad_wind_precip": 0.0,
+          "max_dpd_err": 1.9073486328125e-06,
+          "pfog_formula_viol": 0.0
+        }
+      },
+      "validation": {
+        "independent_raw_context_audit": {
+          "n_total": 1518787.0,
+          "bad_model": 0.0,
+          "t_pred_mismatch": 0.0,
+          "baseline_eta_mismatch": 0.0,
+          "curr_cell_mismatch": 0.0,
+          "dest_cell_mismatch": 0.0,
+          "curr_valid_mismatch": 0.0,
+          "lag3h_valid_mismatch": 0.0,
+          "dest_now_valid_mismatch": 0.0,
+          "dest_eta_valid_mismatch": 0.0,
+          "curr_k_mismatch": 0.0,
+          "dest_now_k_mismatch": 0.0,
+          "dest_eta_k_mismatch": 0.0,
+          "bad_curr_nom": 0.0,
+          "bad_eta_nom": 0.0,
+          "curr_margin_viol": 0.0,
+          "lag_margin_viol": 0.0,
+          "dnow_margin_viol": 0.0,
+          "deta_margin_viol": 0.0,
+          "boundary_viol": 0.0,
+          "n_overnight_utc": 202640.0,
+          "min_eta_margin_h": 6.000482108333333,
+          "max_eta_horizon_h": 31.154070538055556,
+          "n_eta_k1": 1500197.0,
+          "n_eta_k2": 18590.0
+        },
+        "checks": {
+          "curr_miss_leak": 0.0,
+          "eta_miss_leak": 0.0,
+          "n_ckla_shgn": 854.0,
+          "ckla_shgn_nonnull": 0.0,
+          "n_wla": 5.0,
+          "wla_null_forecast": 0.0,
+          "n_v22_alias_curr": 6763.0,
+          "v22_alias_null_curr": 0.0,
+          "n_v22_alias_dest": 7080.0,
+          "v22_alias_null_dest": 0.0,
+          "cov_curr": 1517933.0,
+          "cov_trend": 1517933.0,
+          "cov_dest_now": 1518787.0,
+          "cov_dest_eta": 1518787.0,
+          "cov_endpoints": 1517933.0,
+          "bad_rh": 0.0,
+          "bad_wind_precip": 0.0,
+          "max_dpd_err": 1.9073486328125e-06,
+          "pfog_formula_viol": 0.0
+        }
+      }
+    },
+    "passed": true
+  },
+  "route_validation": {
+    "splits": {
+      "train": {
+        "n_total": 3108366.0,
+        "cov_mid": 2723951.0,
+        "cov_agg": 2768878.0,
+        "n_has_inter": 2771011.0,
+        "n_inter_all_resolved": 2633203.0,
+        "n_inter_partial_mid_ok": 90748.0,
+        "n_inter_partial_mid_null": 44927.0,
+        "n_inter_zero_resolved": 2133.0,
+        "n_adj": 321394.0,
+        "n_dur_rej": 456.0,
+        "n_unmatched_train": 12418.0,
+        "n_unmatched_stop": 3087.0,
+        "mid_margin_viol": 0.0,
+        "agg_margin_viol": 0.0,
+        "mid_miss_leak": 0.0,
+        "non_inter_leak": 0.0,
+        "bad_cov_range": 0.0,
+        "bad_fog_frac": 0.0,
+        "bad_streak_len": 0.0,
+        "min_mid_margin_h": 8.603776931762695,
+        "min_agg_margin_h": 6.000125408172607,
+        "mid_coverage_pct": 87.6329,
+        "agg_coverage_pct": 89.0782,
+        "mid_coverage_among_matched_duration_ok_with_intermediates_pct": 98.3017,
+        "mutually_exclusive_breakdown": {
+          "matched_with_intermediates_all_resolved": 2633203,
+          "matched_with_intermediates_partial_resolved_mid_ok": 90748,
+          "matched_with_intermediates_partial_resolved_mid_null": 44927,
+          "matched_with_intermediates_zero_resolved": 2133,
+          "matched_adjacent_no_intermediate": 321394,
+          "unmatched_train": 12418,
+          "unmatched_stop": 3087,
+          "duration_mismatch_rejected": 456
+        }
+      },
+      "validation": {
+        "n_total": 1518787.0,
+        "cov_mid": 1317751.0,
+        "cov_agg": 1338798.0,
+        "n_has_inter": 1339767.0,
+        "n_inter_all_resolved": 1274459.0,
+        "n_inter_partial_mid_ok": 43292.0,
+        "n_inter_partial_mid_null": 21047.0,
+        "n_inter_zero_resolved": 969.0,
+        "n_adj": 157056.0,
+        "n_dur_rej": 1947.0,
+        "n_unmatched_train": 12641.0,
+        "n_unmatched_stop": 7376.0,
+        "mid_margin_viol": 0.0,
+        "agg_margin_viol": 0.0,
+        "mid_miss_leak": 0.0,
+        "non_inter_leak": 0.0,
+        "bad_cov_range": 0.0,
+        "bad_fog_frac": 0.0,
+        "bad_streak_len": 0.0,
+        "min_mid_margin_h": 8.286072731018066,
+        "min_agg_margin_h": 6.000482082366943,
+        "mid_coverage_pct": 86.7634,
+        "agg_coverage_pct": 88.1492,
+        "mid_coverage_among_matched_duration_ok_with_intermediates_pct": 98.3567,
+        "mutually_exclusive_breakdown": {
+          "matched_with_intermediates_all_resolved": 1274459,
+          "matched_with_intermediates_partial_resolved_mid_ok": 43292,
+          "matched_with_intermediates_partial_resolved_mid_null": 21047,
+          "matched_with_intermediates_zero_resolved": 969,
+          "matched_adjacent_no_intermediate": 157056,
+          "unmatched_train": 12641,
+          "unmatched_stop": 7376,
+          "duration_mismatch_rejected": 1947
+        }
+      }
+    },
+    "passed": true
+  },
+  "metar_validation": {
+    "variants": {
+      "delta_0m": {
+        "train": {
+          "n_total": 3108366.0,
+          "curr_avail": 335386.0,
+          "dest_avail": 285571.0,
+          "t_pred_mismatch": 0.0,
+          "curr_time_viol": 0.0,
+          "dest_time_viol": 0.0,
+          "dist_viol": 0.0,
+          "curr_unavail_leak": 0.0,
+          "dest_unavail_leak": 0.0,
+          "curr_cavok_viol": 0.0,
+          "dest_cavok_viol": 0.0,
+          "non_point_curr_viol": 0.0,
+          "non_point_dest_viol": 0.0,
+          "min_curr_age": 0.0007688833284191787,
+          "max_curr_age": 89.9972915649414,
+          "min_dest_age": 0.0006078166770748794,
+          "max_dest_age": 89.9972915649414,
+          "max_curr_km": 29.967092514038086,
+          "max_dest_km": 29.967092514038086,
+          "curr_cavok_cnt": 0.0,
+          "curr_fg_cnt": 87152.0,
+          "curr_br_cnt": 80022.0,
+          "curr_hz_cnt": 148817.0
+        },
+        "validation": {
+          "n_total": 1518787.0,
+          "curr_avail": 171370.0,
+          "dest_avail": 147522.0,
+          "t_pred_mismatch": 0.0,
+          "curr_time_viol": 0.0,
+          "dest_time_viol": 0.0,
+          "dist_viol": 0.0,
+          "curr_unavail_leak": 0.0,
+          "dest_unavail_leak": 0.0,
+          "curr_cavok_viol": 0.0,
+          "dest_cavok_viol": 0.0,
+          "non_point_curr_viol": 0.0,
+          "non_point_dest_viol": 0.0,
+          "min_curr_age": 0.005178350023925304,
+          "max_curr_age": 89.95187377929688,
+          "min_dest_age": 0.001393949962221086,
+          "max_dest_age": 89.95187377929688,
+          "max_curr_km": 29.967092514038086,
+          "max_dest_km": 29.967092514038086,
+          "curr_cavok_cnt": 0.0,
+          "curr_fg_cnt": 39760.0,
+          "curr_br_cnt": 69960.0,
+          "curr_hz_cnt": 60133.0
+        }
+      },
+      "delta_30m": {
+        "train": {
+          "n_total": 3108366.0,
+          "curr_avail": 330709.0,
+          "dest_avail": 282123.0,
+          "t_pred_mismatch": 0.0,
+          "curr_time_viol": 0.0,
+          "dest_time_viol": 0.0,
+          "dist_viol": 0.0,
+          "curr_unavail_leak": 0.0,
+          "dest_unavail_leak": 0.0,
+          "curr_cavok_viol": 0.0,
+          "dest_cavok_viol": 0.0,
+          "non_point_curr_viol": 0.0,
+          "non_point_dest_viol": 0.0,
+          "min_curr_age": 30.000768661499023,
+          "max_curr_age": 89.9972915649414,
+          "min_dest_age": 30.000608444213867,
+          "max_dest_age": 89.9972915649414,
+          "max_curr_km": 29.967092514038086,
+          "max_dest_km": 29.967092514038086,
+          "curr_cavok_cnt": 0.0,
+          "curr_fg_cnt": 85315.0,
+          "curr_br_cnt": 77788.0,
+          "curr_hz_cnt": 147802.0
+        },
+        "validation": {
+          "n_total": 1518787.0,
+          "curr_avail": 169609.0,
+          "dest_avail": 146073.0,
+          "t_pred_mismatch": 0.0,
+          "curr_time_viol": 0.0,
+          "dest_time_viol": 0.0,
+          "dist_viol": 0.0,
+          "curr_unavail_leak": 0.0,
+          "dest_unavail_leak": 0.0,
+          "curr_cavok_viol": 0.0,
+          "dest_cavok_viol": 0.0,
+          "non_point_curr_viol": 0.0,
+          "non_point_dest_viol": 0.0,
+          "min_curr_age": 30.00472640991211,
+          "max_curr_age": 89.95187377929688,
+          "min_dest_age": 30.001394271850586,
+          "max_dest_age": 89.98306274414062,
+          "max_curr_km": 29.967092514038086,
+          "max_dest_km": 29.967092514038086,
+          "curr_cavok_cnt": 0.0,
+          "curr_fg_cnt": 40255.0,
+          "curr_br_cnt": 67090.0,
+          "curr_hz_cnt": 60797.0
+        }
+      },
+      "delta_60m": {
+        "train": {
+          "n_total": 3108366.0,
+          "curr_avail": 320961.0,
+          "dest_avail": 274232.0,
+          "t_pred_mismatch": 0.0,
+          "curr_time_viol": 0.0,
+          "dest_time_viol": 0.0,
+          "dist_viol": 0.0,
+          "curr_unavail_leak": 0.0,
+          "dest_unavail_leak": 0.0,
+          "curr_cavok_viol": 0.0,
+          "dest_cavok_viol": 0.0,
+          "non_point_curr_viol": 0.0,
+          "non_point_dest_viol": 0.0,
+          "min_curr_age": 60.000770568847656,
+          "max_curr_age": 89.99885559082031,
+          "min_dest_age": 60.000606536865234,
+          "max_dest_age": 89.99990844726562,
+          "max_curr_km": 29.967092514038086,
+          "max_dest_km": 29.967092514038086,
+          "curr_cavok_cnt": 0.0,
+          "curr_fg_cnt": 81885.0,
+          "curr_br_cnt": 76063.0,
+          "curr_hz_cnt": 143198.0
+        },
+        "validation": {
+          "n_total": 1518787.0,
+          "curr_avail": 164602.0,
+          "dest_avail": 142198.0,
+          "t_pred_mismatch": 0.0,
+          "curr_time_viol": 0.0,
+          "dest_time_viol": 0.0,
+          "dist_viol": 0.0,
+          "curr_unavail_leak": 0.0,
+          "dest_unavail_leak": 0.0,
+          "curr_cavok_viol": 0.0,
+          "dest_cavok_viol": 0.0,
+          "non_point_curr_viol": 0.0,
+          "non_point_dest_viol": 0.0,
+          "min_curr_age": 60.00517654418945,
+          "max_curr_age": 89.99738311767578,
+          "min_dest_age": 60.00139236450195,
+          "max_dest_age": 89.9999008178711,
+          "max_curr_km": 29.897302627563477,
+          "max_dest_km": 29.967092514038086,
+          "curr_cavok_cnt": 0.0,
+          "curr_fg_cnt": 39114.0,
+          "curr_br_cnt": 63071.0,
+          "curr_hz_cnt": 61116.0
+        }
+      }
+    },
+    "passed": true
+  },
+  "independent_stratified_recomputation": {
+    "splits": {
+      "train": {
+        "rows_recomputed": 1244,
+        "intermediate_stops_individually_verified": 14501,
+        "metar_endpoint_delta_checks": 7464,
+        "multi_candidate_samples_in_strata": 0,
+        "strata_counts": {
+          "loop_trains_with_repeated_ptt_stops": 60,
+          "long_horizon_k2": 120,
+          "near_18h_boundary": 100,
+          "midnight_rollover_utc": 100,
+          "unresolved_ckla_shgn": 60,
+          "grid_only_wla": 6,
+          "v22_aliases": 100,
+          "route_duration_rejected_gt60m": 80,
+          "route_adjacent_stops": 80,
+          "route_unmatched": 80,
+          "route_mid_null_agg_present": 80,
+          "route_zero_resolved": 80,
+          "overdue_clamped_eta": 80,
+          "metar_active_and_latency_flip": 100,
+          "metar_both_endpoints_active": 100,
+          "corridor_12004_12003": 80
+        },
+        "discrepancies": 0
+      },
+      "validation": {
+        "rows_recomputed": 1264,
+        "intermediate_stops_individually_verified": 14403,
+        "metar_endpoint_delta_checks": 7584,
+        "multi_candidate_samples_in_strata": 0,
+        "strata_counts": {
+          "loop_trains_with_repeated_ptt_stops": 60,
+          "long_horizon_k2": 120,
+          "near_18h_boundary": 100,
+          "midnight_rollover_utc": 100,
+          "unresolved_ckla_shgn": 60,
+          "grid_only_wla": 5,
+          "v22_aliases": 100,
+          "route_duration_rejected_gt60m": 80,
+          "route_adjacent_stops": 80,
+          "route_unmatched": 80,
+          "route_mid_null_agg_present": 80,
+          "route_zero_resolved": 80,
+          "overdue_clamped_eta": 80,
+          "metar_active_and_latency_flip": 100,
+          "metar_both_endpoints_active": 100,
+          "corridor_12004_12003": 80
+        },
+        "discrepancies": 0
+      }
+    },
+    "total_discrepancies": 0,
+    "discrepancy_samples": [],
+    "passed": true
+  },
+  "worked_examples_found": {
+    "12004_short_horizon_train": true,
+    "short_horizon_with_metar_train": true,
+    "12003_short_horizon_val": true,
+    "long_horizon_k2_train": true,
+    "overnight_journey_val": true,
+    "unresolved_station_ckla_train": true,
+    "grid_only_station_wla_train": true
+  },
+  "context_compatibility_status": "pending_corrected_24col_context_root (run scripts/weather_v2/compare_context_compatibility.py once available)",
+  "all_checks_passed": true,
+  "elapsed_sec": 44.41
+}

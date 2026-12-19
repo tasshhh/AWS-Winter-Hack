@@ -1,0 +1,96 @@
+{
+  "endpoint": "https://previous-runs-api.open-meteo.com/v1/forecast",
+  "forecast_model": "icon_global",
+  "start_date_utc": "2025-11-30",
+  "end_date_utc": "2026-01-16",
+  "hours_per_cell": 1152,
+  "cells_required": 736,
+  "cells_acquired": 736,
+  "cells_missing": [],
+  "total_grid_rows": 847872,
+  "http_accounting": {
+    "total_attempts": 92,
+    "successes": 92,
+    "failures": 0,
+    "http_429_count": 0,
+    "retry_attempts": 0,
+    "estimated_weighted_units_successful": 3532.8
+  },
+  "returned_coordinate_displacement_km": {
+    "mean": 5.377,
+    "median": 5.274,
+    "max": 12.115
+  },
+  "variable_coverage": {
+    "temperature_2m_previous_day1": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "dew_point_2m_previous_day1": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "relative_humidity_2m_previous_day1": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "wind_speed_10m_previous_day1": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "precipitation_previous_day1": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "cloud_cover_previous_day1": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "weather_code_previous_day1": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "temperature_2m_previous_day2": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "dew_point_2m_previous_day2": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "relative_humidity_2m_previous_day2": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "wind_speed_10m_previous_day2": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "precipitation_previous_day2": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "cloud_cover_previous_day2": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    },
+    "weather_code_previous_day2": {
+      "non_null": 847872,
+      "missing": 0,
+      "coverage_pct": 100.0
+    }
+  }
+}

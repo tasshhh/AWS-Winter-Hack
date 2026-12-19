@@ -1,0 +1,155 @@
+{
+  "context_audit": {
+    "policy_expected_columns": [
+      "sample_id",
+      "journey_id",
+      "trigger_id",
+      "destination_event_id",
+      "train_no",
+      "journey_date",
+      "train_type",
+      "train_type_normalized",
+      "current_station_code",
+      "destination_station_code",
+      "current_zone",
+      "destination_zone",
+      "current_original_seq",
+      "destination_original_seq",
+      "prediction_timestamp_ist",
+      "current_scheduled_arrival_ist",
+      "current_actual_arrival_ist",
+      "destination_scheduled_arrival_ist",
+      "current_delay_min",
+      "reporting_latency_min",
+      "suspicious_arrival",
+      "scheduled_remaining_min",
+      "scheduled_segment_duration_min",
+      "weather_mapping_valid"
+    ],
+    "policy_column_count": 24,
+    "splits": {
+      "train": {
+        "n_files": 40,
+        "actual_column_count": 21,
+        "actual_columns": [
+          "sample_id",
+          "journey_id",
+          "trigger_id",
+          "destination_event_id",
+          "train_no",
+          "journey_date",
+          "train_type",
+          "current_station_code",
+          "destination_station_code",
+          "current_zone",
+          "destination_zone",
+          "current_original_seq",
+          "destination_original_seq",
+          "prediction_timestamp_ist",
+          "current_scheduled_arrival_ist",
+          "current_actual_arrival_ist",
+          "destination_scheduled_arrival_ist",
+          "current_delay_min",
+          "reporting_latency_min",
+          "scheduled_remaining_min",
+          "scheduled_segment_duration_min"
+        ],
+        "missing_vs_column_policy": [
+          "train_type_normalized",
+          "suspicious_arrival",
+          "weather_mapping_valid"
+        ],
+        "n_rows": 3108366,
+        "n_unique_sample_ids": 3108366,
+        "n_journeys": 32033,
+        "n_trains": 1705,
+        "min_pred_utc": "2025-11-30 18:55:11.645668+00:00",
+        "max_pred_utc": "2025-12-31 18:13:50.804098+00:00",
+        "min_eta_utc": "2025-11-30 19:02:00+00:00",
+        "max_eta_utc": "2025-12-31 19:43:00+00:00",
+        "max_horizon_hours": 31.01573710138889
+      },
+      "validation": {
+        "n_files": 39,
+        "actual_column_count": 21,
+        "actual_columns": [
+          "sample_id",
+          "journey_id",
+          "trigger_id",
+          "destination_event_id",
+          "train_no",
+          "journey_date",
+          "train_type",
+          "current_station_code",
+          "destination_station_code",
+          "current_zone",
+          "destination_zone",
+          "current_original_seq",
+          "destination_original_seq",
+          "prediction_timestamp_ist",
+          "current_scheduled_arrival_ist",
+          "current_actual_arrival_ist",
+          "destination_scheduled_arrival_ist",
+          "current_delay_min",
+          "reporting_latency_min",
+          "scheduled_remaining_min",
+          "scheduled_segment_duration_min"
+        ],
+        "missing_vs_column_policy": [
+          "train_type_normalized",
+          "suspicious_arrival",
+          "weather_mapping_valid"
+        ],
+        "n_rows": 1518787,
+        "n_unique_sample_ids": 1518787,
+        "n_journeys": 15702,
+        "n_trains": 1683,
+        "min_pred_utc": "2025-12-31 18:31:40.186024+00:00",
+        "max_pred_utc": "2026-01-15 18:24:31.641915+00:00",
+        "min_eta_utc": "2025-12-31 18:43:00+00:00",
+        "max_eta_utc": "2026-01-15 19:07:00+00:00",
+        "max_horizon_hours": 31.182300304444443
+      }
+    },
+    "required_weather_window": {
+      "min_required_valid_hour_utc": "2025-11-30 15:00:00+00:00",
+      "max_required_valid_hour_utc": "2026-01-15 19:00:00+00:00",
+      "acquisition_start_utc": "2025-11-30 00:00:00+00:00",
+      "acquisition_end_utc": "2026-01-16 23:00:00+00:00"
+    }
+  },
+  "v22_aliases": {
+    "MBLP": "NHH",
+    "GUGD": "JAIS",
+    "JAIC": "KCJ",
+    "THWM": "FTG",
+    "SFM": "SFMU",
+    "MKDM": "MFL",
+    "MABM": "AKJ",
+    "SWPS": "BANI",
+    "ASBS": "WGJ",
+    "MSKT": "KTHU"
+  },
+  "ptt_archive": {
+    "path": "Fog_Mode_Expanded/Expanded/inputs/indianrailways-gtfs.tar.gz",
+    "sha256": "db3537e78010d13ea445655f795102c9216d5322a1b368267ccd00e9424426d3",
+    "trains_needed": 1740,
+    "trains_with_ptt": 1728,
+    "total_ptt_stop_rows": 39530
+  },
+  "station_summary": {
+    "total_crosswalk_rows": 1604,
+    "active_in_train_val": 1364,
+    "active_resolved_grid_ok": 1362,
+    "active_unresolved": [
+      "CKLA",
+      "SHGN"
+    ],
+    "active_grid_only_no_point": [
+      "WLA"
+    ],
+    "required_0125deg_cells": 736,
+    "stations_within_30km_of_reporting_airport": 228,
+    "active_stations_within_30km_of_reporting_airport": 168
+  }
+}
