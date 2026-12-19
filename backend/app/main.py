@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
+import re
 from typing import Optional
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -61,6 +64,22 @@ def _stop_out(s) -> StopOut:
     )
 
 
+_KEY_RE = re.compile(r"^[A-Za-z0-9_\-]{16,128}$")
+
+
+def _valid_key(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    if not _KEY_RE.match(value):
+        raise InvalidRequest("Idempotency-Key must be 16-128 characters: letters, digits, hyphen or underscore.")
+    return value
+
+
+def _fingerprint(req) -> str:
+    """Stable hash of the request body, so a key reused for a DIFFERENT request is rejected."""
+    return hashlib.sha256(json.dumps(req.model_dump(mode="json"), sort_keys=True).encode()).hexdigest()
+
+
 def create_app(services: Optional[Services] = None, settings: Optional[Settings] = None) -> FastAPI:
     services = services or build_services(settings or Settings.from_env())
     fixture = services.settings.data_mode == "fixture"
@@ -70,7 +89,7 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
         CORSMiddleware,
         allow_origins=list(services.settings.cors_origins),
         allow_methods=["GET", "POST", "DELETE"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "Idempotency-Key"],
     )
 
     @app.exception_handler(AppError)
@@ -158,18 +177,16 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
         services.tracking.delete(session_id)
         services.alerts.forget(session_id)
 
-    def _state(record, assessment, new_session: bool = False) -> TrackingState:
+    def _state(record, assessment, new_session: bool = False, replayed: bool = False) -> TrackingState:
         monitoring = monitoring_state(assessment, services.settings, services.clock())
         if monitoring.state == "final":
             _discard(record.session_id)  # a finished journey stops consuming railway quota
             monitoring.session_closed = True
         return TrackingState(session_id=record.session_id, created_at=record.created_at,
-                             expires_at=record.expires_at, new_session=new_session, monitoring=monitoring,
-                             assessment=assessment)
+                             expires_at=record.expires_at, new_session=new_session, replayed=replayed,
+                             monitoring=monitoring, assessment=assessment)
 
-    @app.post("/api/v1/tracking", response_model=TrackingState)
-    async def tracking_create(req: TrackingRequest):
-        record = services.tracking.create(PredictionRequest(**req.model_dump(mode="python")))
+    async def _finish_create(record) -> TrackingState:
         try:
             assessment = await predict_journey(record.request, services)
         except BaseException:
@@ -181,6 +198,39 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
                                  expires_at=record.expires_at, new_session=True, assessment=assessment,
                                  monitoring=MonitoringOut(state="final", reason="unsupported", session_closed=True))
         return _state(record, assessment, new_session=True)
+
+    @app.post("/api/v1/tracking", response_model=TrackingState)
+    async def tracking_create(
+        req: TrackingRequest, idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
+    ):
+        """Start tracking. With an `Idempotency-Key` header, a repeat of the same operation (for example after
+        a lost response) returns the session the first attempt created instead of starting a second one."""
+        key = _valid_key(idempotency_key)
+        record = services.tracking.create(PredictionRequest(**req.model_dump(mode="python")))
+        if key is None:
+            return await _finish_create(record)
+        fingerprint = _fingerprint(req)
+        for _ in range(4):
+            won, owner_id, owner_fp = services.tracking.claim_key(key, fingerprint, record.session_id,
+                                                                  record.expires_at)
+            if won:
+                return await _finish_create(record)
+            if owner_fp != fingerprint:
+                _discard(record.session_id)
+                raise AppError("This Idempotency-Key was already used for a different request.",
+                               code="idempotency_key_conflict", status_code=409)
+            existing = services.tracking.get(owner_id)
+            if existing is not None:
+                _discard(record.session_id)  # our provisional session is not needed
+                assessment = await predict_journey(existing.request, services)
+                return _state(existing, assessment, replayed=True)
+            # The first attempt's session is gone (its creation failed, it finished, or it was stopped):
+            # this attempt takes the key over and becomes the session.
+            if services.tracking.replace_key(key, owner_id, fingerprint, record.session_id, record.expires_at):
+                return await _finish_create(record)
+        _discard(record.session_id)
+        raise AppError("Another identical request is in progress. Please retry.", code="request_in_progress",
+                       status_code=409)
 
     @app.get("/api/v1/tracking/{session_id}", response_model=TrackingState)
     async def tracking_refresh(session_id: str):

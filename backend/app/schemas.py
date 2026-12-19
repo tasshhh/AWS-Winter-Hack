@@ -358,5 +358,7 @@ class TrackingState(BaseModel):
     expires_at: dt.datetime
     refresh_after_seconds: int = 600
     new_session: bool = False
+    # true when an Idempotency-Key retry was recognised and the EXISTING session is returned
+    replayed: bool = False
     monitoring: Optional[MonitoringOut] = None
     assessment: PredictionResponse

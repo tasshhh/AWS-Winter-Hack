@@ -11,6 +11,7 @@ One table, `fogmode-state` (see `backend/infra/data.yaml`). Provisioned 10 RCU /
 | `QUOTA#<period start>` | `COUNT` | railway requests used in the billing period |
 | `TRACK#<id>` | `META` / `ALERTS` | tracking session and alert de-duplication state |
 | `ACTIVE` | `<id>` | index of live sessions for the 10-minute monitor |
+| `IDEM#<key>` | `K` | idempotency claim: `fingerprint`, `session_id`; one conditional write wins, TTL = session expiry |
 
 Expiry is always checked in code. DynamoDB TTL deletion is lazy cleanup only.
 

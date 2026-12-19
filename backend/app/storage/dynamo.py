@@ -311,6 +311,47 @@ class DynamoTrackingStore:
         self.clock = clock
         self.ttl = timedelta(hours=ttl_hours)
 
+    @staticmethod
+    def _idem_key(key: str) -> dict:
+        return {"pk": f"IDEM#{key}", "sk": "K"}
+
+    def _idem_item(self, key: str, fingerprint: str, session_id: str, expires_at: datetime) -> dict:
+        return {**self._idem_key(key), "fingerprint": fingerprint, "session_id": session_id,
+                "expires_at": _iso(expires_at), TTL_ATTRIBUTE: _epoch(expires_at)}
+
+    def claim_key(self, key: str, fingerprint: str, session_id: str, expires_at: datetime) -> tuple[bool, str, str]:
+        """Atomically bind an idempotency key to a session. Returns (won, owner_session_id, owner_fingerprint).
+        One conditional write: it succeeds only if no live claim exists, so simultaneous retries (even on
+        different Lambda instances) cannot both win."""
+        conflict = self.table.meta.client.exceptions.ConditionalCheckFailedException
+        now = _epoch(self.clock())
+        for _ in range(3):
+            try:
+                self.table.put_item(
+                    Item=self._idem_item(key, fingerprint, session_id, expires_at),
+                    ConditionExpression="attribute_not_exists(pk) OR #t <= :now",
+                    ExpressionAttributeNames={"#t": TTL_ATTRIBUTE}, ExpressionAttributeValues={":now": now},
+                )
+                return True, session_id, fingerprint
+            except conflict:
+                item = self.table.get_item(Key=self._idem_key(key), ConsistentRead=True).get("Item")
+                if item and int(item[TTL_ATTRIBUTE]) > now:
+                    return False, item["session_id"], item["fingerprint"]
+                # the claim expired or vanished between the two calls: try again
+        raise RuntimeError("could not claim idempotency key")
+
+    def replace_key(self, key: str, old_session_id: str, fingerprint: str, session_id: str,
+                    expires_at: datetime) -> bool:
+        conflict = self.table.meta.client.exceptions.ConditionalCheckFailedException
+        try:
+            self.table.put_item(
+                Item=self._idem_item(key, fingerprint, session_id, expires_at),
+                ConditionExpression="session_id = :old", ExpressionAttributeValues={":old": old_session_id},
+            )
+            return True
+        except conflict:
+            return False
+
     def _create(self, record: TrackingRecord) -> None:
         ttl = _epoch(record.expires_at)
         name = self.table.name
