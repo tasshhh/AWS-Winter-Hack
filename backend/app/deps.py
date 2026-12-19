@@ -33,11 +33,22 @@ class Services:
     fetcher: CachedFetcher
     clock: Callable[[], datetime]
     tracking: TrackingStore
+    _engine: PredictionEngine | None = None
 
     def select_engine(self) -> PredictionEngine:
-        if self.settings.data_mode == "live_ml":
-            return TrainedModelEngine(self.settings.model_path)
-        return BaselineEngine()
+        if self._engine is None:
+            if self.settings.data_mode == "live_ml":
+                self._engine = TrainedModelEngine(self.settings.model_path)
+            else:
+                self._engine = BaselineEngine()
+        return self._engine
+
+    def model_available(self) -> bool:
+        if self.settings.data_mode != "live_ml":
+            return False
+        engine = self.select_engine()
+        checker = getattr(engine, "is_available", None)
+        return bool(checker()) if callable(checker) else engine.method == "trained_model"
 
 
 def build_services(
@@ -46,6 +57,7 @@ def build_services(
     registry: Registry | None = None,
     rail: RailProvider | None = None,
     weather: WeatherProvider | None = None,
+    engine: PredictionEngine | None = None,
     clock: Callable[[], datetime] = now_ist,
     table=None,
 ) -> Services:
@@ -95,5 +107,5 @@ def build_services(
             weather = OpenWeatherProvider(settings.openweather_api_key, fetcher, weather_quota, ttl_s=settings.weather_ttl_s)
     return Services(
         settings, registry, rail, weather, RegistryConnectionSchedule(registry),
-        alerts, quota, fetcher, clock, tracking,
+        alerts, quota, fetcher, clock, tracking, _engine=engine,
     )

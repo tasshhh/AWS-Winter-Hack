@@ -127,7 +127,7 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
             "status": "ok",
             "data_mode": s.data_mode,
             "live_railway_configured": bool(s.railradar_api_key),
-            "model_available": False,
+            "model_available": services.model_available(),
             "provisional_sigma_minutes": s.provisional_sigma_min,
             "demo_probabilities": s.demo_probabilities,
         }
