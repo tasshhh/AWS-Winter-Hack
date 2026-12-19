@@ -127,7 +127,7 @@ def test_expired_cache_item_is_not_trusted_even_though_ttl_has_not_deleted_it(ta
 
 
 # ---- quota ---------------------------------------------------------------------------------------------
-PERIOD = "2026-12-18"
+PERIOD = "2026-12-17"
 
 
 def tracker(table, limit=10, reserve=0, mode="demo", clock=lambda: NOW, **kw):
@@ -201,19 +201,19 @@ def test_seed_sets_a_fresh_counter_and_never_overwrites_a_higher_one(table):
 
 
 def test_seed_applies_only_to_its_own_billing_period(table):
-    clock = {"v": datetime(2027, 1, 18, 9, 0, tzinfo=IST)}
+    clock = {"v": datetime(2027, 1, 17, 9, 0, tzinfo=IST)}
     q = tracker(table, limit=500, clock=lambda: clock["v"], seed_used=6, seed_period=PERIOD)
-    assert q.status()["used"] == 0 and q.status()["period_start"] == "2027-01-18"
+    assert q.status()["used"] == 0 and q.status()["period_start"] == "2027-01-17"
 
 
 def test_quota_follows_the_billing_period_in_dynamodb(table):
     clock = {"v": NOW}
     q = tracker(table, clock=lambda: clock["v"])
     q.reserve()
-    clock["v"] = datetime(2027, 1, 17, 23, 59, tzinfo=IST)
+    clock["v"] = datetime(2027, 1, 16, 23, 59, tzinfo=IST)
     assert q.status()["used"] == 1 and q.status()["period_start"] == PERIOD
-    clock["v"] = datetime(2027, 1, 18, 0, 0, tzinfo=IST)
-    assert q.status()["used"] == 0 and q.status()["period_start"] == "2027-01-18"
+    clock["v"] = datetime(2027, 1, 17, 0, 0, tzinfo=IST)
+    assert q.status()["used"] == 0 and q.status()["period_start"] == "2027-01-17"
 
 
 def test_reset_day_is_configurable_and_validated(table):

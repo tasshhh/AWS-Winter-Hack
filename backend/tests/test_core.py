@@ -118,15 +118,15 @@ def test_quota_follows_the_billing_period_not_the_calendar_month_and_syncs_provi
     q = QuotaTracker(500, 0, "demo", None, clock)
     p = q.reserve()
     q.settle(p, provider_remaining=400)
-    assert q.status()["used"] == 100 and q.status()["period_start"] == "2026-12-18"
+    assert q.status()["used"] == 100 and q.status()["period_start"] == "2026-12-17"
     q.settle(p, provider_remaining=499)  # a stale, higher "remaining" never lowers the count
     assert q.status()["used"] == 100
     clock.now = datetime(2027, 1, 1, tzinfo=IST)  # a new calendar month, same billing period
-    assert q.status()["used"] == 100 and q.status()["next_reset"] == "2027-01-18"
-    clock.now = datetime(2027, 1, 17, 23, 59, tzinfo=IST)
+    assert q.status()["used"] == 100 and q.status()["next_reset"] == "2027-01-17"
+    clock.now = datetime(2027, 1, 16, 23, 59, tzinfo=IST)
     assert q.status()["used"] == 100
-    clock.now = datetime(2027, 1, 18, 0, 0, tzinfo=IST)
-    assert q.status()["used"] == 0 and q.remaining() == 500 and q.status()["period_start"] == "2027-01-18"
+    clock.now = datetime(2027, 1, 17, 0, 0, tzinfo=IST)
+    assert q.status()["used"] == 0 and q.remaining() == 500 and q.status()["period_start"] == "2027-01-17"
 
 
 # ---- risk policy -----------------------------------------------------------

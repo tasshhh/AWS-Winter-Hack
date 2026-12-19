@@ -110,7 +110,7 @@ class QuotaTracker:
         clock: Callable[[], datetime] = now_ist,
         store: QuotaStore | None = None,
         *,
-        reset_day: int = 18,
+        reset_day: int = 17,
         seed_used: int = 0,
         seed_period: str = "",
     ):

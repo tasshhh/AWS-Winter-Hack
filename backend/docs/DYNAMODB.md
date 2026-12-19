@@ -34,12 +34,11 @@ Idempotent creation: `begin` is a conditional write (one attempt wins; a retry d
 
 ## Quota
 
-* Billing-period key: the provider period starting on the reset day (default 18th, `RAIL_QUOTA_RESET_DAY`). Period of 18 Dec 2026 runs to 17 Jan 2027; the next starts 18 Jan.
-* **The 18th is the account owner's statement; it is not verified by anything in this repository or by any recorded response** (headers only carry the remaining count). Confirm on the provider dashboard. If wrong, change `RAIL_QUOTA_RESET_DAY` (1-28) and `RAIL_QUOTA_SEED_PERIOD`.
+* Billing-period key: the provider period starting on the reset day (default 17th, `RAIL_QUOTA_RESET_DAY`, the account owner's final statement). The current period runs 17 Dec 2026 to 16 Jan 2027; the next starts 17 Jan 2027.
 * Reserve before every request: one conditional `UpdateItem` (`used < limit`), so simultaneous Lambdas cannot overshoot. In `development` mode the last 150 are held back for the demo.
 * Given back only when the request never reached the provider (connection failure). Timeouts after sending, HTTP errors and 429 stay counted, as the provider counts them.
 * After each response the counter is raised (never lowered) to the provider's own count from `X-RateLimit-Remaining-Month`.
-* Seed: `RAIL_QUOTA_SEED_USED=6` for period `RAIL_QUOTA_SEED_PERIOD=2026-12-18`, applied as `max(existing, 6)`. It can never lower a higher counter and never applies to another period.
+* Seed: `RAIL_QUOTA_SEED_USED=6` for period `RAIL_QUOTA_SEED_PERIOD=2026-12-17`, applied as `max(existing, 6)`. It can never lower a higher counter and never applies to another period.
 
 ## Measured sizes (recorded real responses)
 

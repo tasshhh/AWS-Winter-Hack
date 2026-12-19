@@ -29,9 +29,9 @@ class Settings:
     monthly_quota: int = 500
     quota_reserve: int = 150
     quota_mode: str = "development"
-    # The provider renews on this day of the month (user-stated: 18th; not independently verified).
+    # The provider's billing period starts on this day of the month (account owner's final statement: 17th).
     # Usage already consumed in the period starting `quota_seed_period` before our counter existed.
-    quota_reset_day: int = 18
+    quota_reset_day: int = 17
     quota_seed_used: int = 0  # deployment default (6) comes from the environment; see .env.example
     quota_seed_period: str = ""
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
@@ -95,9 +95,9 @@ class Settings:
             monthly_quota=int(get("RAIL_MONTHLY_QUOTA", "500")),
             quota_reserve=int(get("RAIL_QUOTA_RESERVE", "150")),
             quota_mode=get("FOG_QUOTA_MODE", "development"),
-            quota_reset_day=int(get("RAIL_QUOTA_RESET_DAY", "18")),
+            quota_reset_day=int(get("RAIL_QUOTA_RESET_DAY", "17")),
             quota_seed_used=int(get("RAIL_QUOTA_SEED_USED", "6")),
-            quota_seed_period=get("RAIL_QUOTA_SEED_PERIOD", "2026-12-18"),
+            quota_seed_period=get("RAIL_QUOTA_SEED_PERIOD", "2026-12-17"),
             cors_origins=origins,
             model_path=get("FOG_MODEL_PATH"),
             provisional_sigma_min=float(get("FOG_PROVISIONAL_SIGMA_MIN", "30")),
