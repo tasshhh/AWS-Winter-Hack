@@ -1,0 +1,8 @@
+# Role C generated local outputs, scratch space, and review archive
+local/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.tmp
+*.staging*

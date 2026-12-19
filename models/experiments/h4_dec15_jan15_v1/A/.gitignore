@@ -1,0 +1,7 @@
+# Role A generated outputs, staging artifacts, caches, and bundles stay local.
+local/
+__pycache__/
+*.py[cod]
+*.tmp
+*.staging*
+.pytest_cache/

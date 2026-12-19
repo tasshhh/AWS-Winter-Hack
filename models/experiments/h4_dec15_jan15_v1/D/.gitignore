@@ -1,0 +1,7 @@
+# Ignore Agent D generated local outputs, caches, and temporary staging
+local/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.tmp

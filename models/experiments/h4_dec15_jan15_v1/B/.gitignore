@@ -1,0 +1,7 @@
+# Role B generated artifacts, model binaries, caches, and temporary staging files
+local/
+__pycache__/
+*.py[cod]
+*.tmp
+*.staging*
+.pytest_cache/
