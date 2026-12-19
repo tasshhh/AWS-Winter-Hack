@@ -100,13 +100,21 @@ def parse_train_schedule(
             raise RunNotAvailable(
                 f"Train {train_number} is cancelled on {origin_date.isoformat()}.", reason="cancelled"
             )
-        route = data.get("route")
-        if route is None:
-            route = []
-        if not isinstance(route, list):
+        if "route" not in data or not isinstance(data["route"], list):
             raise KeyError("route")
+        route = data["route"]
+        for s in route:
+            if (
+                not isinstance(s, dict)
+                or not isinstance(s.get("isHalt"), bool)
+                or not isinstance(s.get("sequence"), int)
+                or isinstance(s.get("sequence"), bool)
+                or not isinstance(s.get("stationCode"), str)
+                or not s["stationCode"].strip()
+            ):
+                raise ValueError("Malformed route entry.")
         halts_raw = sorted(
-            (s for s in route if isinstance(s, dict) and s.get("isHalt") is True),
+            (s for s in route if s["isHalt"] is True),
             key=lambda s: s["sequence"],
         )
         if len(halts_raw) < 2:

@@ -745,3 +745,56 @@ def test_discovered_connecting_train_resolves_station_and_works_in_stale_grace()
     conn = r.json()["commitment"]["connection"]
     assert conn["boarding_station"] == {"code": "ZZZ", "name": "Zed Junction"}
     assert conn["departure"]["live_check"] == "performed"
+
+
+@pytest.mark.parametrize("bad_route_kind", ["omitted", "null", "non_dict_elements", "malformed_dict_element"])
+def test_malformed_route_structure_returns_503_and_is_not_negative_cached(bad_route_kind):
+    hits = []
+    bad = _clone_fixture_as(RAW_12420, "12309", "Malformed Route Test", start_date="2026-12-19")
+    if bad_route_kind == "omitted":
+        del bad["data"]["route"]
+    elif bad_route_kind == "null":
+        bad["data"]["route"] = None
+    elif bad_route_kind == "non_dict_elements":
+        bad["data"]["route"] = ["upstream-error", None, 7]
+    elif bad_route_kind == "malformed_dict_element":
+        bad["data"]["route"] = [{"unexpected": "shape"}]
+    good = _clone_fixture_as(RAW_12420, "12309", "Recovered Express", start_date="2026-12-19")
+    responses = [httpx.Response(200, json=bad), httpx.Response(200, json=good)]
+
+    def handler(req):
+        hits.append(str(req.url))
+        return responses.pop(0)
+
+    c, _, clk = _make_live_app(handler)
+    r1 = c.post("/api/v1/trains/lookup", json={"train_number": "12309"})
+    assert r1.status_code == 503 and r1.json()["error"]["code"] == "provider_unavailable"
+    assert len(hits) == 1
+
+    # Advance past the 5-min live cache TTL (still well inside the 1-hour negative cache window):
+    # the recovered provider MUST be consulted and succeed (no 1-hour false negative was written).
+    clk.advance(seconds=301)
+    r2 = c.post("/api/v1/trains/lookup", json={"train_number": "12309"})
+    assert r2.status_code == 200 and r2.json()["train"]["name"] == "Recovered Express"
+    assert len(hits) == 2
+
+
+def test_valid_empty_route_still_returns_404_and_is_negative_cached_for_one_hour():
+    hits = []
+    empty_route = _clone_fixture_as(RAW_12420, "12325", "Empty Route Express", start_date="2026-12-19")
+    empty_route["data"]["route"] = []
+
+    def handler(req):
+        hits.append(str(req.url))
+        return httpx.Response(200, json=empty_route)
+
+    c, _, clk = _make_live_app(handler)
+    r1 = c.post("/api/v1/trains/lookup", json={"train_number": "12325"})
+    assert r1.status_code == 404 and r1.json()["error"]["code"] == "unsupported_train"
+    assert len(hits) == 1
+
+    # Still blocked by the 1-hour per-date negative cache after 5 min
+    clk.advance(seconds=301)
+    r2 = c.post("/api/v1/trains/lookup", json={"train_number": "12325"})
+    assert r2.status_code == 404 and r2.json()["error"]["code"] == "unsupported_train"
+    assert len(hits) == 1
