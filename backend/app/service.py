@@ -125,6 +125,15 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
             return h.sched_arr or h.sched_dep
         return ist_datetime(origin_date, train.stops[i].sched_min)
 
+    def sched_arr_at(i: int) -> Optional[dt.datetime]:
+        """Scheduled arrival timestamp for stop i (never substituting departure time for ML features)."""
+        h = halts.get(train.stops[i].code)
+        if h is not None:
+            return h.sched_arr
+        if i == 0:
+            return None
+        return ist_datetime(origin_date, train.stops[i].sched_min)
+
     scheduled_dest = sched_at(d_idx)
 
     predictions: list[StopPredictionOut] = []
@@ -147,14 +156,34 @@ async def predict_journey(req: PredictionRequest, services: Services) -> Predict
         # Observed live status (above) is always fetched before any model feature is built.
         if engine.method == "trained_model" and ml_stops:
             try:
-                ctx = PredictionContext(train, last_idx, run.delay_min, run.as_of, ml_stops,
-                                        current_arrival_delay_min=run.arrival_delay_min)
+                cand_sched_arr = {i: sched_arr_at(i) for i, _ in ml_stops}
+                ctx = PredictionContext(
+                    train,
+                    last_idx,
+                    run.delay_min,
+                    run.as_of,
+                    ml_stops,
+                    current_arrival_delay_min=run.arrival_delay_min,
+                    current_scheduled_arrival=sched_arr_at(last_idx),
+                    candidate_scheduled_arrivals=cand_sched_arr,
+                )
                 result = engine.predict(ctx)
-                method, model_version = result.method, result.model_version
-                delays.update({p.stop_index: (p.delay_min, result.method) for p in result.predictions})
-                to_baseline = base_stops
+                if result.diagnostics:
+                    diag.extend(result.diagnostics)
+                predicted_indices = {p.stop_index for p in result.predictions}
+                if result.predictions:
+                    method, model_version = result.method, result.model_version
+                    delays.update({p.stop_index: (p.delay_min, result.method) for p in result.predictions})
+                missed_ml = tuple((i, s) for i, s in ml_stops if i not in predicted_indices)
+                if result.stop_fallbacks:
+                    for _, reason in result.stop_fallbacks:
+                        diag.append(f"Per-stop model fallback to baseline: {reason}")
+                    if not result.predictions:
+                        fallback_reason = "; ".join(reason for _, reason in result.stop_fallbacks)
+                to_baseline = missed_ml + base_stops
             except ModelUnavailable as exc:
                 fallback_reason = exc.message  # internal only: the passenger just gets the baseline
+                diag.append(f"Model unavailable; falling back to carry-forward baseline: {exc.message}")
         if to_baseline:
             res = BaselineEngine().predict(PredictionContext(train, last_idx, run.delay_min, run.as_of, to_baseline))
             delays.update({p.stop_index: (p.delay_min, res.method) for p in res.predictions})
