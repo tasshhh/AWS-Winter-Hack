@@ -1,0 +1,8 @@
+# Generated local outputs, review archives, caches, and temp directories
+local/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.tmp
+*.zip

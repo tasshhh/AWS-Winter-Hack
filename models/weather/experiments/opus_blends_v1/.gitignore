@@ -1,0 +1,8 @@
+# Local run outputs, caches, and scratch directories
+local/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.tmp
+.tmp_*/
+*.zip
