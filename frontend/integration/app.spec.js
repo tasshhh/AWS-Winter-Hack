@@ -284,7 +284,7 @@ test("real unsupported backend response via changed transit payload stays unsupp
     await route.fulfill({ response });
   }, { times: 1 });
   await page.getByRole("button", { name: "Start tracking", exact: true }).click();
-  await expect(page.getByText("No tracking session was saved.", { exact: false })).toBeVisible();
+  await expect(page.getByText("No tracking session remains active.", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Stop tracking", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "New search" }).click();
   await journey(page);

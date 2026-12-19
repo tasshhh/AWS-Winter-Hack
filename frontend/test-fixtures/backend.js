@@ -7,6 +7,7 @@ export function inventory(dataMode = "fixture") {
   return { data_mode: dataMode, trains: [{ number: "12004", name: "Lucknow Shatabdi Express",
     verified_current_timetable: false }], stops: { "12004": stops.map(([code, name], index) => ({
     station: { code, name }, day_offset: 0, boarding_day_offset: 0,
+    coverage: index === stops.length - 1 ? "terminal_carry_forward" : "ml",
     scheduled_time_ist: `${10 + index}:00`, scheduled_departure_ist: index === stops.length - 1 ? null : `${10 + index}:02`,
   })) } };
 }

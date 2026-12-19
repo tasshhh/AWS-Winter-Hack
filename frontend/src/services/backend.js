@@ -20,6 +20,9 @@ export class JourneyError extends Error {
     const messages = {
       invalid_request: "Check the train, stations, dates, times and buffer, then try again.",
       unsupported_train: "This train is no longer in the available inventory. Reload the train list.",
+      train_cancelled: "This train is cancelled for the selected journey date. Choose another train or date.",
+      train_not_started: "This train has not started its journey yet. Live running information will be available after departure.",
+      date_out_of_range: "Live information is available only for trains starting between two days before today and one day after today (IST). Check your boarding date and station.",
       tracking_session_not_found: "The saved tracking session has expired.",
       mode_mismatch: "The service data mode has changed. Tracking is paused; no sample data has been substituted.",
       monitoring: "The service could not confirm the tracking state. Your result is kept; stop tracking before starting again.",
@@ -41,6 +44,39 @@ export class JourneyError extends Error {
     this.status = status;
   }
 }
+
+export const destinationEligible = stop =>
+  ["ml", "baseline_only", "terminal_carry_forward"].includes(stop?.coverage);
+
+export function downstreamDestinations(stops = [], from) {
+  const index = stops.findIndex(s => s.code === from);
+  return index < 0 ? [] : stops.slice(index + 1).filter(destinationEligible);
+}
+
+export const istToday = (now = Date.now()) => new Date(now + 330 * 60000).toISOString().slice(0, 10);
+
+export function liveBoardingWindow(stop, now = Date.now()) {
+  const offset = stop?.boarding_day_offset;
+  if (!Number.isInteger(offset) || offset < 0) return null;
+  const day = Date.parse(istToday(now) + "T00:00:00Z");
+  const date = delta => new Date(day + (offset + delta) * 86400000).toISOString().slice(0, 10);
+  return { min: date(-2), max: date(1) };
+}
+
+export function validateSelection(selected, from, to, date, live, now = Date.now()) {
+  if (!downstreamDestinations(selected?.stops, from).some(s => s.code === to)) {
+    throw new Error("Choose a supported destination after your boarding station.");
+  }
+  if (live) {
+    const window = liveBoardingWindow(selected.stops.find(s => s.code === from), now);
+    if (!window) throw new Error("Boarding-date information is unavailable for this station. Reload the train list before tracking.");
+    if (date < window.min || date > window.max) throw new JourneyError("date_out_of_range");
+  }
+}
+
+export const definitiveRejection = error =>
+  (error.status === 409 && ["train_cancelled", "train_not_started"].includes(error.code)) ||
+  ([400, 409, 422].includes(error.status) && error.code === "date_out_of_range");
 
 export function mapTrackingRequest({ train, date, from, to, commitment }) {
   if (!/^\d{5}$/.test(train || "") || !/^[A-Z0-9]{1,8}$/.test(from || "") ||
@@ -106,6 +142,7 @@ export function passengerAssessment(raw) {
   return {
     supported: raw.supported, data_mode: raw.data_mode, train_number: text(raw.train_number),
     uncovered: raw.uncovered === true || raw.unsupported_reason?.code === "destination_not_covered",
+    dateOutOfRange: raw.dateOutOfRange === true || raw.unsupported_reason?.code === "date_out_of_range",
     train_name: text(raw.train_name), boarding_date: text(raw.boarding_date), origin_date: text(raw.origin_date),
     boarding_station: station(raw.boarding_station), destination_station: station(raw.destination_station),
     generated_at: timestamp(raw.generated_at), prediction_as_of: timestamp(raw.prediction_as_of),
@@ -152,8 +189,9 @@ export function passengerAssessment(raw) {
 export function createBackendApi(config, fetcher = globalThis.fetch) {
   async function request(path, method = "GET", body, key) {
     const controller = new AbortController();
-    // A keyed duplicate can wait 25 seconds on the server before returning 409.
-    const timer = setTimeout(() => controller.abort(), method === "POST" ? 35000 : 15000);
+    // Lambda allows 29s, HTTP Gateway 30s. Keep 5s transport margin for every
+    // method; an ambiguous timeout still needs same-key tracking recovery.
+    const timer = setTimeout(() => controller.abort(), 35000);
     try {
       const response = await fetcher(config.apiBase + path, { method, signal: controller.signal,
         headers: body ? { "Content-Type": "application/json", ...(key ? { "Idempotency-Key": key } : {}) } : undefined,
@@ -175,7 +213,8 @@ export function createBackendApi(config, fetcher = globalThis.fetch) {
       if (!Array.isArray(data.trains) || !data.stops) throw new JourneyError("unavailable");
       return { data_mode: data.data_mode, trains: data.trains.map(t => ({
         number: t.number, name: t.name, verified: t.verified_current_timetable === true,
-        stops: (data.stops[t.number] || []).map(s => ({ code: s.station.code, name: s.station.name })),
+        stops: (data.stops[t.number] || []).map(s => ({ code: s.station.code, name: s.station.name,
+          coverage: s.coverage, boarding_day_offset: s.boarding_day_offset })),
       })) };
     },
     async stations(query) {

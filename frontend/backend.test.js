@@ -1,13 +1,160 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { configuration, createBackendApi, JourneyError, mapTrackingRequest, passengerAssessment } from "./src/services/backend.js";
+import { configuration, createBackendApi, downstreamDestinations, istToday, JourneyError, liveBoardingWindow,
+  mapTrackingRequest, passengerAssessment, validateSelection } from "./src/services/backend.js";
 import { activeRecord, createTracker, TRACKING_KEY } from "./src/services/tracking.js";
 import { assessment, inventory, request, tracking } from "./test-fixtures/backend.js";
+import { liveInventory } from "./test-fixtures/live-inventory.js";
 
 const config = { ...configuration(), mode: "backend" };
 const connection = { type: "connection", date: "2026-12-19", time: "16:00", buffer: "45",
   train: "99999", station: "LJN", priority: 2 };
 const form = { train: "12004", date: "2026-12-19", from: "NDLS", to: "CNB", commitment: connection };
+
+test("all eight actual live routes retain every coverage value and ordered downstream defaults", async () => {
+  const raw = liveInventory();
+  const data = await createBackendApi({ ...config, backendMode: "live" }, async () =>
+    new Response(JSON.stringify(raw))).inventory();
+  assert.deepEqual(data.trains.map(t => t.number).sort(),
+    ["12004", "12003", "12398", "12454", "12420", "12302", "12034", "12419"].sort());
+  for (const train of data.trains) {
+    assert.deepEqual(train.stops.map(s => s.coverage), raw.stops[train.number].map(s => s.coverage));
+    for (const [index, from] of train.stops.entries()) {
+      const choices = downstreamDestinations(train.stops, from.code);
+      assert.deepEqual(choices, train.stops.slice(index + 1).filter(s => s.coverage !== "none"));
+      for (const to of choices) validateSelection(train, from.code, to.code, "2026-12-19", false);
+      assert.throws(() => validateSelection(train, from.code, from.code, "2026-12-19", false), /supported/);
+    }
+    if (["12398", "12454", "12302"].includes(train.number)) {
+      assert.equal(train.stops.at(-1).coverage, "none");
+      assert.notEqual(downstreamDestinations(train.stops, train.stops[0].code).at(-1).code, train.stops.at(-1).code);
+    }
+  }
+  assert.equal(data.trains.find(t => t.number === "12004").stops.at(-1).code, "LJN");
+  assert.equal(data.trains.find(t => t.number === "12419").stops[0].code, "LKO");
+});
+
+test("unknown or missing coverage never guesses eligibility; none still permits boarding", () => {
+  const train = { stops: [
+    { code: "A", coverage: "none" }, { code: "B" }, { code: "C", coverage: "future" },
+    { code: "D", coverage: "baseline_only" }, { code: "E", coverage: "terminal_carry_forward" },
+  ] };
+  assert.deepEqual(downstreamDestinations(train.stops, "A").map(s => s.code), ["D", "E"]);
+  validateSelection(train, "A", "E", "2026-12-19", false);
+  assert.throws(() => validateSelection(train, "A", "B", "2026-12-19", false), /supported/);
+  assert.deepEqual(downstreamDestinations(train.stops, "missing"), []);
+  assert.deepEqual(downstreamDestinations(train.stops, "E"), []);
+});
+
+test("live date bounds use IST rollover and departure-day offset, never arrival-day offset", () => {
+  const now = Date.parse("2026-12-19T18:29:59Z");
+  const stop = { code: "A", coverage: "none", boarding_day_offset: 1, day_offset: 0 };
+  assert.equal(istToday(now), "2026-12-19");
+  assert.equal(istToday(now + 1000), "2026-12-20");
+  assert.deepEqual(liveBoardingWindow(stop, now), { min: "2026-12-18", max: "2026-12-21" });
+  const train = { stops: [stop, { code: "B", coverage: "ml" }] };
+  for (const date of ["2026-12-18", "2026-12-21"]) validateSelection(train, "A", "B", date, true, now);
+  for (const date of ["2026-12-17", "2026-12-22"]) {
+    assert.throws(() => validateSelection(train, "A", "B", date, true, now), e => e.code === "date_out_of_range");
+    validateSelection(train, "A", "B", date, false, now);
+  }
+  assert.throws(() => validateSelection(train, "A", "B", "2026-12-18", true, now + 1000), /boarding date/);
+  delete stop.boarding_day_offset;
+  assert.equal(liveBoardingWindow(stop, now), null);
+  assert.throws(() => validateSelection(train, "A", "B", "2026-12-19", true, now), /Reload/);
+});
+
+test("structured train/date rejections clear initial operations only; refresh retains cancellation handle", async () => {
+  for (const [code, status] of [["train_cancelled", 409], ["train_not_started", 409], ["date_out_of_range", 422]]) {
+    const h = harness();
+    let posts = 0;
+    let oldKey;
+    const failing = createBackendApi(config, async () => new Response(JSON.stringify({ error: { code } }), { status }));
+    h.api.create = async (body, key) => { posts++; oldKey = key; return failing.create(body, key); };
+    await assert.rejects(h.tracker.start(request), e => e.code === code);
+    assert.equal(posts, 1);
+    assert.equal(h.tracker.read(), null);
+    h.api.create = async (body, key) => { assert.notEqual(key, oldKey); return tracking(body); };
+    await h.tracker.start(request);
+    const sessionId = h.tracker.read().sessionId;
+    h.api.refresh = failing.refresh;
+    await assert.rejects(h.tracker.refresh(), e => e.code === code);
+    assert.equal(h.tracker.read().sessionId, sessionId);
+    assert.equal(h.tracker.read().status, "paused");
+    await h.tracker.stop();
+    assert.equal(h.calls.at(-1), "DELETE");
+  }
+});
+
+test("HTTP200 unsupported date response closes both initial and refreshed tracking without DELETE", async () => {
+  const response = { ...tracking(), assessment: { ...assessment(), supported: false,
+    unsupported_reason: { code: "date_out_of_range", message: "INTERNAL" } },
+  monitoring: { state: "final", reason: "unsupported", session_closed: true } };
+  for (const refresh of [false, true]) {
+    const h = harness();
+    if (refresh) { await h.tracker.start(request); h.api.refresh = async () => response; }
+    else h.api.create = async () => response;
+    const result = await (refresh ? h.tracker.refresh() : h.tracker.start(request));
+    assert.equal(result.assessment.dateOutOfRange, true);
+    assert.equal(h.tracker.read(), null);
+    assert.equal(h.calls.includes("DELETE"), false);
+  }
+});
+
+test("non-contract gateway503/504 remain ambiguous and preserve immutable same-key recovery", async () => {
+  for (const [status, body] of [[503, '{"message":"Service Unavailable"}'], [504, "Gateway timeout"]]) {
+    const api = createBackendApi(config, async () => new Response(body, { status }));
+    const h = harness({ create: api.create });
+    await assert.rejects(h.tracker.start(request), e => e.code === "retry_tracking");
+    const saved = h.tracker.read();
+    assert.equal(saved.status, "uncertain");
+    h.api.create = async (body, key) => {
+      assert.deepEqual(body, request); assert.equal(key, saved.idempotencyKey); return tracking(body);
+    };
+    await h.tracker.refresh();
+  }
+});
+
+test("a definitive error during lost-response replay cannot prove the original session was never created", async () => {
+  const h = harness({ create: async () => { throw new JourneyError("unavailable", 504); } });
+  await assert.rejects(h.tracker.start(request));
+  const key = h.tracker.read().idempotencyKey;
+  h.api.create = async () => { throw new JourneyError("train_cancelled", 409); };
+  await assert.rejects(h.tracker.refresh(), e => e.code === "train_cancelled");
+  assert.equal(h.tracker.read().status, "uncertain");
+  assert.equal(h.tracker.read().idempotencyKey, key);
+  await assert.rejects(h.tracker.start(request), /Confirm replacement/);
+  await assert.rejects(h.tracker.stop(), e => e.code === "train_cancelled");
+  assert.equal(h.tracker.read().stopRequested, true);
+  h.api.create = async (body, retryKey) => { assert.equal(retryKey, key); return tracking(body); };
+  await h.tracker.refresh();
+  assert.equal(h.tracker.read().status, "stopped");
+  assert.equal(h.calls.at(-1), "DELETE");
+});
+
+test("GET and POST permit a slow30s response and both abort at35s", async context => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  const signals = [];
+  const api = createBackendApi(config, async (_, options) => {
+    signals.push(options.signal);
+    await new Promise((resolve, reject) => {
+      setTimeout(resolve, 30000);
+      options.signal.addEventListener("abort", () => reject(new Error("aborted")));
+    });
+    return new Response(JSON.stringify(tracking()));
+  });
+  const get = api.refresh("one"), post = api.create(request, crypto.randomUUID());
+  context.mock.timers.tick(30000);
+  await Promise.all([get, post]);
+  assert.ok(signals.every(signal => !signal.aborted));
+  const hanging = createBackendApi(config, (_, options) => new Promise((_, reject) => {
+    options.signal.addEventListener("abort", () => reject(new Error("aborted")));
+  }));
+  const rejected = [assert.rejects(hanging.refresh("one"), /temporarily/),
+    assert.rejects(hanging.create(request, crypto.randomUUID()), /temporarily/)];
+  context.mock.timers.tick(35000);
+  await Promise.all(rejected);
+});
 
 function harness(overrides = {}) {
   const values = new Map();
