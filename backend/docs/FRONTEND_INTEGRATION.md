@@ -382,22 +382,19 @@ a finished session now returns 404 on the next refresh.
   backend flag says; in live modes they are always `null`.
 - Never show stack traces; the backend never sends them.
 
-## 7. Planned: SNS notifications and EventBridge monitoring (not implemented)
+## 7. Background monitoring (implemented) and notifications (not implemented)
 
-Only the contract below needs thinking about now; the current tracking API is built to support it.
-
-- Background monitoring: an EventBridge rule runs every 10 minutes and invokes a Lambda that loads active tracking
-  sessions (stored in DynamoDB instead of memory), runs the same assessment code, and publishes to SNS when
-  `alerts.new` is non-empty. In-app polling keeps working unchanged and reads the same session state.
-- **Planned request addition** on `POST /api/v1/tracking`: optional
-  `"notify": {"channel": "email" | "sms", "address": "..."}`. Email subscriptions need the user to confirm via the
-  SNS confirmation message (SMS needs account-level SMS setup and is likely out of MVP). The response would add
-  `notify: {"status": "pending_confirmation" | "active" | "none"}`.
-- **Planned**: `alerts[].alert_id` and `alerts[].delivered_via: ["in_app", "email"]` so the UI can show what was sent
-  and avoid duplicating a toast for an alert already delivered by email.
-- **Frontend work then**: an optional email field plus a "confirm your email" state, a way to stop tracking
-  (`DELETE`), and handling of server-initiated alerts that appear in `recent` while the app was closed.
-  No change to the request/response shapes above is expected.
+- An EventBridge rule runs a Lambda **every 10 minutes**. It re-assesses every active tracking session with the same code
+  the app uses, so an alert that arises while the passenger's app is closed is stored on **that session only**. Nobody else
+  sees it. The monitor never creates, extends or deletes sessions and never sends anything to anyone.
+- **What the frontend does:** keep polling `GET /api/v1/tracking/{id}` while the app is open. On open or refresh, treat
+  `alerts.recent` entries newer than the last one you displayed as missed alerts and show them (the monitor's alerts are
+  already deduplicated, so `alerts.new` will be empty for them). There is no push, email or SMS yet, and **no `notify`
+  field**: do not send one.
+- When a journey reaches its final state the monitor stops re-assessing it (no more railway requests); the next GET still
+  returns the final result with `monitoring.state: "final"` and then closes the session, as described in 5.1.
+- Browser push (Web Push + service worker) is a possible later stretch goal; it would add a subscription endpoint and would
+  not change the shapes above.
 
 ## 8. Supported train inventory and how it expands
 

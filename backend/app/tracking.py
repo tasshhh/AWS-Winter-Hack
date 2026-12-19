@@ -36,6 +36,9 @@ class TrackingRecord:
     expires_at: datetime
     idem_key: Optional[str] = None
     confirmed: bool = True
+    # Set by the background monitor once the journey is final: it stops re-assessing (no railway quota) but the
+    # session stays until the passenger fetches the result (the next GET reports the final state and closes it).
+    monitor_final: bool = False
 
 
 @dataclass
@@ -155,6 +158,12 @@ class TrackingStore:
         if touch:
             record.expires_at = now + self.ttl  # sliding expiry while the app keeps polling
         return record
+
+    def mark_monitor_final(self, session_id: str, value: bool = True) -> None:
+        with self._lock:
+            record = self._data.get(session_id)
+            if record is not None:
+                record.monitor_final = value
 
     def list_active(self) -> list[TrackingRecord]:
         now = self.clock()

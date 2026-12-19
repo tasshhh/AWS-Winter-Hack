@@ -448,7 +448,7 @@ class DynamoTrackingStore:
         return TrackingRecord(
             session_id, PredictionRequest.model_validate_json(item["data"]),
             datetime.fromisoformat(item["created_at"]), datetime.fromisoformat(item["expires_at"]),
-            item.get("idem_key"),
+            item.get("idem_key"), monitor_final=bool(item.get("monitor_final", False)),
         )
 
     def _touch(self, record: TrackingRecord, now: datetime) -> bool:
@@ -531,6 +531,15 @@ class DynamoTrackingStore:
     def finish(self, session_id: str) -> bool:
         """The backend closed a finished journey."""
         return self._end(session_id, "finished")
+
+    def mark_monitor_final(self, session_id: str, value: bool = True) -> None:
+        """Tell the background monitor to stop re-assessing this session. Never creates or revives a session."""
+        try:
+            self.table.update_item(
+                Key=self._meta_key(session_id), UpdateExpression="SET monitor_final = :v",
+                ConditionExpression="attribute_exists(pk)", ExpressionAttributeValues={":v": value})
+        except self._conflict():
+            pass  # the session was deleted meanwhile: nothing to mark
 
     def list_active(self) -> list[TrackingRecord]:
         """Live sessions for the background monitor. Does not extend their expiry. An index row whose

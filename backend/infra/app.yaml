@@ -1,0 +1,191 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Fog Mode application (hackathon MVP): one Lambda serving the FastAPI backend through an HTTP API, and one Lambda
+  run by EventBridge every 10 minutes to re-assess active tracking sessions. State lives in the fogmode-data stack's
+  DynamoDB table. Everything sits inside the free tier at this scale. No SNS, no email, no SMS.
+
+Parameters:
+  TableName:
+    Type: String
+    Default: fogmode-state
+  DataMode:
+    Type: String
+    Default: fixture
+    AllowedValues: [fixture, live_baseline, live_ml]
+    Description: fixture = simulated railway data, zero railway quota. Live modes also need the railway key (not set by this template).
+  CorsOrigins:
+    Type: String
+    Default: "http://localhost:5173,http://127.0.0.1:5173"
+    Description: Comma-separated browser origins allowed to call the API.
+  MonitorSchedule:
+    Type: String
+    Default: "rate(10 minutes)"
+  MonitorState:
+    Type: String
+    Default: ENABLED
+    AllowedValues: [ENABLED, DISABLED]
+  ApiRatePerSecond:
+    Type: Number
+    Default: 10
+  ApiBurst:
+    Type: Number
+    Default: 20
+
+Resources:
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: fogmode-table-and-logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:ConditionCheckItem
+                Resource: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${TableName}"
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource:
+                  - !GetAtt ApiLogGroup.Arn
+                  - !GetAtt MonitorLogGroup.Arn
+                  - !Sub "${ApiLogGroup.Arn}:*"
+                  - !Sub "${MonitorLogGroup.Arn}:*"
+      Tags:
+        - { Key: project, Value: fogmode }
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/fogmode-api
+      RetentionInDays: 7
+
+  MonitorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/fogmode-monitor
+      RetentionInDays: 7
+
+  ApiFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: ApiLogGroup
+    Properties:
+      FunctionName: fogmode-api
+      Runtime: python3.12
+      Architectures: [x86_64]
+      Handler: app.lambda_api.handler
+      Role: !GetAtt FunctionRole.Arn
+      MemorySize: 512
+      Timeout: 29
+      # Placeholder; the real package is uploaded with `aws lambda update-function-code` (see backend/infra/DEPLOY.md).
+      Code:
+        ZipFile: "def handler(event, context):\n    return {'statusCode': 503, 'body': 'not deployed yet'}\n"
+      Environment:
+        Variables:
+          FOG_DATA_MODE: !Ref DataMode
+          FOG_STORAGE: dynamodb
+          FOG_DYNAMODB_TABLE: !Ref TableName
+          FOG_CACHE_DIR: /tmp
+          CORS_ORIGINS: !Ref CorsOrigins
+      Tags:
+        - { Key: project, Value: fogmode }
+
+  MonitorFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: MonitorLogGroup
+    Properties:
+      FunctionName: fogmode-monitor
+      Runtime: python3.12
+      Architectures: [x86_64]
+      Handler: app.lambda_monitor.handler
+      Role: !GetAtt FunctionRole.Arn
+      MemorySize: 512
+      Timeout: 120
+      Code:
+        ZipFile: "def handler(event, context):\n    return {'status': 'not deployed yet'}\n"
+      Environment:
+        Variables:
+          FOG_DATA_MODE: !Ref DataMode
+          FOG_STORAGE: dynamodb
+          FOG_DYNAMODB_TABLE: !Ref TableName
+          FOG_CACHE_DIR: /tmp
+      Tags:
+        - { Key: project, Value: fogmode }
+
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: fogmode-api
+      ProtocolType: HTTP
+      Tags: { project: fogmode }
+
+  ApiIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt ApiFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  ApiRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "$default"
+      Target: !Sub "integrations/${ApiIntegration}"
+
+  ApiStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: "$default"
+      AutoDeploy: true
+      # Caps the whole API so a runaway client cannot run up Lambda / DynamoDB usage.
+      DefaultRouteSettings:
+        ThrottlingRateLimit: !Ref ApiRatePerSecond
+        ThrottlingBurstLimit: !Ref ApiBurst
+
+  ApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*"
+
+  MonitorRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: fogmode-monitor-every-10-min
+      ScheduleExpression: !Ref MonitorSchedule
+      State: !Ref MonitorState
+      Targets:
+        - Id: monitor
+          Arn: !GetAtt MonitorFunction.Arn
+
+  MonitorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref MonitorFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt MonitorRule.Arn
+
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  ApiFunctionName:
+    Value: !Ref ApiFunction
+  MonitorFunctionName:
+    Value: !Ref MonitorFunction

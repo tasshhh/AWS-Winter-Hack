@@ -191,6 +191,8 @@ def create_app(services: Optional[Services] = None, settings: Optional[Settings]
         if monitoring.state == "final":
             _close(record.session_id, "finished")  # a finished journey stops consuming railway quota
             monitoring.session_closed = True
+        elif record.monitor_final:
+            services.tracking.mark_monitor_final(record.session_id, False)  # no longer final: monitor resumes
         return TrackingState(session_id=record.session_id, created_at=record.created_at,
                              expires_at=record.expires_at, new_session=new_session, replayed=replayed,
                              monitoring=monitoring, assessment=assessment)
