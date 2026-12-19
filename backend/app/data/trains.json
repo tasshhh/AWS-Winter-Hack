@@ -118,5 +118,117 @@
     "dep": null
    }
   ]
+ },
+ "12398": {
+  "name": "Mahabodhi Express",
+  "source": "railradar_recorded_20261219",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 745
+   },
+   {
+    "code": "ALJN",
+    "name": "Aligarh Jn",
+    "arr": 845,
+    "dep": 847
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1075,
+    "dep": 1080
+   },
+   {
+    "code": "BRE",
+    "name": "Bharwari",
+    "arr": 1174,
+    "dep": 1175
+   },
+   {
+    "code": "PRYJ",
+    "name": "Prayagraj Jn",
+    "arr": 1225,
+    "dep": 1230
+   },
+   {
+    "code": "BDL",
+    "name": "Vindhyachal",
+    "arr": 1298,
+    "dep": 1300
+   },
+   {
+    "code": "DDU",
+    "name": "Pt. Deen Dayal Upadhyaya Jn",
+    "arr": 1398,
+    "dep": 1405,
+    "coverage": "none"
+   },
+   {
+    "code": "CDMR",
+    "name": "Chandauli Mjhwr",
+    "arr": 1423,
+    "dep": 1425,
+    "coverage": "none"
+   },
+   {
+    "code": "BBU",
+    "name": "Bhabua Road",
+    "arr": 1446,
+    "dep": 1448,
+    "coverage": "none"
+   },
+   {
+    "code": "KTQ",
+    "name": "Kudra",
+    "arr": 1464,
+    "dep": 1466,
+    "coverage": "none"
+   },
+   {
+    "code": "SSM",
+    "name": "Sasaram",
+    "arr": 1485,
+    "dep": 1487,
+    "coverage": "none"
+   },
+   {
+    "code": "DOS",
+    "name": "Dehri on Sone",
+    "arr": 1502,
+    "dep": 1504,
+    "coverage": "none"
+   },
+   {
+    "code": "AUBR",
+    "name": "Anugraha N Road",
+    "arr": 1518,
+    "dep": 1520,
+    "coverage": "none"
+   },
+   {
+    "code": "RFJ",
+    "name": "Rafiganj",
+    "arr": 1540,
+    "dep": 1542,
+    "coverage": "none"
+   },
+   {
+    "code": "GRRU",
+    "name": "Guraru",
+    "arr": 1554,
+    "dep": 1556,
+    "coverage": "none"
+   },
+   {
+    "code": "GAYA",
+    "name": "Gaya Jn",
+    "arr": 1615,
+    "dep": null,
+    "coverage": "none"
+   }
+  ]
  }
 }

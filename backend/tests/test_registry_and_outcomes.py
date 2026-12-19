@@ -176,7 +176,7 @@ def test_v22_pair_support_data_is_loaded_for_integration_trains():
     assert not t.pair_supported("NDLS", "CNB")  # origin is not a trigger in the training data
     assert reg.get("12003").pair_supported("ON", "GZB")
     data = json.loads((__import__("pathlib").Path(__file__).parents[1] / "app" / "data" / "ml_pairs.json").read_text("utf-8"))
-    assert set(data["trains"]) == {"12004", "12003"} and all(len(v) == 21 for v in data["trains"].values())
+    assert {"12004", "12003"} <= set(data["trains"]) and all(len(data["trains"][n]) == 21 for n in ("12004", "12003"))
 
 
 # ---- boarding_date resolution uses the boarding stop's departure day -----------------------------------
@@ -227,3 +227,14 @@ def test_inventory_loader_rejects_bad_data_and_supports_adding_a_train(tmp_path)
     (tmp_path / "dup.json").write_text(json.dumps(dup), "utf-8")
     with pytest.raises(ValueError):
         Registry.from_files(tmp_path / "dup.json", tmp_path / "none.json")
+
+
+def test_12398_recorded_response_parses_and_matches_inventory():
+    import datetime as dt
+    from app.providers.railradar_parser import parse_live_status
+    raw = json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "railradar_live_12398_inprogress_20261219.json").read_text("utf-8"))
+    run = parse_live_status(raw, "12398", dt.date(2026, 12, 19))
+    train = Registry.from_files().get("12398")
+    assert train.index_of(run.last_station_code) is not None and run.last_station_code == "ALJN"
+    assert train.pair_supported("CNB", "PRYJ") and not train.pair_supported("NDLS", "PRYJ")
+    assert train.stops[train.index_of("DDU")].coverage == "none"  # beyond the verified pairs: no prediction

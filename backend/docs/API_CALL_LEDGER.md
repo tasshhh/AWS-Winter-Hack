@@ -1,0 +1,13 @@
+# Railway API call ledger
+
+Hard cap for this project: **30 calls**. Every call needs the owner's individual approval first.
+Provider counter (`x-ratelimit-remaining-month`, 500/month) is the cross-check.
+
+| # | Date (IST) | Request | Approved | Purpose | Saved as | Provider remaining |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-18 | `trains/12004/live?date=2026-12-18` | yes | first integration check | `tests/fixtures/railradar_live_12004_20261218.json` | n/a |
+| 2 | 2026-12-18 | `trains/12003/live?date=2026-12-18` | yes | first integration check | (superseded by #3) | n/a |
+| 3 | 2026-12-18 | `trains/12003/live?date=2026-12-18` | no (repeat call, counted anyway) | repeat of #2 | `tests/fixtures/railradar_live_12003_inprogress_20261218.json` | n/a |
+| 4 | 2026-12-19 15:50 | `trains/12398/live?date=2026-12-19` | yes | inventory expansion | `tests/fixtures/railradar_live_12398_inprogress_20261219.json` | 493 |
+
+**Used: 4 of 30. Remaining: 26.** No weather calls made.

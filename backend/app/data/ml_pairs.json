@@ -178,6 +178,48 @@
     "TDL",
     "GZB"
    ]
+  ],
+  "12398": [
+   [
+    "ALJN",
+    "BDL"
+   ],
+   [
+    "ALJN",
+    "BRE"
+   ],
+   [
+    "ALJN",
+    "CNB"
+   ],
+   [
+    "ALJN",
+    "PRYJ"
+   ],
+   [
+    "BRE",
+    "BDL"
+   ],
+   [
+    "BRE",
+    "PRYJ"
+   ],
+   [
+    "CNB",
+    "BDL"
+   ],
+   [
+    "CNB",
+    "BRE"
+   ],
+   [
+    "CNB",
+    "PRYJ"
+   ],
+   [
+    "PRYJ",
+    "BDL"
+   ]
   ]
  }
 }
