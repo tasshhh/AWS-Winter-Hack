@@ -48,6 +48,44 @@ export class JourneyError extends Error {
 export const destinationEligible = stop =>
   ["ml", "baseline_only", "terminal_carry_forward"].includes(stop?.coverage);
 
+export class TrainLookupError extends Error {
+  constructor(code) {
+    const messages = {
+      invalid_request: "Enter a five-digit train number, then choose Look up train.",
+      unsupported_train: "This train's route is unavailable for today's origin date. Check the number or choose a listed train.",
+      train_cancelled: "This train is cancelled for today's origin date. Choose a listed train.",
+      date_out_of_range: "The service could not look up today's origin date. Choose a listed train or try again later.",
+      malformed: "The service returned incomplete train or station information. Your selection has not changed.",
+      unavailable: "The train lookup could not be confirmed. It was not retried. Your selection has not changed; try again later.",
+    };
+    super(messages[code] || messages.unavailable);
+    this.code = Object.hasOwn(messages, code) ? code : "unavailable";
+  }
+}
+
+const inventoryTrain = (train, stops) => ({
+  number: train.number, name: train.name, verified: train.verified_current_timetable === true,
+  stops: stops.map(s => ({ code: s.station.code, name: s.station.name,
+    coverage: s.coverage, boarding_day_offset: s.boarding_day_offset })),
+});
+
+export function lookupTrain(raw, expectedNumber) {
+  const validStation = s => typeof s?.code === "string" && /^[A-Z0-9]{1,8}$/.test(s.code) &&
+    typeof s.name === "string" && !!s.name.trim();
+  const train = raw?.train;
+  const stops = raw?.stops;
+  if (!train || train.number !== expectedNumber || typeof train.name !== "string" || !train.name.trim() ||
+      !Array.isArray(stops) || stops.length < 2 || train.stops !== stops.length ||
+      !validStation(train.origin) || !validStation(train.terminus) ||
+      !stops.every(s => validStation(s?.station) && Number.isInteger(s.boarding_day_offset) &&
+        s.boarding_day_offset >= 0 && ["ml", "baseline_only", "terminal_carry_forward", "none"].includes(s.coverage)) ||
+      new Set(stops.map(s => s.station.code)).size !== stops.length ||
+      train.origin.code !== stops[0].station.code || train.terminus.code !== stops.at(-1).station.code) {
+    throw new TrainLookupError("malformed");
+  }
+  return inventoryTrain(train, stops);
+}
+
 export function downstreamDestinations(stops = [], from) {
   const index = stops.findIndex(s => s.code === from);
   return index < 0 ? [] : stops.slice(index + 1).filter(destinationEligible);
@@ -187,13 +225,14 @@ export function passengerAssessment(raw) {
 }
 
 export function createBackendApi(config, fetcher = globalThis.fetch) {
-  async function request(path, method = "GET", body, key) {
+  async function request(path, method = "GET", body, key, signal) {
     const controller = new AbortController();
     // Lambda allows 29s, HTTP Gateway 30s. Keep 5s transport margin for every
     // method; an ambiguous timeout still needs same-key tracking recovery.
     const timer = setTimeout(() => controller.abort(), 35000);
     try {
-      const response = await fetcher(config.apiBase + path, { method, signal: controller.signal,
+      const response = await fetcher(config.apiBase + path, { method,
+        signal: signal ? AbortSignal.any([controller.signal, signal]) : controller.signal,
         headers: body ? { "Content-Type": "application/json", ...(key ? { "Idempotency-Key": key } : {}) } : undefined,
         body: body ? JSON.stringify(body) : undefined });
       if (response.status === 204) return null;
@@ -211,11 +250,17 @@ export function createBackendApi(config, fetcher = globalThis.fetch) {
       const data = await request("/api/v1/trains?include_stops=true");
       if (modeFamily(data.data_mode) !== config.backendMode) throw new JourneyError("mode_mismatch");
       if (!Array.isArray(data.trains) || !data.stops) throw new JourneyError("unavailable");
-      return { data_mode: data.data_mode, trains: data.trains.map(t => ({
-        number: t.number, name: t.name, verified: t.verified_current_timetable === true,
-        stops: (data.stops[t.number] || []).map(s => ({ code: s.station.code, name: s.station.name,
-          coverage: s.coverage, boarding_day_offset: s.boarding_day_offset })),
-      })) };
+      return { data_mode: data.data_mode, trains: data.trains.map(t => inventoryTrain(t, data.stops[t.number] || [])) };
+    },
+    async lookup(number, signal) {
+      if (config.mode !== "backend" || config.backendMode !== "live") throw new TrainLookupError("unavailable");
+      if (!/^\d{5}$/.test(number)) throw new TrainLookupError("invalid_request");
+      try {
+        return lookupTrain(await request("/api/v1/trains/lookup", "POST", { train_number: number }, undefined, signal), number);
+      } catch (error) {
+        if (error instanceof TrainLookupError) throw error;
+        throw new TrainLookupError(error instanceof JourneyError ? error.code : "unavailable");
+      }
     },
     async stations(query) {
       const data = await request("/api/v1/stations?q=" + encodeURIComponent(query));

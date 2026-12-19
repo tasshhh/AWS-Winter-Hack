@@ -14,5 +14,6 @@ export default defineConfig({
     { name: "fixture-clock", testMatch: "app-clock.spec.js" },
     { name: "standalone", testMatch: "standalone.spec.js" },
     { name: "live-mocked", testMatch: "live.spec.js", use: { timezoneId: "America/Los_Angeles" } },
+    { name: "lookup-mocked", testMatch: "lookup.spec.js", use: { timezoneId: "America/Los_Angeles" } },
   ],
 });

@@ -8,6 +8,7 @@ test("standalone production singlefile runs fully offline, restores and stops wi
   page.on("request", r => { if (/^https?:/.test(r.url())) network.push(r.url()); });
   await page.goto(pathToFileURL(resolve("dist/index.html")).href);
   await expect(page.getByRole("heading", { name: "See through the fog." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Look up train", exact: true })).toHaveCount(0);
   await expect(page.getByRole("combobox", { name: "Train name or number" })).toHaveAttribute("type", "text");
   await page.getByRole("combobox", { name: "Train name or number" }).fill("Lucknow Mail");
   await expect(page.getByLabel("From", { exact: true })).toBeEnabled();
