@@ -14,7 +14,7 @@ from .providers.fixture import FixtureRailProvider, FixtureWeatherProvider, Unav
 from .providers.openweather import OpenWeatherProvider
 from .providers.railradar import RailRadarProvider
 from .providers.railradar_parser import parse_live_status
-from .quota import QuotaTracker
+from .quota import CappedQuota, QuotaTracker
 from .registry import Registry
 from .risk import AlertStore
 from .timeutil import now_ist
@@ -88,12 +88,13 @@ def build_services(
         alerts = AlertStore(margin_step_min=settings.alert_margin_step_min)
         tracking = TrackingStore(clock)
     fixture = settings.data_mode == "fixture"
+    rail_quota = CappedQuota(quota, settings.app_rail_call_cap, clock) if settings.app_rail_call_cap > 0 else quota
     if rail is None:
         rail = (
             FixtureRailProvider(registry)
             if fixture
             else RailRadarProvider(
-                settings.railradar_api_key, fetcher, quota, settings.status_ttl_s, parser=parse_live_status
+                settings.railradar_api_key, fetcher, rail_quota, settings.status_ttl_s, parser=parse_live_status
             )
         )
     if weather is None:
@@ -104,8 +105,10 @@ def build_services(
                 settings.weather_monthly_cap, 0, "demo", None if settings.storage == "dynamodb" else cache_dir / "weather_quota.json",
                 clock, store=quota.store if settings.storage == "dynamodb" else None,
                 reset_day=1, scope="weather")
+            if settings.app_weather_call_cap > 0:
+                weather_quota = CappedQuota(weather_quota, settings.app_weather_call_cap, clock)
             weather = OpenWeatherProvider(settings.openweather_api_key, fetcher, weather_quota, ttl_s=settings.weather_ttl_s)
     return Services(
         settings, registry, rail, weather, RegistryConnectionSchedule(registry),
-        alerts, quota, fetcher, clock, tracking, _engine=engine,
+        alerts, rail_quota, fetcher, clock, tracking, _engine=engine,
     )

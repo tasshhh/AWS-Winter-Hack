@@ -30,6 +30,16 @@ Parameters:
   ApiBurst:
     Type: Number
     Default: 20
+  AppRailCallCap:
+    Type: Number
+    Default: 50
+    MinValue: 0
+    Description: HARD cap on railway calls the app itself may spend in total (shared by all Lambdas). 0 disables the cap.
+  AppWeatherCallCap:
+    Type: Number
+    Default: 15
+    MinValue: 0
+    Description: HARD cap on OpenWeather calls the app itself may spend in total. 0 disables the cap.
   ModelPath:
     Type: String
     Default: ""
@@ -113,6 +123,8 @@ Resources:
           FOG_CACHE_DIR: /tmp
           CORS_ORIGINS: !Ref CorsOrigins
           FOG_MODEL_PATH: !Ref ModelPath
+          FOG_APP_RAIL_CALL_CAP: !Ref AppRailCallCap
+          FOG_APP_WEATHER_CALL_CAP: !Ref AppWeatherCallCap
           RAILRADAR_API_KEY: !Ref RailRadarApiKey
           OPENWEATHER_API_KEY: !Ref OpenWeatherApiKey
       Tags:
@@ -138,6 +150,8 @@ Resources:
           FOG_DYNAMODB_TABLE: !Ref TableName
           FOG_CACHE_DIR: /tmp
           FOG_MODEL_PATH: !Ref ModelPath
+          FOG_APP_RAIL_CALL_CAP: !Ref AppRailCallCap
+          FOG_APP_WEATHER_CALL_CAP: !Ref AppWeatherCallCap
           RAILRADAR_API_KEY: !Ref RailRadarApiKey
           OPENWEATHER_API_KEY: !Ref OpenWeatherApiKey
       Tags:
