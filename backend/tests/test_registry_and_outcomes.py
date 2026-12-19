@@ -251,3 +251,14 @@ def test_12454_not_started_recording_is_a_clean_unavailable_and_inventory_is_val
     train = Registry.from_files().get("12454")
     assert train.boarding_day_offset(train.index_of("SBDR")) == 1  # overnight: past midnight
     assert train.pair_supported("CNB", "SBDR") and train.stops[train.index_of("CPU")].coverage == "none"
+
+
+def test_12420_recorded_response_parses_and_pairs_are_forward_only():
+    import datetime as dt
+    from app.providers.railradar_parser import parse_live_status
+    raw = json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "railradar_live_12420_inprogress_20261219.json").read_text("utf-8"))
+    run = parse_live_status(raw, "12420", dt.date(2026, 12, 19))
+    train = Registry.from_files().get("12420")
+    assert run.last_station_code == "HRS" and run.delay_basis == "departure"  # predicted halts are never treated as observed
+    assert train.pair_supported("HRS", "CNB") and not train.pair_supported("CNB", "HRS")
+    assert all(train.index_of(a) < train.index_of(b) for a, b in train.ml_pairs)

@@ -10,5 +10,6 @@ Provider counter (`x-ratelimit-remaining-month`, 500/month) is the cross-check.
 | 3 | 2026-12-18 | `trains/12003/live?date=2026-12-18` | no (repeat call, counted anyway) | repeat of #2 | `tests/fixtures/railradar_live_12003_inprogress_20261218.json` | n/a |
 | 4 | 2026-12-19 15:50 | `trains/12398/live?date=2026-12-19` | yes | inventory expansion | `tests/fixtures/railradar_live_12398_inprogress_20261219.json` | 493 |
 | 5 | 2026-12-19 15:59 | `trains/12454/live?date=2026-12-19` | yes | inventory expansion (run not started yet) | `tests/fixtures/railradar_live_12454_notstarted_20261219.json` | 492 |
+| 6 | 2026-12-19 16:06 | `trains/12420/live?date=2026-12-19` | yes | inventory expansion | `tests/fixtures/railradar_live_12420_inprogress_20261219.json` | 491 |
 
-**Used: 5 of 30. Remaining: 25.** No weather calls made.
+**Used: 6 of 30. Remaining: 24.** No weather calls made.

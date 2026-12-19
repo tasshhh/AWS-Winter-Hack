@@ -316,5 +316,113 @@
     "coverage": "none"
    }
   ]
+ },
+ "12420": {
+  "name": "Gomti Express",
+  "source": "railradar_recorded_20261219",
+  "stops": [
+   {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "arr": null,
+    "dep": 775
+   },
+   {
+    "code": "GZB",
+    "name": "Ghaziabad",
+    "arr": 809,
+    "dep": 811
+   },
+   {
+    "code": "KRJ",
+    "name": "Khurja Jn",
+    "arr": 856,
+    "dep": 858
+   },
+   {
+    "code": "ALJN",
+    "name": "Aligarh Jn",
+    "arr": 886,
+    "dep": 891
+   },
+   {
+    "code": "HRS",
+    "name": "Hathras Jn",
+    "arr": 908,
+    "dep": 910
+   },
+   {
+    "code": "TDL",
+    "name": "Tundla Jn",
+    "arr": 955,
+    "dep": 957
+   },
+   {
+    "code": "FZD",
+    "name": "Firozabad",
+    "arr": 973,
+    "dep": 975
+   },
+   {
+    "code": "SKB",
+    "name": "Shikohabad Jn",
+    "arr": 995,
+    "dep": 997
+   },
+   {
+    "code": "ETW",
+    "name": "Etawah Jn",
+    "arr": 1030,
+    "dep": 1032
+   },
+   {
+    "code": "BNT",
+    "name": "Bharthana",
+    "arr": 1050,
+    "dep": 1051
+   },
+   {
+    "code": "PHD",
+    "name": "Phaphund",
+    "arr": 1074,
+    "dep": 1075
+   },
+   {
+    "code": "JJK",
+    "name": "Jhinjhak",
+    "arr": 1089,
+    "dep": 1090
+   },
+   {
+    "code": "RURA",
+    "name": "Rura",
+    "arr": 1105,
+    "dep": 1106
+   },
+   {
+    "code": "PNKD",
+    "name": "Panki Dham",
+    "arr": 1140,
+    "dep": 1142
+   },
+   {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "arr": 1185,
+    "dep": 1190
+   },
+   {
+    "code": "ON",
+    "name": "Unnao Jn",
+    "arr": 1216,
+    "dep": 1218
+   },
+   {
+    "code": "LKO",
+    "name": "Lucknow Charbagh",
+    "arr": 1290,
+    "dep": null
+   }
+  ]
  }
 }
