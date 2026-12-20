@@ -86,7 +86,7 @@ def _fingerprint(req) -> str:
 def create_app(services: Optional[Services] = None, settings: Optional[Settings] = None) -> FastAPI:
     services = services or build_services(settings or Settings.from_env())
     fixture = services.settings.data_mode == "fixture"
-    app = FastAPI(title="transitQ API", version="0.4.0")
+    app = FastAPI(title="Fog Mode API", version="0.4.0")
     app.state.services = services
     app.add_middleware(budget.RequestBudgetMiddleware, total_s=services.settings.request_budget_s)
     app.add_middleware(
