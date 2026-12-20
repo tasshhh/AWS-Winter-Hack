@@ -25,5 +25,11 @@ Use an isolated checkout of the source revision recorded with the authorized arc
 
 - Expanded uses inputs, coverage, winter records and screen markers. The pre-cleanup checkout already lacked 136 listed entries. Obtain those separately for full reconstruction.
 - V2.2 needs stage2a, stage2b, stage2c and review data before running [materialize and verify](../V2.2/Release/README.md). Keep split assignments intact. Restore the Expanded station directory to regenerate coordinates and model metadata.
-- Weather V1 requires the input, cache, supplementary and output trees. Retain the original manifest. Historical checksum differences require investigation, including stations_final.csv, cache_manifest.csv and station_crosswalk.csv.
-- The [baseline report](../models/Baseline%20Evaluation%20Model/REPORT.md) summarizes the large archived station-pair breakdown. Keep the original results for comparison.
+- Weather V1 requires the input, cache, supplementary and output trees. Retain the original manifest. For stations_final.csv, cache_manifest.csv and station_crosswalk.csv, the original hashes match CRLF record endings with LF inside quoted fields. The verifier checks this in memory without changing the files.
+- The [baseline report](../models/baseline/REPORT.md) summarizes the large archived station-pair breakdown. Keep the original results for comparison.
+
+## Verify the archive
+
+From the repository root run `python scripts/verify_research_hashes.py`. It reports exact matches, matches after reconstructing line endings, missing entries and unresolved differences separately. Missing files are expected in a public checkout. The script returns a nonzero status for unresolved differences. Use `--require-complete` to also fail on absent files. A match after conversion explains the digest difference without certifying the working copy as byte-identical.
+
+The archived station_pair_metrics.csv stays at its original path under `models/Baseline Evaluation Model/results/`. New evaluations use `models/baseline/results/`. Historical run manifests retain their original path labels. Weather V2 paths are preserved for existing feature loaders. See the [weather workflow](../data/weather/weather_v2/data/weather/weather_v2_forecasts_20261219/README.md).

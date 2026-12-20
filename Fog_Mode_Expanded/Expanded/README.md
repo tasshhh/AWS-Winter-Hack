@@ -1,6 +1,4 @@
 # Fog Mode • Three-region railway coverage
-
-> **Archive note.** This document describes the original research package. See the [data guide](../../docs/data.md) for files required to reproduce it.
 18 December 2026 · Evidence and feasibility screen · Private workspace
 
 ## What this establishes

@@ -6,15 +6,15 @@
 **Splits evaluated:** `train` (`2025-12-01` – `2025-12-31` IST) and `validation` (`2026-01-01` – `2026-01-15` IST)  
 **Excluded splits:** `test` (`1,679,399` samples, `17,020` journeys — reserved for final scoring) and `boundary_quarantine` (`79,978` samples, `419` journeys — excluded from training and evaluation)  
 **Runtime environment:** Python `3.14.6`, pandas `3.1.1`, NumPy `2.5.4`, PyArrow `26.0.1` (cross-version timestamp compatibility verified for pandas `2.2.3` / `3.x`)  
-**Scripts:** `modelling/stage3a_baseline/baseline.py`, `modelling/stage3a_baseline/evaluate.py`  
-**Tests:** `modelling/stage3a_baseline/tests/test_stage3a_baseline.py` (`27/27` passed both normally and under `py -O`)  
+**Scripts:** `models/baseline/baseline.py`, `models/baseline/evaluate.py`
+**Tests:** `models/baseline/tests/test_baseline.py` (`27/27` passed both normally and under `py -O`)
 
 ### Reproduction Commands
 
 ```powershell
-py -m unittest discover -s modelling/stage3a_baseline/tests -v
-py -O -m unittest discover -s modelling/stage3a_baseline/tests -v
-py modelling/stage3a_baseline/evaluate.py
+py -m unittest discover -s models/baseline/tests -v
+py -O -m unittest discover -s models/baseline/tests -v
+py models/baseline/evaluate.py
 ```
 
 ---
@@ -216,7 +216,7 @@ Validation breakdown (`N = 1,518,787`):
 ## 6. Test Suite & Regression Verification Against Pre-Audit Benchmark
 
 - **Unit & integration tests:** Expanded from `9` to `27` tests covering timestamp compatibility (`Asia/Kolkata`, midnight crossings, negative delays, fractional minutes, invalid chronology, missing timestamps), global integrity (in-shard duplicates, cross-shard duplicates, substituted IDs with fixed counts, missing/unexpected IDs, corrupted destination mappings, cross-split journey overlap, split assignment mismatches, null IDs, row/shard order invariance, shared legitimate destination/journey rows), inverse journey-size weighted MAE (exact 2-journey example, multi-shard journey accumulation, signed-error non-cancellation), and strict prediction input isolation (`current_delay_min` only, target perturbation and target shuffle invariance, no-op `fit()`).
-- **Test runs:** `27/27 PASS` via `py -m unittest discover -s modelling/stage3a_baseline/tests -v` and `27/27 PASS` via `py -O -m unittest discover -s modelling/stage3a_baseline/tests -v`.
+- **Test runs:** `27/27 PASS` via `py -m unittest discover -s models/baseline/tests -v` and `27/27 PASS` via `py -O -m unittest discover -s models/baseline/tests -v`.
 - **Regression comparison against preserved original CSVs (atol = `1e-8`, rtol = `0`):**
 
 | Output File | Rows | Max Abs Diff (Previous Columns) | Byte-Identical to Original | Intended Change |
@@ -232,11 +232,11 @@ Validation breakdown (`N = 1,518,787`):
 
 ## 7. Output Artifacts
 
-All Stage 3A files live exclusively under `modelling/stage3a_baseline/`:
+All Stage 3A files live exclusively under `models/baseline/`:
 
 - `baseline.py` — Deterministic persistence model (`PersistenceBaselineModel`, 0 trainable parameters, $f(x) = x$).
 - `evaluate.py` — Sequential file-wise evaluation pipeline with read-only dataset access, cross-version `datetime64[ns]` timestamp conversion, global integrity/membership verification, SHA-256 fingerprinting, strict prediction input isolation, and global `journey_equal_mae_min`.
-- `tests/test_stage3a_baseline.py` — `27`-test unit and integration suite verified under normal and `-O` execution.
+- `tests/test_baseline.py` — `27`-test unit and integration suite verified under normal and `-O` execution.
 - `results/overall_metrics.csv` — Overall metrics (including `journey_equal_mae_min`) for `train` and `validation` (SHA-256 `7fab01591b2ea81e2de10e7f073b24ce75b7ca50cdc41a88c6de68f0bb054827`).
 - `results/delay_buckets.csv` — Stratified metrics across 9 `current_delay_min` buckets.
 - `results/duration_buckets.csv` — Stratified metrics across 7 `scheduled_segment_duration_min` buckets.

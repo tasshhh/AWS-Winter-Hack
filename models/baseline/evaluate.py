@@ -1726,7 +1726,7 @@ def default_release_dir() -> Path:
 
 
 def default_results_dir() -> Path:
-    """Resolve the default `modelling/stage3a_baseline/results` directory."""
+    """Resolve the default `models/baseline/results` directory."""
     return Path(__file__).resolve().parent / "results"
 
 

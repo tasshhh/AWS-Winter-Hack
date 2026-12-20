@@ -67,7 +67,7 @@ from models.historical.evaluation.metrics import (
 IDENTITY_TOLERANCE = 1e-6
 STAGE3A_PARITY_TOLERANCE = 1e-8
 DEFAULT_OUTPUT_DIR = Path("models/historical/evaluation/outputs")
-DEFAULT_STAGE3A_REPORT_CSV = Path("modelling/stage3a_baseline/results/overall_metrics.csv")
+DEFAULT_STAGE3A_REPORT_CSV = Path("models/baseline/results/overall_metrics.csv")
 
 
 class PredictorProtocol(Protocol):
@@ -597,7 +597,7 @@ def check_stage3a_parity(
                         )
     else:
         report["notes"].append(
-            "No Stage 3A per-sample raw prediction file exists in modelling/stage3a_baseline/ "
+            "No Stage 3A per-sample raw prediction file exists in models/baseline/ "
             "(Stage 3A stores aggregated CSV reports only)."
         )
 

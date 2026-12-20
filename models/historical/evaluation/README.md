@@ -47,7 +47,7 @@ py -m models.historical.evaluation.run --output-dir models/historical/evaluation
 Optional flags:
 - `--output-dir` (default: `models/historical/evaluation/outputs`)
 - `--stage3a-raw-predictions` (optional per-sample Stage 3A Parquet/CSV for `1e-8` parity check)
-- `--stage3a-overall-csv` (default: `modelling/stage3a_baseline/results/overall_metrics.csv`; reports `unverified` if unavailable)
+- `--stage3a-overall-csv` (default: `models/baseline/results/overall_metrics.csv`; reports `unverified` if unavailable)
 - `--validation-support` (default auto-discovery: `<data-root>/support/validation_support.parquet`; required in production)
 - `--bootstrap-replicates` (default: `1000`)
 - `--bootstrap-seed` (default: `42`)

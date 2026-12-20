@@ -230,7 +230,6 @@ __marimo__/
 
 # Preserve weather tracking, but keep credentials and editor exclusions below it.
 !/data/weather/
-!/data/weather/**
 
 # Generated V2.2 outputs are reproducible from Stage 2.
 /V2.2/Release/context/
@@ -262,3 +261,4 @@ __marimo__/
 !/data/weather/weather_coverage_v1_20261218/input/**/
 !/data/weather/weather_coverage_v1_20261218/input/**/*.py
 /models/Baseline Evaluation Model/results/station_pair_metrics.csv
+/models/baseline/results/station_pair_metrics.csv
