@@ -56,9 +56,9 @@ All numbers below are taken from tracked files in this repository.
   | Carry-forward (M0) | 28.25 | 15.00 | 69.00 | +19.62 |
   | Historical (H4_s1_k10) | 19.74 | 9.78 | 48.64 | +4.26 |
 
-- **Scientific honesty — models evaluated but not shipped:** standalone CatBoost `G1`/`G4` (19.94–19.99 min validation MAE), an `H4 + G1 + G4` ensemble investigation, and H5-A/H5-B weather-aware lookup tables plus H5 blends. None justified the added complexity, so `H4_s1_k10` remains the serving default. → [Ensemble](models/ensemble/README.md) · [H5 evaluation](models/weather/h5/evaluation/README.md)
+- **Scientific honesty (rejected models):** evaluated standalone CatBoost `G1`/`G4` (19.94–19.99 min validation MAE), an `H4 + G1 + G4` ensemble, and weather-residual models (`H5-A`/`H5-B`: slightly worse than H4 by 7.7–8.9s), and kept `H4` as the default rather than shipping added complexity without clear gain. → [Ensemble](models/ensemble/README.md) · [H5 evaluation](models/weather/h5/evaluation/README.md)
 - **Empirical uncertainty (`H6 U1`):** 677,745 sorted calibration residuals across 6 scheduled-duration buckets (`h6_u1_v1.bin`, 5,421,960 bytes ≈ 5.42 MB) serve 80% arrival intervals and fixed-deadline exceedance probabilities using only the Python stdlib (`array` + `bisect_right`).
-- **Zero-dependency Lambda serving:** `H4` compiled to a 22.67 MB read-only SQLite file with `0.0` max abs diff versus the Parquet reference across all 1,518,787 validation pairs. No `numpy` / `pandas` / `pyarrow` at runtime, ~50 ms local cold verify, full-file SHA-256 checked before load, and fail-closed fallback to labelled carry-forward. Complete Lambda ZIP: 11.05 MB. → [Deployment handoff](backend/docs/MODEL_DEPLOYMENT_HANDOFF.md)
+- **Zero-dependency Lambda serving:** `H4` compiled to a 22.67 MB read-only SQLite file with `0.0` max abs diff versus the Parquet reference across all 1,518,787 validation pairs. No `numpy` / `pandas` / `pyarrow` at runtime, ~50 ms cold verify, full-file SHA-256 checked before load, and fail-closed fallback to labelled carry-forward. Complete Lambda ZIP: 11.05 MB. → [Deployment handoff](backend/docs/MODEL_DEPLOYMENT_HANDOFF.md)
 
 ## Privacy, security & cost guardrails
 
