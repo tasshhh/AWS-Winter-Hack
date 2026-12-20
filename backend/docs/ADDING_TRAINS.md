@@ -1,7 +1,6 @@
 # Adding trains to the transitQ inventory
 
-The backend's live-mode inventory is two JSON files under `backend/app/data/`. Adding a train needs **no code
-change**, only data.
+For a single journey, use [explicit schedule lookup](FRONTEND_INTEGRATION.md#12-explicit-train-lookup). For a permanent dropdown entry, maintain the two files below and check station coordinates. A discovered schedule alone does not qualify a station pair for H4.
 
 | File | Holds | Read by |
 |---|---|---|
@@ -10,11 +9,7 @@ change**, only data.
 
 ## Add a single train
 
-1. **Get its halts.** Preferred: ask for approval to spend **one** RailRadar call (`trains/{no}/live?date=...`),
-   save the response under `backend/tests/fixtures/`, and copy the passenger halts into `trains.json` (this is how
-   12004 and 12003 were added). Alternative with no API call: take the halts from the static timetable in
-   `Fog_Mode_Expanded/Expanded/inputs/routes.json.gz`, but **only the halt rows with `halt != null` plus origin and
-   destination**, and note that the static file lists only a subset of halts for Shatabdis (see the caveats below).
+1. **Verify the passenger halts.** Use an authorized schedule source. Check the order, service date, overnight offsets and station codes. Keep raw responses private unless cleared for distribution. Historical archives may omit intermediate stops.
 2. **Write the entry** in `trains.json`:
 
    ```json
@@ -36,7 +31,8 @@ change**, only data.
 3. **Add its verified pairs** to `ml_pairs.json` (omit the train if it has none; it then gets the carry-forward
    baseline only). A pair belongs only if the V2.2 `review/pair_support.parquet` row has `train > 0` and
    `validation > 0`.
-4. Run `backend\.venv\Scripts\python -m pytest -q`; `/api/v1/trains` now lists the train.
+4. Check `backend/app/data/station_coords.json` for new stops. Regeneration with `backend/scripts/make_station_coords.py` needs the archived Expanded station directory. Review changes before publishing.
+5. Run the [offline backend tests](../../docs/testing.md) and inspect the recorded inventory locally. Fixture mode always uses its own demo routes.
 
 Use **provider** station codes (Lucknow Jn is `LJN`). `LJN` and `LKO` are different stations in the project's station
 directory and are never aliased.
@@ -49,9 +45,9 @@ extrapolation. The backend therefore sends only verified pairs to the model and 
 carry-forward estimate. For 12004, `GZB->CNB` is verified; `NDLS->CNB` is not (the origin is never a trigger) and
 `CNB->GZB` is not (opposite direction).
 
-## Future: generating the inventory from existing data (documented, not implemented)
+## Historical timetable caveats
 
-Planned approach, to be built only if the demo needs more than about 15 trains:
+The following sources are useful for cross-checking the recorded inventory. Restore them from the [research archive](../../docs/data.md) before use.
 
 - **Candidate trains**: `V2.2/Release/review/trains.csv` (`structural == True`, 2,044 winter services) joined with
   `review/pair_support.parquet` (149,099 verified pairs). Rank by pair count and `matched_and_validated_data`.
