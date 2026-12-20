@@ -2,7 +2,7 @@
 
 **Your train is 30 minutes late. Will you still make the 18:15 from Kanpur?**
 
-[Open transitQ](https://preview.dk120pxjdv85j.amplifyapp.com/) · [Try it locally](#try-it-locally) · [Validation results](#how-well-did-it-work) · [AWS](#how-the-aws-application-works) · [Repository guide](#repository-guide) · [AI disclosure](#how-we-used-ai)
+[Open transitQ](https://preview.dk120pxjdv85j.amplifyapp.com/) · [Try it locally](#try-it-locally) · [Held-out results](#how-well-did-it-work) · [AWS](#how-the-aws-application-works) · [Repository guide](#repository-guide) · [AI disclosure](#how-we-used-ai)
 
 transitQ predicts when an Indian Railways passenger will reach their stop and estimates the chance of arriving too late for what comes next. You choose the commitment and how much time you need to get there.
 
@@ -55,18 +55,18 @@ The [winter dataset](V2.2/Release/README.md) contains **6,306,552 prediction pai
 
 We compared historical models, CatBoost, ensembles and weather-based approaches. We selected H4 for deployment. See the [model guide](models/README.md) for the experiments and their limitations.
 
-| Validation measure | Result |
+On **17,020 later train journeys**, transitQ reduced mean absolute arrival error by **26.66%** versus assuming the current delay would stay the same. We evaluated the frozen models on 1,679,399 observation–destination pairs across 1,689 trains from January 16 to February 3, 2026 (IST).
+
+| What we measured | Held-out result |
 | --- | --- |
-| Average absolute arrival error across 1,518,787 pairs from 15,702 journeys | **28.25 → 19.74 minutes** with H4, a **30.15% reduction** versus carrying the current delay forward |
-| Average absolute error with each journey weighted equally | **21.37 → 15.87 minutes** |
-| Share of actual arrivals inside H6’s 80% range | **79.12%** across 798,640 pairs from 8,274 journeys |
-| Risk with 30 minutes of slack across all duration groups | **10.49%** estimated on average, **13.07%** observed |
+| Mean absolute arrival error | **26.86 → 19.70 minutes**. The estimated reduction was 7.16 minutes (95% journey-clustered interval 6.73–7.59). |
+| Predictions within 15 minutes of arrival | **52.19% → 61.71%** |
+| Arrivals inside H6’s nominal 80% range | **79.25%**, with an average range width of 61.50 minutes |
+| Arrival more than 30 minutes after the predicted ETA | **10.81%** estimated risk and **11.08%** observed frequency |
 
-**H6 underestimated risk on average at every margin we tested.** A passenger with a tight connection should allow extra time.
+**Long trips remain harder.** With at least eight scheduled hours left, the average absolute error was 48.13 minutes. At the same 30-minute margin, H6 estimated 23.34% risk and 25.73% of arrivals exceeded the cutoff. These figures measure late arrivals against hypothetical deadlines. Actual connections also depend on the onward departure and transfer time.
 
-H6 used January 1–7, 2026 for calibration and January 8–15 for evaluation. H4 selection used the wider January 1–15 window, so the figures may be optimistic. These are validation results. Independent test performance remains unreported.
-
-[H4 validation](models/historical/results/validation_report.md) · [H6 calibration and limitations](models/uncertainty/results/uncertainty_report.md) · [Data splits](V2.2/Release/review/splits.csv)
+[Full test results and aggregate checks](docs/evaluation/v2.2/README.md) · [Earlier H4 selection](models/historical/results/validation_report.md) · [H6 calibration](models/uncertainty/results/uncertainty_report.md) · [Data splits](V2.2/Release/review/splits.csv)
 
 ## How the AWS application works
 
@@ -79,7 +79,7 @@ H6 used January 1–7, 2026 for calibration and January 8–15 for evaluation. H
 
 **Public defaults.** The [AWS template](backend/infra/app.yaml) starts in fixture mode with H6 and scheduled monitoring disabled. The hosted app can use different settings. Internal names such as `Fog Mode API`, `FOG_*` and `fog-mode.*` remain for compatibility with deployments and saved journeys.
 
-**Model packaging.** We packaged H4 as a 22.67 MiB read-only SQLite file. The [SQLite comparison](experiments/h4_sqlite_equivalence/outputs/equivalence_report.md) found zero differences between the Lambda model and the reference predictions across all 1,518,787 validation pairs. This checks that packaging preserved the predictions. The validation results above measure how close those predictions were to actual arrivals.
+**Model packaging.** We packaged H4 as a 22.67 MiB read-only SQLite file. The [SQLite comparison](experiments/h4_sqlite_equivalence/outputs/equivalence_report.md) found zero differences between the Lambda model and the reference predictions across all 1,518,787 validation pairs. This checks that packaging preserved the predictions. The held-out results above measure how close those predictions were to actual arrivals.
 
 ## Repository guide
 
