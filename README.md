@@ -2,6 +2,8 @@
 
 **Indian Railways arrival-delay, 80% arrival-range, and connection/commitment risk prediction — built for the AWS Winter Hackathon (17–20 Dec 2026).**
 
+**[Live App — transitQ](https://preview.dk120pxjdv85j.amplifyapp.com/)**
+
 > `transitQ` is an independent, end-to-end ML and AWS serverless application, distinct from any existing rail "fog mode" listing on third-party sites.
 
 ## What it does
@@ -35,7 +37,7 @@
 
 | Component | Role |
 | --- | --- |
-| Amplify Hosting | Static single-file React/Vite UI (Basic Auth on preview) |
+| Amplify Hosting | Static single-file React/Vite UI (publicly accessible preview) |
 | HTTP API Gateway | Public API, throttled 10 req/s, burst 20 |
 | Lambda `fogmode-api` | FastAPI app: lookup, predictions, tracking; 29 s timeout, 24 s request budget with clean JSON 503s |
 | Lambda `fogmode-monitor` | EventBridge `rate(10 minutes)` re-assessment of active sessions; alerts stored on the session |
@@ -70,7 +72,6 @@ For privacy and API-quota safety, the **public repository defaults keep every li
 | `H6Enabled=0` | No H6 intervals or empirical probabilities |
 | `MonitorState=DISABLED` | No scheduled background monitor |
 | Empty `NoEcho` API keys | `RailRadarApiKey` / `OpenWeatherApiKey` are never committed |
-| Basic Auth on the Amplify preview | Preview is not publicly browsable |
 
 The live AWS deployment opts in explicitly through CloudFormation parameter overrides plus Lambda packaging: `DataMode=live_ml`, `H6Enabled=1` with the bundled H6 binary, provider keys passed from a local, uncommitted `.env`, and monitoring as the owner decides.
 
