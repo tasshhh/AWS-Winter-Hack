@@ -50,12 +50,15 @@ to a 503 stub unless the CODE is uploaded again straight afterwards. Always run 
 **all** parameters explicitly (any omitted parameter falls back to its template default):
 
 ```powershell
+# Set TRANSITQ_FRONTEND_ORIGIN to the exact HTTPS origin of the hosted frontend, without a trailing slash.
+$origin = $env:TRANSITQ_FRONTEND_ORIGIN
+if ($origin -notmatch '^https://[A-Za-z0-9.-]+(:[0-9]+)?$') { throw "Set TRANSITQ_FRONTEND_ORIGIN first." }
 aws cloudformation deploy --stack-name fogmode-app --template-file backend/infra/app.yaml `
   --capabilities CAPABILITY_IAM --profile fogmode --region ap-south-1 --parameter-overrides `
   DataMode=fixture MonitorState=DISABLED ModelPath=/var/task/models/h4_v1.sqlite `
   H6Enabled=0 H6Path=/var/task/models/h6_u1_v1.bin `
   AppRailCallCap=70 AppWeatherCallCap=200 `
-  "CorsOrigins=http://localhost:5173,http://127.0.0.1:5173,https://preview.dk120pxjdv85j.amplifyapp.com" `
+  "CorsOrigins=http://localhost:5173,http://127.0.0.1:5173,$origin" `
   "RailRadarApiKey=$rk" "OpenWeatherApiKey=$wk"          # read from backend\.env; never commit or print them
 foreach ($fn in 'fogmode-api','fogmode-monitor') {
   aws lambda update-function-code --function-name $fn --zip-file fileb://backend/dist/fogmode-lambda.zip `
@@ -77,7 +80,10 @@ Verify after every deployment, without printing secrets:
 ```powershell
 $fn = aws lambda get-function-configuration --function-name fogmode-api --profile fogmode --region ap-south-1 --output json | ConvertFrom-Json
 $fn.CodeSha256   # must equal base64(SHA-256 of backend\dist\fogmode-lambda.zip)
-Invoke-RestMethod https://mr88plo228.execute-api.ap-south-1.amazonaws.com/health   # data_mode, model_available
+$api = aws cloudformation describe-stacks --stack-name fogmode-app --profile fogmode --region ap-south-1 `
+  --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue | [0]" --output text
+if ($LASTEXITCODE -ne 0 -or $api -notlike 'https://*') { throw "Missing ApiUrl stack output." }
+Invoke-RestMethod "$api/health"   # data_mode, model_available
 ```
 
 `DataMode=fixture` makes zero railway or weather requests. `MonitorState` defaults to `DISABLED`. Switching to `live_ml`
