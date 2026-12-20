@@ -1,129 +1,110 @@
 # transitQ
 
-**Indian Railways arrival-delay, 80% arrival-range, and connection/commitment risk prediction — built for the AWS Winter Hackathon (17–20 Dec 2026).**
+**Your train is 30 minutes late. Will you still make the 18:15 from Kanpur?**
 
-**[Live App — transitQ](https://preview.dk120pxjdv85j.amplifyapp.com/)**
+[Open transitQ](https://preview.dk120pxjdv85j.amplifyapp.com/) · [Try it locally](#try-it-locally) · [Validation results](#how-well-did-it-work) · [AWS](#how-the-aws-application-works) · [Repository guide](#repository-guide) · [AI disclosure](#how-we-used-ai)
 
-> `transitQ` is an independent, end-to-end ML and AWS serverless application, distinct from any existing rail "fog mode" listing on third-party sites.
+transitQ predicts when an Indian Railways passenger will reach their stop and estimates the chance of arriving too late for what comes next. You choose the commitment and how much time you need to get there.
 
-## What it does
+Winter fog across North India can disrupt a journey long before a passenger reaches their stop. We built transitQ for **WeMakeDevs × AWS Winter Hacks**, inspired by the organizers’ [Fog Mode idea](https://www.wemakedevs.org/aws/winter). We extended the idea to personal commitments, so you can also check whether you’ll reach an exam, appointment or pickup on time.
 
-- **Live train lookup** by 5-digit train number via `POST /api/v1/trains/lookup`, range-gated to approved Indian Railways blocks (`11000-15999`, `19000-22999`, `54000-55999`, `64000-64999`) before any provider call, plus a curated quick-select inventory.
-- **Predicts destination arrival delay** (not just the current delay), shows an empirical **80% historical arrival range** (`q10–q90`, IST), and assesses onward **connecting-train** or **personal-commitment** miss risk with explicit assumptions (transfer buffer, departure source).
-- **Tracks one journey per browser origin** with cross-tab Web Locks, idempotent session creation (`Idempotency-Key`), server-owned monitoring deadlines (`monitoring.final_by`), and honest fail-closed degradation when data or models are out of scope.
+## A change of trains at Kanpur
 
-## AWS serverless architecture
+In this [mocked browser test](frontend/integration/h6-acceptance.spec.js), all times are IST. Train **12004** last reported at Ghaziabad, 30 minutes late. It’s due at Kanpur Central at **16:45**. If the delay stays the same, you’ll arrive at **17:15**. The historical model expects a further 15 minutes of delay.
 
-```
-  Browser
-    |
-    v
-  AWS Amplify Hosting ── React + Vite single-file UI
-    |  HTTPS (exact-origin CORS)
-    v
-  API Gateway HTTP API ── throttled 10 req/s, burst 20
-    |
-    v
-  Lambda fogmode-api ─────────────┐   Python 3.12, FastAPI via Mangum
-  (29 s timeout, 24 s budget)     │   H4 SQLite + H6 U1 binary bundled in the ZIP
-    |          |                  │
-    |          v                  v
-    |   RailRadar / OpenWeather   DynamoDB fogmode-state
-    |   (live modes only)         single-flight cache, locks, atomic quota
-    |                             & caps, 24 h sliding tracking sessions
-    |                                 ^
-  EventBridge rate(10 minutes) ──> Lambda fogmode-monitor (120 s)
-```
-
-| Component | Role |
+| What you see | What it means |
 | --- | --- |
-| Amplify Hosting | Static single-file React/Vite UI (publicly accessible preview) |
-| HTTP API Gateway | Public API, throttled 10 req/s, burst 20 |
-| Lambda `fogmode-api` | FastAPI app: lookup, predictions, tracking; 29 s timeout, 24 s request budget with clean JSON 503s |
-| Lambda `fogmode-monitor` | EventBridge `rate(10 minutes)` re-assessment of active sessions; alerts stored on the session |
-| DynamoDB `fogmode-state` | Cache, single-flight locks, atomic quota counters, sessions, alerts, idempotency keys (TTL on) |
-| RailRadar / OpenWeather | Live running status & schedules; next-stop and destination weather (display only) |
+| **17:30** predicted arrival | You have 45 minutes until the onward train leaves at 18:15. |
+| **18:00** latest safe arrival | You’ve reserved 15 minutes to change platforms. That leaves 30 minutes of slack. |
+| **17:04–18:06** historical 80% range | The range extends beyond your cutoff, even though the predicted arrival is comfortably inside it. |
+| **13%** estimated risk · Early warning | For journeys with similar time remaining, about 13% of historical prediction errors exceeded that 30-minute margin. |
 
-Everything sits in the AWS Free Tier at this scale: no paid NAT, no ECR container image, no Secrets Manager, no SNS.
+This estimate assumes the onward train leaves at the time you entered. An arrival after 18:00 puts your transfer at risk. It doesn't establish that you missed the train.
 
-## ML pipeline, benchmarks & engineering highlights
+**Same train, different decision.** If you have an 18:15 appointment and need 30 minutes to get there, your cutoff moves to **17:45**. Increasing the buffer moves the cutoff earlier and can raise the estimated risk. Changing the priority only changes when transitQ warns you.
 
-All numbers below are taken from tracked files in this repository.
+## Try it locally
 
-- **Dataset (`V2.2`):** 1,787,116 observations → 6,306,552 usable prediction pairs across 64,755 journeys. Chronological whole-journey splits (Jan 1 / Jan 16 2026 IST cutoffs), boundary quarantine, an 8-feature allowlist, Northern Railway / North Central Railway / Delhi-NCR scope. → [V2.2 release](V2.2/Release/README.md)
-- **Point delay model (`H4_s1_k10`):** hierarchical, shrunk historical-median predictor. On 1,518,787 Jan 1–15 validation pairs it cuts MAE by **30.15%** versus carry-forward (`M0`): **28.25 → 19.74 min**; median absolute error **15.00 → 9.78 min**. → [Historical model](models/historical/README.md)
-
-  | Predictor | MAE | Median AE | P90 AE | Bias |
-  |---|---:|---:|---:|---:|
-  | Carry-forward (M0) | 28.25 | 15.00 | 69.00 | +19.62 |
-  | Historical (H4_s1_k10) | 19.74 | 9.78 | 48.64 | +4.26 |
-
-- **Scientific honesty (rejected models):** evaluated standalone CatBoost `G1`/`G4` (19.94–19.99 min validation MAE), an `H4 + G1 + G4` ensemble, and weather-residual models (`H5-A`/`H5-B`: slightly worse than H4 by 7.7–8.9s), and kept `H4` as the default rather than shipping added complexity without clear gain. → [Ensemble](models/ensemble/README.md) · [H5 evaluation](models/weather/h5/evaluation/README.md)
-- **Empirical uncertainty (`H6 U1`):** 677,745 sorted calibration residuals across 6 scheduled-duration buckets (`h6_u1_v1.bin`, 5,421,960 bytes ≈ 5.42 MB) serve 80% arrival intervals and fixed-deadline exceedance probabilities using only the Python stdlib (`array` + `bisect_right`).
-- **Zero-dependency Lambda serving:** `H4` compiled to a 22.67 MB read-only SQLite file with `0.0` max abs diff versus the Parquet reference across all 1,518,787 validation pairs. No `numpy` / `pandas` / `pyarrow` at runtime, ~50 ms cold verify, full-file SHA-256 checked before load, and fail-closed fallback to labelled carry-forward. Complete Lambda ZIP: 11.05 MB. → [Deployment handoff](backend/docs/MODEL_DEPLOYMENT_HANDOFF.md)
-
-## Privacy, security & cost guardrails
-
-For privacy and API-quota safety, the **public repository defaults keep every live feature switched off**:
-
-| Default (template / repo) | Effect |
-| --- | --- |
-| `DataMode=fixture` | Simulated railway data; zero railway or weather requests |
-| `H6Enabled=0` | No H6 intervals or empirical probabilities |
-| `MonitorState=DISABLED` | No scheduled background monitor |
-| Empty `NoEcho` API keys | `RailRadarApiKey` / `OpenWeatherApiKey` are never committed |
-
-The live AWS deployment opts in explicitly through CloudFormation parameter overrides plus Lambda packaging: `DataMode=live_ml`, `H6Enabled=1` with the bundled H6 binary, provider keys passed from a local, uncommitted `.env`, and monitoring as the owner decides.
-
-Additional guardrails:
-
-- Hard app-level provider caps shared by all Lambdas via atomic DynamoDB counters (template defaults `AppRailCallCap=70`, `AppWeatherCallCap=200`).
-- 24 h shared schedule cache for looked-up trains, 5-minute shared live-response cache, and 1 h negative caching of unsupported/cancelled lookups.
-- Exact-origin CORS allowlist, one least-privilege IAM role, 7-day log retention, and the weather key kept out of logs.
-
-## Development codename
-
-`transitQ` was developed under the internal codename **Fog Mode**. Internal AWS resource names (`fogmode-app`, `fogmode-data`, `fogmode-state`, `fogmode-api`, `fogmode-monitor`), environment variables (`FOG_*`), browser storage keys (`fog-mode.*`), and historical dataset paths (`Fog_Mode_Expanded/`) intentionally keep the original identifier for deployment and checksum stability.
-
-## Repository map
-
-| Task | Location | Use |
-| --- | --- | --- |
-| Prepare railway inputs | [V2.2/Release](V2.2/Release/README.md) | Stage 2A observations, 2B prediction pairs and 2C journey splits |
-| Select input columns | [Column policy](V2.2/Release/column_policy.json) | Exclude targets, identifiers and audit fields from model features |
-| Check coverage | [Release review](V2.2/Release/review/) | Validation log, service gaps and weather keys |
-| Rebuild railway data | [Expanded](Fog_Mode_Expanded/Expanded/) | Archived inputs and reconstruction code. Restore missing sources first |
-| Inspect historical weather | [Weather V1 report](data/weather/weather_coverage_v1_20261218/REPORT.md) | Preserved inputs, collection cache and audit outputs |
-| Historical delay model | [models/historical](models/historical/README.md) | H4 training, evaluation and validation results |
-| Review timetable logic | [Timetable docs](docs/timetable/) | See also scripts/timetable and data/timetable |
-| Trace earlier work | [Earlier V2 scripts](scripts/v2/) and [reports](docs/) | Northern Railway snapshot. Keep its IDs separate from V2.2 |
-| Deploy the backend | [backend/infra/DEPLOY.md](backend/infra/DEPLOY.md) | Build, deploy and verify the two CloudFormation stacks |
-| Integrate a client | [Frontend integration](backend/docs/FRONTEND_INTEGRATION.md) | API contract, tracking, lookup and error codes |
-| Run the UI | [Frontend](frontend/README.md) | Standalone demo and backend fixture/live modes |
-
-## Local quickstart
-
-Frontend standalone demo (no backend, no API keys; Node 24):
+With Node.js 24 installed, run these commands from the repository root.
 
 ```sh
 cd frontend
 npm ci
-npm run dev        # Windows with restricted execution policy: npm.cmd run dev
+npm run dev
 ```
 
-Check your data checkout and the committed V2.2 release (read-only manifest check, then verifier):
+1. Open the URL Vite prints. Choose **12004**, board at **New Delhi (NDLS)** and get off at **Kanpur Central (CNB)**. Select a boarding date.
+2. Add a personal commitment shortly after the scheduled arrival. Enter a 15-minute travel buffer and start tracking.
+3. Reload the tab to resume. Try the same trip again with a 30-minute buffer and compare the latest safe arrival times.
 
-```sh
-python scripts/check_data_layout.py
-python V2.2/Release/code/materialize.py
-python V2.2/Release/code/verify.py
-```
+For a train recovering lost time, try **12003**. For an overnight journey, try **12230**.
 
-Historical model tests:
+The default demo replays seven sample trains without AWS credentials or provider keys. It simulates arrival errors, so the percentage may differ from the example above. The [local API walkthrough](backend/README.md) runs a separate fixture service. [Frontend settings](frontend/README.md) explain how to connect it.
 
-```sh
-python -m pip install -r models/historical/requirements.txt
-python -m unittest discover -s models/historical/tests -v
-```
+## Where the numbers come from
 
-For backend-connected frontend modes see [frontend/README.md](frontend/README.md); for building and deploying the Lambda package see [backend/infra/DEPLOY.md](backend/infra/DEPLOY.md).
+**Destination arrival (H4)** starts with the last observed delay. It uses historical runs to estimate how much delay the train might gain or recover before your stop. Where a model estimate is unavailable, the app can show a labelled estimate that carries the current delay forward.
+
+**Deadline risk (H6)** groups past prediction errors by scheduled travel time remaining. It uses the middle 80% of those errors to form an arrival range. To estimate risk, it counts how often the error exceeded the time between the predicted arrival and your cutoff.
+
+**Weather and prediction timing.** We couldn’t establish that the historical weather data would have been available when each prediction was made. Using it could have given the model information from the future. Weather shown for stops ahead is separate from H4.
+
+## How well did it work?
+
+The [winter dataset](V2.2/Release/README.md) contains **6,306,552 prediction pairs across 64,755 journeys**. The study focused on Northern Railway, North Central Railway and Delhi NCR. Each prediction pairs an observation with a downstream destination. A single journey can contribute many pairs, so we kept whole journeys together when splitting by date.
+
+We compared historical models, CatBoost, ensembles and weather-based approaches. We selected H4 for deployment. See the [model guide](models/README.md) for the experiments and their limitations.
+
+| Validation measure | Result |
+| --- | --- |
+| Average absolute arrival error across 1,518,787 pairs from 15,702 journeys | **28.25 → 19.74 minutes** with H4, a **30.15% reduction** versus carrying the current delay forward |
+| Average absolute error with each journey weighted equally | **21.37 → 15.87 minutes** |
+| Share of actual arrivals inside H6’s 80% range | **79.12%** across 798,640 pairs from 8,274 journeys |
+| Risk with 30 minutes of slack across all duration groups | **10.49%** estimated on average, **13.07%** observed |
+
+**H6 underestimated risk on average at every margin we tested.** A passenger with a tight connection should allow extra time.
+
+H6 used January 1–7, 2026 for calibration and January 8–15 for evaluation. H4 selection used the wider January 1–15 window, so the figures may be optimistic. These are validation results. Independent test performance remains unreported.
+
+[H4 validation](models/historical/results/validation_report.md) · [H6 calibration and limitations](models/uncertainty/results/uncertainty_report.md) · [Data splits](V2.2/Release/review/splits.csv)
+
+## How the AWS application works
+
+1. **AWS Amplify** hosts the React interface. **API Gateway** routes journey requests to FastAPI on **AWS Lambda**.
+2. The API Lambda can fetch train progress from RailRadar, run H4 from a read-only SQLite file and use H6 when its error distributions are available.
+3. **DynamoDB** stores tracking sessions, cached responses and provider usage counters. Sharing recent results reduces repeated calls for the same train.
+4. When enabled, **EventBridge** invokes a monitoring Lambda every ten minutes. The public deployment template leaves this schedule off by default. Warnings appear in the app.
+
+**Availability.** The active service configuration determines which estimates are available. Finding a train in the timetable doesn’t guarantee a current observation or a model prediction for your stop.
+
+**Public defaults.** The [AWS template](backend/infra/app.yaml) starts in fixture mode with H6 and scheduled monitoring disabled. The hosted app can use different settings. Internal names such as `Fog Mode API`, `FOG_*` and `fog-mode.*` remain for compatibility with deployments and saved journeys.
+
+**Model packaging.** We packaged H4 as a 22.67 MiB read-only SQLite file. The [SQLite comparison](experiments/h4_sqlite_equivalence/outputs/equivalence_report.md) found zero differences between the Lambda model and the reference predictions across all 1,518,787 validation pairs. This checks that packaging preserved the predictions. The validation results above measure how close those predictions were to actual arrivals.
+
+## Repository guide
+
+| To check | Start here |
+| --- | --- |
+| Passenger flow and browser tests | [Frontend](frontend/README.md) · [Connection warning example](frontend/integration/h6-acceptance.spec.js) |
+| API and session tracking | [Backend](backend/README.md) · [Integration contract](backend/docs/FRONTEND_INTEGRATION.md) |
+| AWS deployment | [Deployment guide](backend/infra/DEPLOY.md) · [Model packaging](backend/docs/MODEL_DEPLOYMENT_HANDOFF.md) |
+| Model selection and data sources | [Models](models/README.md) · [Data and reproduction](docs/data.md) |
+| Offline checks and required assets | [Testing guide](docs/testing.md) |
+
+## How we used AI
+
+Our team led the product design, research direction and experimental design. We set the acceptance criteria, interpreted the results and decided which changes to ship.
+
+We used **Astra, GitHub Copilot, Claude and Gemini** under close supervision for research, coding, debugging, testing, technical reviews and documentation. Agents generated substantial portions of the implementation and helped draft this README.
+
+We gave agents detailed instructions and asked for revisions when their work failed checks or relied on questionable assumptions. For example, we specified how to distinguish passenger stops from stations a train passes through and challenged whether historical weather data could have been available at prediction time. We also ran checks and tested the deployed passenger flow.
+
+The arrival and risk estimates come from statistical models and historical errors. A language model does not generate the passenger’s forecast.
+
+## Data and credits
+
+Historical runs come from the [Indian Railways Runs dataset](https://huggingface.co/datasets/yadavsaurabh/indian-railways-runs). Timetable checks used [Indian Railways GTFS and NTES material](https://github.com/Neo2308/indianrailways-gtfs). Weather research used Open-Meteo and ECMWF/Copernicus ERA5. The integrated app uses RailRadar for railway updates and OpenWeather for weather information when configured.
+
+The public checkout contains the demo, application code, methods and aggregate results. Full research reruns require separately stored inputs. Model-backed serving also requires verified model files.
+
+[Photo credits](frontend/PHOTOS.md) · [Font license](frontend/FONT-LICENSE.txt)
