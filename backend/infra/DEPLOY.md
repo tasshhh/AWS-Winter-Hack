@@ -24,7 +24,7 @@ python backend\scripts\convert_h4_to_sqlite.py --source-dir models\historical\ar
 #    Add -H6Path (and optional -H6Sha256) to bundle the approved H6 U1 residual binary as models/h6_u1_v1.bin:
 backend\infra\build_lambda.ps1 -ModelPath backend\dist\h4_v1.sqlite `
   -ModelSha256 <sqlite_sha256 from the converter> -ModelIdentity <model_identity from the converter> `
-  -H6Path C:\FogH6\kit\h6_u1_v1.bin
+  -H6Path backend\dist\h6_u1_v1.bin
 ```
 
 (If scripts are blocked: `powershell -NoProfile -ExecutionPolicy Bypass -File backend\infra\build_lambda.ps1 ...`.)

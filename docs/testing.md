@@ -16,7 +16,7 @@ $env:AWS_EC2_METADATA_DISABLED = "true"
 .\.venv\Scripts\python.exe -m pytest -q -rs tests
 ```
 
-Review skipped tests separately. The V2.2 research workflow has its own [environment and data requirements](../V2.2/Release/README.md).
+Review skipped tests separately. The V2.2 research workflow has its own [environment and data requirements](../V2.2/Release/README.md). Synthetic baseline (`models/baseline/tests`) and historical (`models/historical/tests`) unit tests run with the backend test environment; the H6 uncertainty unit tests (`models/uncertainty/tests`) additionally require `scipy` (and `matplotlib` for full reporting).
 
 ## Frontend
 

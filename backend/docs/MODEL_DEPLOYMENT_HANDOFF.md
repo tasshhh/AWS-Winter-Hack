@@ -76,7 +76,7 @@ What this script does:
 Pass `-ModelPath` to `backend\infra\build_lambda.ps1` after verifying the file hash against `h4_v1.sqlite.sha256`:
 - Stage path: `$stage\models\h4_v1.sqlite` → runtime path inside Lambda: `/var/task/models/h4_v1.sqlite`
 - Do **not** rely on any hash stored inside the SQLite file; verify the file hash externally during build (`(Get-FileHash backend\dist\h4_v1.sqlite -Algorithm SHA256).Hash.ToLower() -eq 'df9dd2f3f712243752e7ee295acec4909161be3c49659389fb88d57a0078c96a'`) and optionally pin `FOG_MODEL_SHA256` in Lambda env vars.
-- Tracked metadata already inside `backend/app/data/` (`model_metadata.json` `205 KB`, `ml_pairs.json`, `trains.json`, `station_coords.json`) is automatically copied with `app/`.
+- Tracked metadata already inside `backend/app/data/` (`model_metadata.json` `189 KiB`, `ml_pairs.json`, `trains.json`, `station_coords.json`) is automatically copied with `app/`.
 
 ### Step 2 — Lambda Environment Variables (`fogmode-api` and `fogmode-monitor`)
 
