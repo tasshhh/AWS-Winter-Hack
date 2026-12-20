@@ -10,18 +10,18 @@ Comparative validation evaluator for **H5-A** (destination ETA potential-fog fla
 
 ## Reproducibility Command
 
-Run from repository root (`C:\Users\tanis\AWS-Winter-Hack`) with bytecode writes disabled:
+Run from repository root with bytecode writes disabled:
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE = "1"
-C:\Users\tanis\AppData\Local\Python\pythoncore-3.14-64\python.exe -m models.weather.h5.evaluation.evaluate
+python -m models.weather.h5.evaluation.evaluate
 ```
 
 To point at explicit handoff paths (e.g., from isolated checkouts):
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE = "1"
-C:\Users\tanis\AppData\Local\Python\pythoncore-3.14-64\python.exe -m models.weather.h5.evaluation.evaluate `
+python -m models.weather.h5.evaluation.evaluate `
   --inputs-dir "C:\abs\path\to\inputs\h5_v1" `
   --predictions-dir "C:\abs\path\to\predictions\h5_v1" `
   --targets-dir "C:\abs\path\to\V2.2\Release\targets\validation" `
@@ -34,7 +34,7 @@ C:\Users\tanis\AppData\Local\Python\pythoncore-3.14-64\python.exe -m models.weat
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE = "1"
-C:\Users\tanis\AppData\Local\Python\pythoncore-3.14-64\python.exe -m unittest discover -s models\weather\h5\evaluation\tests -v
+python -m unittest discover -s models\weather\h5\evaluation\tests -v
 ```
 
 ## Published Deliverables (`models/weather/local/evaluation/h5_v1/`)

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { liveInventory } from "../test-fixtures/live-inventory.js";
 
@@ -9,7 +9,8 @@ test.use({ timezoneId: "America/Los_Angeles" });
 const API_ORIGIN = "http://127.0.0.1:8000";
 const APP_ORIGIN = "http://localhost:5173";
 const TRACKING_KEY = "fog-mode.backend.tracking.v1";
-const EVIDENCE_DIR = "C:\\FogH6\\evidence";
+const EVIDENCE_DIR = process.env.TRANSITQ_EVIDENCE_DIR ||
+  fileURLToPath(new URL("../../backend/dist/evidence/", import.meta.url));
 const REAL_TRACKING_PATH = join(EVIDENCE_DIR, "real_h4_h6_tracking.json");
 
 function liveMlInventory() {
@@ -249,7 +250,7 @@ async function assertNoForbiddenWords(page) {
   await expect(page.locator("main")).not.toContainText(/model|quota/i);
 }
 
-test("real serialized H4+H6 TrackingState renders interval, empirical risk, and clean layout", async ({ context, page }) => {
+test("@private real serialized H4+H6 TrackingState renders interval, empirical risk, and clean layout", async ({ context, page }) => {
   expect(existsSync(REAL_TRACKING_PATH), `Missing real H4+H6 evidence JSON at ${REAL_TRACKING_PATH}`).toBe(true);
   const realState = JSON.parse(readFileSync(REAL_TRACKING_PATH, "utf-8"));
   expect(realState.assessment.data_mode).toBe("live_ml");
@@ -277,7 +278,7 @@ test("real serialized H4+H6 TrackingState renders interval, empirical risk, and 
   await assertNoForbiddenWords(page);
 });
 
-test("canonical 17:04–18:06 IST, 13% warning, connection copy, desktop & mobile screenshots", async ({ context, page }) => {
+test("canonical 17:04–18:06 IST, 13% warning, connection copy, desktop & mobile screenshots", async ({ context, page }, testInfo) => {
   const canonical = canonicalH6Tracking();
   await setupOfflineRoutes(context, page, {
     clockIso: "2026-12-20T09:30:00Z", // 15:00 IST
@@ -297,15 +298,14 @@ test("canonical 17:04–18:06 IST, 13% warning, connection copy, desktop & mobil
   await expect(page.locator(".risk-alerts")).toContainText("13% historical estimate");
   await assertNoForbiddenWords(page);
 
-  await mkdir(EVIDENCE_DIR, { recursive: true });
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: join(EVIDENCE_DIR, "h6-acceptance-desktop.png"), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("h6-acceptance-desktop.png"), fullPage: true });
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: join(EVIDENCE_DIR, "h6-acceptance-mobile.png"), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("h6-acceptance-mobile.png"), fullPage: true });
 });
 
 test("connection live_estimate vs personal copy (no train wording) and priority 5 vs 1 tier badge", async ({ context, page }) => {

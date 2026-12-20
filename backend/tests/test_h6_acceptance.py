@@ -1,4 +1,4 @@
-"""Agent C: Strict independent acceptance tests for Fog Mode H6 U1.
+"""Independent acceptance tests for transitQ H6 U1.
 
 Covers:
   1. Independent arithmetic & asset integrity via raw stdlib struct/linear-scan checks.
@@ -18,6 +18,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import socket
 import struct
@@ -47,11 +48,11 @@ from app.timeutil import IST, minutes_between, to_ist
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_ROOT = REPO_ROOT / "backend"
 FIXTURES = Path(__file__).parent / "fixtures"
-H4_SQLITE_PATH = BACKEND_ROOT / "dist" / "h4_v1.sqlite"
-H6_KIT_DIR = Path(r"C:\FogH6\kit")
+H4_SQLITE_PATH = Path(os.getenv("TRANSITQ_H4_SQLITE") or BACKEND_ROOT / "dist" / "h4_v1.sqlite")
+H6_KIT_DIR = Path(os.getenv("TRANSITQ_H6_KIT") or BACKEND_ROOT / "dist")
 H6_BIN_PATH = H6_KIT_DIR / "h6_u1_v1.bin"
 H6_KIT_PY_PATH = H6_KIT_DIR / "h6_u1.py"
-EVIDENCE_DIR = Path(r"C:\FogH6\evidence")
+EVIDENCE_DIR = Path(os.getenv("TRANSITQ_EVIDENCE_DIR") or BACKEND_ROOT / "dist" / "evidence")
 EVIDENCE_TRACKING_JSON = EVIDENCE_DIR / "real_h4_h6_tracking.json"
 
 EXPECTED_H4_IDENTITY = "fe262467bc763770b7e58019a7baf91f545353b569346d51021af1b66d170428"
@@ -68,6 +69,17 @@ if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
 from scripts.run_h4_offline import slice_recording_at_station
+
+
+@pytest.fixture(scope="module", autouse=True)
+def require_private_assets():
+    missing = [path.name for path in (H4_SQLITE_PATH, H6_BIN_PATH, H6_KIT_PY_PATH)
+               if not path.is_file()]
+    if missing:
+        reason = "Missing private H6 acceptance inputs: " + ", ".join(missing)
+        if os.getenv("TRANSITQ_REQUIRE_ASSETS") == "1":
+            pytest.fail(reason)
+        pytest.skip(reason)
 
 
 def _load_kit_module():

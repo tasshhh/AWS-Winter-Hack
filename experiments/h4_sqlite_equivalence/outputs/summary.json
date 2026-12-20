@@ -66,7 +66,7 @@
     "unchanged": true
   },
   "conversion_meta": {
-    "sqlite_path": "C:\\Users\\tanis\\.copilot\\copilot-worktrees\\AWS-Winter-Hack\\tasshhh-h4-backend-integration\\experiments\\h4_sqlite_equivalence\\outputs\\h4_s1_k10_experimental.sqlite",
+    "sqlite_path": "experiments/h4_sqlite_equivalence/outputs/h4_s1_k10_experimental.sqlite",
     "manifest_sha256": "fe262467bc763770b7e58019a7baf91f545353b569346d51021af1b66d170428",
     "build_time_s": 13.996,
     "raw_size_bytes": 42336256,

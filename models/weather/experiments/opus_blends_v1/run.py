@@ -1,7 +1,7 @@
 """Opus Weather Blends (opus_blends_v1) — Offline arithmetic blend evaluation CLI.
 
 Usage (from models/weather/experiments/opus_blends_v1/):
-    python -B run.py --repo-root C:\\Users\\tanis\\AWS-Winter-Hack --run-id opus_v1
+    python -B run.py --repo-root ../../../.. --run-id opus_v1
 
 Frozen predictions only: no fitting, weather retrieval, inference reruns,
 learned gates, optimiser, H6 work, or production deployment changes.

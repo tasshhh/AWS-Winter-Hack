@@ -24,10 +24,10 @@ Verifies:
 
 Usage (from worktree root):
     backend\\.venv\\Scripts\\python experiments\\h4_sqlite_equivalence\\evaluate_sqlite_equivalence.py `
-        --model-dir C:\\Users\\tanis\\AWS-Winter-Hack\\models\\historical\\artifacts\\v1 `
-        --val-context-dir C:\\Users\\tanis\\AWS-Winter-Hack\\V2.2\\Release\\context\\validation `
-        --val-targets-dir C:\\Users\\tanis\\AWS-Winter-Hack\\V2.2\\Release\\targets\\validation `
-        --saved-comparison C:\\Users\\tanis\\AWS-Winter-Hack\\models\\gradient_boosting\\local\\evaluation\\g1_g4_v1\\comparison.parquet
+        --model-dir models\\historical\\artifacts\\v1 `
+        --val-context-dir V2.2\\Release\\context\\validation `
+        --val-targets-dir V2.2\\Release\\targets\\validation `
+        --saved-comparison models\\gradient_boosting\\local\\evaluation\\g1_g4_v1\\comparison.parquet
 """
 from __future__ import annotations
 

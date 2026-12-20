@@ -12,7 +12,7 @@ This uses only the Python standard library. It copies a verified source to the p
 
 Expected path on the main Windows checkout
 
-    C:\Users\tanis\AWS-Winter-Hack\data\timetable\raw\ntes_cache_2025_11\indianrailways-gtfs.tar.gz
+    data\timetable\raw\ntes_cache_2025_11\indianrailways-gtfs.tar.gz
 
 An agent in a different worktree should read this absolute main checkout path. No V2 file needs editing. The checkout on the user's laptop is separate from the workspace where these checks ran.
 

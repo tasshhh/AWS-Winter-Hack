@@ -10,7 +10,7 @@ Run from `models/weather/experiments/neon_residuals_v1/`:
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE = "1"
-python -B run.py --repo-root C:\Users\tanis\AWS-Winter-Hack --run-id neon_residuals_v1
+python -B run.py --repo-root ../../../.. --run-id neon_residuals_v1
 ```
 
 ### Explicit Path Overrides (for moved inputs)

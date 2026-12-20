@@ -1,6 +1,6 @@
 """RailRadar provider.
 
-Verified from railradar_check.py in this repo: base URL, Bearer auth, the four endpoint paths
+Verified from scripts/manual/check_railradar.py in this repo: base URL, Bearer auth, the four endpoint paths
 and the X-RateLimit-Remaining-Month header. NOT verified: the JSON response shape. No recorded
 response exists yet, so `parser` must be supplied once a fixture has been captured. Until then
 `get_run_status` raises MappingUnverified *before* making any request, so no quota is spent

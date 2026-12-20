@@ -39,7 +39,7 @@ Before fitting:
 
 ## Commands
 
-Run from repository root (`C:\Users\tanis\AWS-Winter-Hack`):
+Run from repository root:
 
 ```powershell
 # Unit and integration tests (uses synthetic fixtures and isolated temp directories)

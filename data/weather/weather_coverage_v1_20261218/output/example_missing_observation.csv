@@ -1,2 +1,0 @@
-train_no,date,reconstructed_seq,station_code,reported_at_ist,_row_id,trigger_id,cutoff_utc,hour,km,observation_id,station,obs,receipt_at_utc,retrieved_at_utc,vis_m,visibility_flag,visibility_lower_m,visibility_upper_m,cavok,wxcodes,tmpc,dwpc,sknt,metar,observation_age_minutes,prediction_time_available,availability_status,missing_reason
-11123,2025-12-02,11,CNB,2025-12-02 19:32:04.965238+05:30,0,11123|2025-12-02|11|CNB,2025-12-02 14:02:04.965238+00:00,2025-12-02 14:00:00+00:00,,,,,,,,,,,,,,,,,,False,no_eligible_observation,no_reporting_airport_within_30km

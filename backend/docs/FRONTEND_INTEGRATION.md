@@ -1,8 +1,6 @@
-# Fog Mode backend: frontend integration guide (for frontend V1.4)
+# transitQ frontend integration guide
 
-Status: written against the backend on branch `tasshhh-fog-mode-backend-audit`. All JSON below was produced by
-the real app (fixture mode, or an offline mocked run for the connection example). Fields marked **planned** are
-not implemented yet.
+Use the [API schemas](../app/schemas.py) and [frontend response adapter](../../frontend/src/services/backend.js) together. The JSON examples below illustrate fixture responses. Live fields depend on the journey, model eligibility and available observations.
 
 ## 1. Run it locally
 
@@ -18,7 +16,7 @@ copy .env.example .env                          # once; keys stay server-side
 - `FOG_DATA_MODE` in `backend/.env` selects the mode (default `fixture`):
   - `fixture`: simulated railway data, zero API quota, 7 demo trains. **Use this for all frontend development.**
   - `live_baseline`: real RailRadar data (limited quota, 8 recorded trains) with a carry-forward estimate.
-  - `live_ml`: same, with the trained model once one is approved (not available yet; it falls back silently).
+  - `live_ml`: H4 predicts eligible station pairs when the verified model is available. Unsupported model pairs use carry-forward where possible. H6 requires an eligible H4 estimate and a separately enabled residual file. See the [model guide](../../models/README.md).
 - CORS allows `http://localhost:5173` and `http://127.0.0.1:5173` (Vite default). Add others via `CORS_ORIGINS`.
   A page opened from `file://` (e.g. `dist/index.html`) is **blocked** by CORS; serve it from localhost.
 - Suggested frontend config: one `API_BASE` (e.g. `import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:8000"`).
@@ -33,10 +31,7 @@ copy .env.example .env                          # once; keys stay server-side
 4. **Do not run your own Monte Carlo, thresholds or alert dedup.** Render what the backend returns.
 5. **Never display `debug`.** It holds internal technical information (prediction method, model version, fallback
    reasons, risk heuristics, how a departure time was estimated, quota). It is for logs and evaluation only.
-6. **`warnings[]` is passenger-facing and safe to show verbatim.** It contains only things a passenger needs: stale or
-   missing railway data, unavailable estimates, a wrong-looking entered time, and demo-data labels. It never mentions
-   models, methods, heuristics, uncertainty, carry-forward estimates or API quota; those are in `debug.diagnostics`.
-   Show `stale` and null/unavailable states as they are. Never replace missing values with guesses.
+6. **Keep diagnostics private.** Use the frontend adapter to render passenger-safe states. Handle stale, overdue and unavailable estimates explicitly. Keep raw warnings, provider errors and debug fields out of the UI.
 
 ## 3. Endpoints
 
@@ -44,6 +39,7 @@ copy .env.example .env                          # once; keys stay server-side
 |---|---|
 | Train search / dropdown | `GET /api/v1/trains?q=&include_stops=true` |
 | Passenger halts for one train | `GET /api/v1/trains/{train_number}` |
+| Explicit schedule discovery in live mode | `POST /api/v1/trains/lookup` |
 | Station search | `GET /api/v1/stations?q=` |
 | One-off prediction | `POST /api/v1/predictions` |
 | Connection assessment (same body, requires `commitment.type = "connection"`) | `POST /api/v1/connections/assessments` |
@@ -53,7 +49,7 @@ copy .env.example .env                          # once; keys stay server-side
 | Quota / cache counters (dev only; reachable but shows counts only) | `GET /api/v1/usage` |
 | Old V1.3 index payload (fixture mode only, to be removed) | `POST /api/v1/frontend/v13/predictions` |
 
-Recommended flow for V1.4: load `GET /api/v1/trains?include_stops=true` once, fill the dropdowns, then
+Load `GET /api/v1/trains?include_stops=true` once, fill the dropdowns, then
 `POST /api/v1/tracking` on submit, store `session_id`, and `GET /api/v1/tracking/{id}` every `refresh_after_seconds`
 (600) while the app is open.
 
@@ -182,11 +178,11 @@ Same object for `/predictions`, `/connections/assessments`, and inside tracking 
 | Delay per upcoming stop | `predictions[]` | `state: "overdue"` means the predicted time already passed: show "overdue", not a time |
 | Completed journey | `journey_status == "completed"`, `destination.actual_arrival` | Actual **arrival** (never the departure time) |
 | Provider's own ETA (optional) | `destination.provider_estimated_arrival` | Comparison only; it is not our prediction |
-| Weather ahead | `weather.points[]` | Fixture only for now; live mode returns `[]` plus a warning. `visibility_m` is never invented |
+| Weather ahead | `weather.points[]` | In live modes, current conditions at the next stop and destination when available. Keep missing visibility blank. These readings do not enter H4. |
 | Freshness | `stale`, `railway_source.observation_age_minutes`, `railway_source.freshness` | `stale: true` when the provider's own last update is older than 30 min |
-| Data labels | `data_mode`, `warnings[]` | Show demo/live labels and warnings verbatim (they are already passenger-safe) |
+| Data labels | `data_mode`, `stale` | Keep demo and live results distinct and surface stale observations. |
 
-`prediction_interval` is always `null` until validated uncertainty exists; do not draw uncertainty bands.
+For fresh, eligible `live_ml` predictions, H6 can return `destination.prediction_interval` with method `h6_u1_duration` and nominal coverage 0.8. Show both endpoints in IST with dates across midnight. Hide the range if missing, invalid or stale.
 `delay_basis` says whether `delay_minutes` came from the last arrival or departure event; arrival and departure
 delays are returned separately.
 
@@ -233,13 +229,9 @@ delays are returned separately.
   `unknown`, never `missed`. **`feasible` means the transfer or commitment was theoretically possible. It does not confirm
   the passenger boarded the connecting train or attended**, so never word it as "you made it"; the backend advice text
   already says so, use it.
-- **Estimate, not a guarantee.** `risk_level` comes from `margin_minutes` (latest safe arrival minus predicted arrival)
-  and the priority thresholds. Priority only picks thresholds; it never changes the arrival estimate. The risk method
-  is not explained to passengers (no "heuristic", "provisional" or "model" wording in the UI or in `warnings`); present
-  it as an estimate. `calibrated` is `false` (machine-readable) until the model team provides validated uncertainty;
-  use it to decide whether to ever show a percentage, not as text to display.
-- **`miss_probability_percent`** is `null` unless `probability_kind == "demo_simulated"` (fixture mode). When present,
-  label it "demo". It is never shown after a model fallback, and live modes return `null`.
+- **Deadline risk.** Subtract the transfer or travel buffer from the selected deadline. Priority selects alert thresholds without changing the ETA or the estimated probability.
+- In `fixture`, label `demo_simulated` percentages as simulated. In `live_baseline`, suppress percentages. In `live_ml`, show a percentage only for a valid, active `h6_empirical_fixed_deadline` assessment. This estimates late arrival against a fixed cutoff. It does not establish whether the passenger boarded.
+- The empirical response retains `calibrated: false`. Check the response mode, probability kind and validity using the [adapter](../../frontend/src/services/backend.js). When H6 is unavailable, the backend can still return a risk tier based on the remaining margin. Never infer a percentage from the tier.
 - Connection departure, in order of preference (`departure.used_source` / `live_estimate_basis` tell you which; do not
   show these labels to passengers, show `live_estimate_note` instead):
   1. `live_estimate` with basis `trained_model_dwell_approx` (off until the approximation is validated),
@@ -375,45 +367,24 @@ a finished session now returns 404 on the next refresh.
 - **200 with `supported: true` but no arrival** is a different case: `destination.prediction_status` says why:
   `available`, `overdue` (the predicted time already passed), `completed` (`actual_arrival` known), or `unavailable`
   (supported journey, no arrival could be established right now; show `destination.unavailable_reason`, keep polling).
-- **Passenger-safe messages.** `warnings`, `error.message` and `*.warning` never contain provider, quota, cache or
-  exception text. 503 bodies carry one generic sentence; use `error.code` for logic. Technical detail is only in
-  `debug.diagnostics` (never display it).
-- `miss_probability_percent` / `probability_kind: "demo_simulated"` appear **only in fixture mode**, whatever the
-  backend flag says; in live modes they are always `null`.
-- Never show stack traces; the backend never sends them.
+- Use structured error codes to choose passenger-facing copy. Never expose raw diagnostics or stack traces. For percentages, apply the mode and eligibility rules in section 4.2.
 
-## 7. Background monitoring (implemented) and notifications (not implemented)
+## 7. Monitoring and in-app alerts
 
-- An EventBridge rule runs a Lambda **every 10 minutes**. It re-assesses every active tracking session with the same code
-  the app uses, so an alert that arises while the passenger's app is closed is stored on **that session only**. Nobody else
-  sees it. The monitor never creates, extends or deletes sessions and never sends anything to anyone.
-- **What the frontend does:** keep polling `GET /api/v1/tracking/{id}` while the app is open. On open or refresh, treat
-  `alerts.recent` entries newer than the last one you displayed as missed alerts and show them (the monitor's alerts are
-  already deduplicated, so `alerts.new` will be empty for them). There is no push, email or SMS yet, and **no `notify`
-  field**: do not send one.
-- When a journey reaches its final state the monitor stops re-assessing it (no more railway requests); the next GET still
-  returns the final result with `monitoring.state: "final"` and then closes the session, as described in 5.1.
-- Browser push (Web Push + service worker) is a possible later stretch goal; it would add a subscription endpoint and would
-  not change the shapes above.
+The browser polls active sessions according to `refresh_after_seconds`. The optional EventBridge schedule defaults to disabled. When enabled, the monitor reassesses active sessions every ten minutes by default and stores alerts on the session. Use `alerts.recent` to recover history after reopening the app. Respect final monitoring states and avoid duplicate notifications. Alerts appear in the app.
 
 ## 8. Supported train inventory and how it expands
 
 | Mode | Inventory | Source |
 |---|---|---|
 | `fixture` | 12004, 12003, 12005, 22436, 12002, 12230, 12046 (5 stops each, 4 for 22436) | Copied from the frontend mock; `verified_current_timetable: false` |
-| `live_baseline` / `live_ml` | 12004, 12003, 12398, 12420, 12419, 12454, 12302, 12034 | Halts recorded from real RailRadar responses (provider station codes such as `LJN`); data lives in `backend/app/data/trains.json`. Other train numbers return `unsupported_train`. |
+| `live_baseline` / `live_ml` | 12004, 12003, 12398, 12420, 12419, 12454, 12302, 12034 | Recorded inventory in `backend/app/data/trains.json`. Additional schedules may be discovered by explicit lookup. |
 
-- **12004 and 12003** are approved for integration testing and have `model_coverage_verified: true`. Model eligibility is
-  decided per **(current station, destination) pair** from the V2.2 coverage review (21 verified pairs each, in
-  `backend/app/data/ml_pairs.json`), not per station: a station can be a valid destination from one position and not
-  from another. Pairs outside that list get the carry-forward estimate; the terminus carries the previous delay forward.
-  Fixture-mode trains have no model coverage.
+- Eligibility depends on the ordered (current station, destination) pair in `backend/app/data/ml_pairs.json`. The recorded 12004 and 12003 routes each have 21 verified pairs. The fixture inventory simulates journeys independently.
 - Rule for trains reaching beyond our scope: model predictions only to the last in-scope station; for an in-scope
   terminus without data, the delay is carried forward from the penultimate prediction, and an observed delay
   always takes precedence over a prediction.
-- Expansion: roughly 10-15 trains (plus backups) will be added near the demo by editing two JSON files
-  (see `backend/docs/ADDING_TRAINS.md`); no backend code changes. `/api/v1/trains` then lists them and the frontend
-  just renders the inventory it receives. Trains outside the list return 404/`supported: false`.
+- A successful lookup provides a schedule. It does not automatically grant model coverage. See [adding trains](ADDING_TRAINS.md) for the recorded inventory workflow.
 - The frontend should handle a train disappearing from the inventory (stale cached list) by refetching it.
 
 ## 9. Compatibility note for the old V1.3 payload
@@ -424,30 +395,23 @@ out-of-range index. Indices are positions in the frontend **mock** stop list, so
 whose stops are that mock list: a live timetable has different stops (index 3 of 12004 is CNB in the mock but TDL in
 the live timetable), so a valid-looking index can never resolve to a different station. It will be deleted once V1.4 ships.
 
-## 10. Checklist for V1.4
+## 10. Integration checklist
 
-- [ ] Replace `src/mock/trains.js` and `src/services/journey.js` with an async adapter on the endpoints above.
-- [ ] Populate train and station dropdowns from `GET /api/v1/trains?include_stops=true`; send codes only.
-- [ ] Send `boarding_date`; render `origin_date` / `boarding_date` from the response.
-- [ ] Create, persist, refresh and delete a tracking session (§5); handle 404 by recreating.
-- [ ] Remove the client-side Monte Carlo (`demoRisk`), thresholds and alert dedup; render `commitment` and `alerts`.
-- [ ] Render states: `risk_level` (`feasible`/`infeasible`/`missed`/`unknown`), `departure_state` (`unconfirmed`), `already_departed`, `entered_time_suspect`, `overdue`,
-      `journey_status: "completed"`, `stale`, `warnings`, and 422/503 errors.
-- [ ] Label demo data (`data_mode`, `probability_kind`), show `warnings[]` verbatim, and never display `debug` or any method/heuristic/model wording.
+- [ ] Load the correct inventory for the selected mode and send station codes with the passenger's boarding date.
+- [ ] Distinguish a successful lookup from an eligible prediction.
+- [ ] Restore an active session by its ID and retain the original idempotency key on ambiguous retries.
+- [ ] Check stale, unavailable, overdue, unconfirmed and settled states. Hide unsupported estimates.
+- [ ] Use server-provided risk and alerts for backend journeys. Keep the standalone simulation separate.
 
-## Addendum: behaviour added after the first version of this document
-
-- **Live weather** (live_baseline/live_ml with a key): weather.points[] holds the NEXT stop and the destination only (sky, temperature, visibility if the provider gives it). It is display-only.
-- **live_ml**: the H4 historical model is used for verified (current station, destination) pairs; every other stop gets the labelled carry-forward estimate. `/health` shows `model_available`.
-- **Sessions** are stored in DynamoDB (24 h sliding expiry). The 10-minute background monitor may be switched off; then alerts are produced only when the app fetches the session.
+## 11. Additional response states
 - **New error codes**: `409 train_cancelled` and `409 train_not_started` (the railway says so; show the message as it is, it is not an outage), `503 provider_rate_limited` (try again later), `409 idempotency_key_conflict`, `409 request_in_progress`, `409 tracking_stopped`, `503 quota_exhausted` (shown to the passenger as the generic 'temporarily unavailable').
 - **unsupported_reason.code = date_out_of_range** (live modes only): live data exists for journeys from two days ago to tomorrow.
 - **monitoring.reason**: `journey_completed` is also used when a personal commitment could not be assessed because the railway never reported the arrival; `commitment_assessed` means the outcome is settled.
 - A connecting train that is not in the supported set (static inventory or already-cached discovered trains) is never looked up live; the passenger-entered departure time is used.
 
-## Addendum 2: any-train lookup (`POST /api/v1/trains/lookup`)
+## 12. Explicit train lookup
 
-Passengers can type a 5-digit train number outside the 8-train dropdown. Because discovering a new train spends **1 railway call** against the app cap (70 at next deploy), discovery is triggered **only** by an explicit `POST` action:
+Live passengers can enter a five-digit number outside the dropdown. A cache miss may spend one provider call. Trigger discovery only on an explicit user action.
 
 - **`POST /api/v1/trains/lookup`** with `{"train_number": "12309"}` (optional `"date": "YYYY-MM-DD"`, IST origin date, defaults to today IST).
   - Returns the same `ScheduleOut` shape (`{train, stops[], warnings[]}`) as `GET /api/v1/trains/{train_number}`.
@@ -455,6 +419,6 @@ Passengers can type a 5-digit train number outside the 8-train dropdown. Because
   - Typed numbers in live modes must fall inside the approved ranges (`11000-15999`, `19000-22999`, `54000-55999`, `64000-64999`, configurable via `FOG_ALLOWED_TRAIN_RANGES`). Numbers outside those ranges are rejected with `404 unsupported_train` **before** any provider call.
   - Discovered schedules are cached for 24 h (shared across all users/Lambdas), and the underlying live response is cached in the shared 5-min live cache so an immediate `POST /api/v1/tracking` or `POST /api/v1/predictions` for the same date reuses it with **0 extra railway calls**.
   - Out-of-window dates (outside today-2d..tomorrow IST) return `400 date_out_of_range` before any provider call (dates outside `2020-01-01..2100-12-31` return `422 invalid_request`).
-  - Strictly **1 railway call** per lookup (no silent retry on another date). Negative results (provider 404 -> `404 unsupported_train`, cancelled with no route -> `409 train_cancelled`, valid response with no usable route -> `404 unsupported_train`) are cached per `(train_number, date)` for 1 h. Transient 5xx / 429 / timeouts / malformed upstream responses return `503` and are not negative-cached.
+  - An uncached lookup makes at most one provider request without retrying on another date. Negative outcomes are cached per train and date for one hour. Transient failures and malformed provider responses are not cached as negative results.
 - **`GET /api/v1/trains/{train_number}`** stays strictly **read-only**: it serves static inventory trains plus any already-cached discovered train, and never spends a railway call.
 - **Model eligibility on newly typed trains**: in `live_ml` mode, the H4 historical model is used only when the train is in `model_metadata.json` with a canonical type, both the current and destination stations are in the validated Northern / North Central Railway scope (`NR` / `NCR`; e.g. `LJN` is `NER` and stays excluded), and neither stop is the origin or terminal. Every other stop receives the labelled carry-forward estimate. No confidence label is exposed in the API or UI.

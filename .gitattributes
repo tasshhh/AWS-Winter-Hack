@@ -1,0 +1,14 @@
+# Keep compressed archives and numerical artifacts byte-exact.
+*.parquet binary
+*.gz binary
+*.zip binary
+*.npz binary
+*.npy binary
+*.sqlite binary
+*.bin binary
+*.webp binary
+*.png binary
+
+# The manifests are text. Archived CSV row endings may differ from embedded newlines.
+Fog_Mode_Expanded/Expanded/SHA256SUMS text eol=lf
+data/weather/weather_coverage_v1_20261218/FILES.sha256 text eol=lf

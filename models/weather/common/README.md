@@ -16,16 +16,16 @@ Agent 1 prepares, audits, and publishes the frozen `H5-v1` local inputs stage un
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE = "1"
-$py = "C:\Users\tanis\AppData\Local\Python\pythoncore-3.14-64\python.exe"
+$py = "python"
 
 # 1. Run synthetic unit & integration tests (isolated scratch)
 & $py -B -m unittest discover -s models\weather\common\tests -v
 
 # 2. Run full local production inputs stage
 & $py -B -m models.weather.common `
-    --repo-root C:\Users\tanis\AWS-Winter-Hack `
-    --weather-root C:\Users\tanis\.copilot\copilot-worktrees\AWS-Winter-Hack\tasshhh-fantastic-invention\data\weather\weather_v2_forecasts_20261219 `
-    --out-dir C:\Users\tanis\AWS-Winter-Hack\models\weather\local\inputs\h5_v1 `
+    --repo-root . `
+    --weather-root data\weather\weather_v2\data\weather\weather_v2_forecasts_20261219 `
+    --out-dir models\weather\local\inputs\h5_v1 `
     --memory-limit 1.5GB `
     --threads 4
 

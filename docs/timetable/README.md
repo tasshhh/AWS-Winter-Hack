@@ -64,7 +64,7 @@ clean runs alone. The local file cannot estimate total station traffic.
 
 ## Consolidation with the independent implementation
 
-A second, independently corrected implementation (`C:\Users\tanis\AWS-Winter-Hack\data\timetable_review`)
+A second, independently corrected implementation (`data\timetable_review`)
 was compared with this one and merged into this pipeline. Its 33 files were verified against its own
 `SHA256SUMS` and copied unchanged to `data/timetable/independent_review/` (`import_review.py`); the source
 folder was only read. This pipeline's metrics before consolidation are kept in

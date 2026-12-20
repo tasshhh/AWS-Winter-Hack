@@ -4,7 +4,7 @@
 **Stage:** Stage 2B — Primary trigger–destination prediction example construction. *(No train/validation/test splits assigned; Stage 2C has NOT been started.)*  
 **Scripts:** `scripts/v2/stage2b_build_samples.py`, `scripts/v2/test_stage2b_build_samples.py`  
 **Reproduction command:** `py scripts/v2/stage2b_build_samples.py`  
-**Environment:** Python `3.14.6` (`C:\Users\tanis\AppData\Local\Python\pythoncore-3.14-64\python.exe`) · Windows-11 · pandas `3.1.1` · numpy `2.5.4` · pyarrow `26.0.1`
+**Environment:** Python `3.14.6` · Windows-11 · pandas `3.1.1` · numpy `2.5.4` · pyarrow `26.0.1`
 
 > **Important Statistical Dependence Note:** These `485,453` prediction examples **share journeys, triggers, and destination outcomes** (`5,750` journeys, `58,243` distinct triggers, `58,299` distinct destination events — median `7` triggers per destination event, max `39`; median `45` samples per journey, max `780`). **Do not describe or treat them as independent journeys.**
 

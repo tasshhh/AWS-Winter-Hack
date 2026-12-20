@@ -15,6 +15,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import shutil
 import sys
 import time
@@ -37,7 +38,11 @@ V2_META_DIR = V2_ROOT / "metadata"
 HF_DATASET_REPO = "https://huggingface.co/datasets/yadavsaurabh/indian-railways-runs"
 HF_DATASET_REVISION = "d131017ee61b65681a1908025b93813169e8fb8f"
 
-RSTGCN_ZIP_PATH = Path(r"C:\Users\tanis\.copilot\repos\RSTGCN\Indian-Railway-Network-and-Delays.zip")
+# Override the optional local archive with RSTGCN_ZIP_PATH.
+RSTGCN_ZIP_PATH = Path(
+    os.environ.get("RSTGCN_ZIP_PATH")
+    or Path.home() / ".copilot" / "repos" / "RSTGCN" / "Indian-Railway-Network-and-Delays.zip"
+).expanduser()
 RSTGCN_MEMBER_ZONES = "Indian-Railway-Network-and-Delays/stations_zones_mapping.json"
 
 PINNED_REFERENCES = [
@@ -296,7 +301,7 @@ def download_references(timeout: int, force: bool) -> list[dict[str, Any]]:
                 "id": "rstgcn_stations_zones_mapping",
                 "filename": dest_json.name,
                 "file_path": str(dest_json.relative_to(REPO_ROOT)).replace("\\", "/"),
-                "source_archive": str(RSTGCN_ZIP_PATH),
+                "source_archive": RSTGCN_ZIP_PATH.name,
                 "source_archive_sha256": zip_sha,
                 "source_archive_bytes": zip_size,
                 "archive_member": RSTGCN_MEMBER_ZONES,

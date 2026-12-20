@@ -1,0 +1,3 @@
+# Install from backend/ for the offline suite, including H4 test collection.
+-r requirements.txt
+-r ../models/historical/requirements.txt

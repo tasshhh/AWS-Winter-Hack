@@ -8,7 +8,7 @@
 py scripts/v2/stage2c_temporal_split.py
 py scripts/v2/validate_stage2.py --splits-dir data/v2/stage2/splits
 ```
-**Environment:** Python `3.14.6` (`C:\Users\tanis\AppData\Local\Python\pythoncore-3.14-64\python.exe`) · Windows-11 · pandas `3.1.1` · numpy `2.5.4` · pyarrow `26.0.1`
+**Environment:** Python `3.14.6` · Windows-11 · pandas `3.1.1` · numpy `2.5.4` · pyarrow `26.0.1`
 
 ---
 

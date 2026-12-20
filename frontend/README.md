@@ -1,10 +1,12 @@
-# Fog Mode · Filmstrip B · frontend/backend integration
+# transitQ frontend and backend integration
 
 Run `npm ci`, then `npm run dev` from this directory using Node 24. On Windows with restricted PowerShell execution policy, use `npm.cmd` instead. `npm test`, `npm run lint` and `npm run build` validate and bundle the app. Vite defaults to localhost:5173; pass `-- --port 5173 --strictPort` to choose the port explicitly. No AWS account or API keys belong in the frontend.
 
 ## Standalone demo (default)
 
-With no environment configuration, the original seven-train demo runs without any service calls. Open the default `dist/index.html` directly for an offline preview. Use a consistent localhost URL for dependable browser storage. The filmstrip, bundled photographs, typography, reduced-motion support and historical HTML samples remain unchanged.
+With no environment overrides, the seven-train demo runs without service calls. Run `npm run build` before opening `dist/index.html` offline. Use a consistent localhost URL for browser storage. For a shared demo across modes, choose **12004, New Delhi (NDLS) to Kanpur Central (CNB)**.
+
+The standalone and backend fixture replays use five illustrative stops for 12004 and 12003, including Lucknow Charbagh (LKO). The recorded routes use nine stops and Lucknow Junction (LJN). These are different stations. Use each inventory’s own times and station codes. The [backend guide](../backend/docs/FRONTEND_INTEGRATION.md) describes live schedule lookup.
 
 Try train 12004 from New Delhi to Kanpur Central, 12003 for recovery or 12230 overnight. Times are IST. Sample runs, dates, halts, delays, weather and estimates are illustrative and unsuitable for travel planning. The selected date labels a replay starting at search time, including past and future dates. The replay advances every 10 minutes and now retains its final simulated arrival and commitment result. Stop tracking freezes the demo; New search alone retains it. Replacing an active demo requires confirmation. A submitted search saves the demo trip in `fog-mode.demo.v1`; the existing `fog-mode.demo.alerts.v1` history key remains separate.
 
@@ -30,8 +32,6 @@ The service chooses the actual mode through `data_mode` (`fixture`, `live_baseli
 
 **Development safety:** use offline mocked HTTP responses (as in `test-fixtures/backend.js`) or an independently verified local backend with `FOG_DATA_MODE=fixture` and `FOG_STORAGE=memory`. Frontend mode alone does not prove which storage the server uses. Do not connect an unverified service or call live railway/AWS endpoints for frontend development.
 
-The live-mode corrections use remote main `1ba9add6ddce6cfcbd9f0b5aa46b057eb39cbf4d` as their base. The backend tree is unchanged. Its actual handlers and registry were inspected for coverage, boarding dates and tracking failure semantics; no old backend snapshot was copied.
-
 - Inventory uses `GET /api/v1/trains?include_stops=true`, including the returned ordered stops. Requests send station codes, never demo indices. `LKO` and `LJN` remain distinct. The boarding picker is the passenger's boarding date; the backend resolves the train's origin date, including overnight runs.
 - Destination choices accept `ml`, `baseline_only` and `terminal_carry_forward`; `none`, missing and unrecognized coverage are not guessed to be supported. The default is the last eligible downstream stop. Boarding choices are not filtered by coverage. No downstream choice produces an explicit passenger message and blocks submission.
 - Live boarding dates use IST today and the selected stop's **departure-based `boarding_day_offset`**, shifting the origin window (today minus two through today plus one) to the passenger's boarding day. Bounds refresh on focus/visibility and every minute, and are checked again at submission. Station changes never silently change the selected date. Missing offset metadata blocks live submission with a reload message. Fixture and standalone replay retain their existing broad date range.
@@ -48,9 +48,7 @@ When the backend returns an eligible `live_ml` assessment (`supported: true`, `s
 - **Empirical commitment risk:** `passengerAssessment()` accepts whole-integer `miss_probability_percent` (`0..100`) only when `data_mode === "live_ml"`, `available === true`, `risk_level` is active (`normal`/`warning`/`critical`), `probability_kind === "h6_empirical_fixed_deadline"`, matching `risk_basis` (when present on raw server payloads; never projected onto the returned object), valid `latest_safe_station_arrival`, and for connections an active `departure_state` (not `departed`/`unconfirmed`) with valid `departure.used`. Displayed values format `0` as `<1%` and `100` as `>99%`, keep server-owned risk tiers untouched, tailor copy separately for connections vs. personal commitments, and fail closed to existing fallback copy on `live_baseline`, stale, completed, settled, or malformed payloads.
 - **Historical alert estimates:** `alerts.new` and `alerts.recent` retain validated integer probabilities only when paired with a valid timestamp `at` and a mode-appropriate `probability_kind` (`h6_empirical_fixed_deadline` for `live_ml`, `demo_simulated` for `fixture`), rendering historical estimates alongside each alert timestamp.
 
-The passenger-copy follow-up removes timetable/entry disclaimers, the blanket unverified-information notice, routine pending-departure/entered-time prose and delivery-channel explanatory notes. Actual stale-data notices, unavailable values, errors, server-owned risk/outcomes and demo/live labels remain. Removing explanatory copy does not enable or promise background notifications.
-
-### Explicit train-number lookup (local review)
+### Train number lookup
 
 Backend-live mode keeps the supported-train dropdown and adds a separate five-digit
 field with **Look up train**. Typing, focus and Enter in the field never perform
@@ -81,40 +79,7 @@ Standalone remains the separate seven-train offline demo; backend-fixture also
 retains its seven-train inventory without exposing network lookup. The new feature
 is only enabled in backend-live mode after its inventory has loaded successfully.
 
-**Final contract provenance:** frontend base
-`eba7701abed0aa58955dde5ffd0af90e07027e4f` (freshly fetched `origin/main`).
-Backend pin `57c18ece3ef871adb0db556c7f5fe55624e4e4c9` on
-`tasshhh-any-train-lookup`, not merged or deployed at verification on
-20 December 2026 IST. Compared read-only against the original uncommitted
-snapshot: request/response schemas are unchanged. Final route/cache changes add
-stale-cache consistency, atomic per-date negative caching, malformed-upstream
-503 behavior and explicit-date validation before cached returns. No frontend
-logic or mock changes were necessary. SHA-256 of committed file bytes:
-
-| Backend file | SHA-256 |
-| --- | --- |
-| `app/main.py` | `5d33b6b85ea6291cdc9add202c17f0f885219154d0551ac0eb860e286892b6f7` |
-| `app/schemas.py` | `6d8b3fddfb02f22d9b4dfbc435bf6b270bde5ae7710224a9effd71d9476f821e` |
-| `app/discovery.py` | `d28411ddcc8bf9a870e7355a3a602b557af90daab3674252ad4b43ebc6cca0db` |
-| `docs/FRONTEND_INTEGRATION.md` (Addendum 2) | `5fe0dc0f96238afdcb137aa1a7ce531b5c34c0b784101597bcdc6449e3706bed` |
-
-The lookup fixture is an **offline mock**, relabelling the checked-out recorded
-12420 route as 12309 (not a real 12309 timetable), following the owner tests'
-approach and the inspected response schema. Run
-`npx.cmd playwright test --config integration/playwright.config.js --project lookup-mocked --project live-mocked`
-against local backend-live Vite with API base `http://127.0.0.1:8000`. API traffic is
-intercepted and other non-local origins denied. It needs no real lookup endpoint.
-A separate session-only export of the exact backend pin was also executed with
-external sockets blocked, memory storage and injected `httpx.MockTransport`
-recorded railway responses. The actual local app successfully performed
-lookup -> 17 returned halts -> keyed tracking -> stop, using one mock railway call
-for lookup and same-origin-date tracking combined. Read-only pre-discovery GET,
-unsupported range rejection, repeated404 negative caching and explicit
-out-of-window dates on a cached train were checked through the real handlers.
-These are actual local handlers/parser with a **mock provider**, distinct from the
-fully intercepted browser responses above; no real railway/weather/AWS traffic.
-The backend owner's worktree was not executed or changed. Ordinary fixture
-regressions still use the unchanged backend from this frontend base.
+The [lookup tests](integration/lookup.spec.js) use an illustrative 12309 schedule based on the recorded 12420 route. Run `npm.cmd run test:lookup` and `npm.cmd run test:live` with the local Vite configuration in the [testing guide](../docs/testing.md). These tests intercept provider-facing requests in the browser.
 
 ### Tracking and recovery
 
@@ -124,9 +89,9 @@ Each genuinely new tracking operation gets a random UUID `Idempotency-Key`. The 
 
 Structured `409 train_cancelled` and `409 train_not_started` get distinct passenger messages. Definitive rejection of initial creation without a known handle clears the rejected operation without retrying; a corrected request receives a fresh key. Structured date-range errors behave similarly. Refresh rejection pauses automatic polling but retains the existing assessment, handle, key and safe cancellation. The actual date-range contract is also handled: HTTP200 `supported:false` / `unsupported_reason.code=date_out_of_range` closes tracking and shows date guidance, without polling or DELETE.
 
-A rejection during same-key recovery after an earlier ambiguous response does **not** prove that the original session was never created. The base backend can return409 while reassessing an already-active session. Retain the key, request and stop intent in that case. If no handle was ever received and every replay keeps returning409, cancellation cannot be confirmed until the backend reveals a handle or a final state; never claim it was stopped or start a replacement. The backend owner confirmed this contract limitation.
+If the original creation response was lost, a later rejection cannot establish whether a session exists. Keep the key, request and stop intent until the service supplies a handle or final state.
 
-**External live-readiness limitation:** the base backend has no overall request deadline. Railway attempts (8s each), cache-lock wait (18s), weather (10s after primary railway), and a sequential connecting-train lookup can exceed Lambda's29s limit. Backend owner confirmed this read-only; separate budget work is not imported or deployed here. A35s client timeout prevents premature abandonment but cannot fix server expiry.
+The [backend request budget](../backend/app/budget.py) limits the whole request to 24 seconds by default. The browser allows 35 seconds. A timeout can still leave an operation unresolved. Retry with the original key.
 
 Once a handle is known, reload restores via `GET /api/v1/tracking/{id}`. A confirmed `404 tracking_session_not_found` retries POST with the **same key**, allowing the backend to distinguish expiry from a stopped or finished journey. `409 tracking_stopped` is final and never silently starts a new session. Replayed final responses remain final. A key/body conflict pauses recovery and replacement without changing the saved operation. Legacy saved sessions without keys can still refresh by handle; legacy *ambiguous* creations without a handle remain blocked because a new key cannot make an old unknown POST safe.
 
@@ -185,20 +150,14 @@ Open `http://localhost:5173`. Stop only your own servers with Ctrl+C. Keep the h
 | Clock-controlled fixture E2E | `npm.cmd run test:fixture-clock` | With the ordinary backend stopped, run `backend\.venv\Scripts\python.exe frontend\integration\fixture_clock_server.py` from the repository root. Real FastAPI fixture/memory logic with only its clock controlled, on8000; app remains on5173. Covers final arrival/commitment and bounded uncertain monitoring. Test host only, not a production command |
 | Standalone offline E2E | `npm.cmd run test:standalone` | Build with `VITE_JOURNEY_MODE=standalone` first; opens `dist/index.html` using `file://` in an offline browser context. Tests restoration, stop and final demo replay with no HTTP requests |
 | Mocked live inventory E2E | `npm.cmd run test:live` | Start Vite with backend/live and API base `http://127.0.0.1:8000`. All API responses are intercepted; non-local traffic is blocked. Eight-train metadata comes from checked-out backend `app/data/trains.json` and `ml_pairs.json`, mirroring registry coverage/offset rules. Includes desktop/tablet/mobile, long-distance tails, structured rejections, dates, commitments and missing weather. No live provider calls |
-| Backend offline | `.\.venv\Scripts\python.exe -m pytest -q` (backend directory) | Existing offline backend suite, including storage fakes; set fixture/memory as above |
+| Backend offline | From backend, install `requirements-test.txt` in the test environment and run `python -m pytest -q -rs tests` | Includes H4 test dependencies. Missing local artifacts produce explicit skips. |
+| H6 and lookup | `npm.cmd run test:h6` and `npm.cmd run test:lookup` | Mocked API responses. See [test setup](../docs/testing.md) for Vite mode and private acceptance. |
 
-The application suite's recorded dates/times assume 19 December 2026 at noon IST.
-For deterministic application runs, use the existing fixture-clock server at its
-initial minute0 before `test:e2e`, then run `test:fixture-clock`. An ordinary
-wall-clock backend after the entered16:00 connection has finalized correctly
-removes Stop tracking; that is not a frontend regression. The clock harness still
-uses the real fixture providers, memory store and FastAPI handlers.
+For deterministic browser checks, stop the ordinary local API first. From `frontend/` run `..\backend\.venv\Scripts\python.exe integration\fixture_clock_server.py`. The local clock starts at noon IST on 19 December 2026. Start Vite in backend fixture mode in a second terminal and run `npm.cmd run test:e2e` followed by `npm.cmd run test:fixture-clock` in a third. A normal wall clock can settle the recorded journey before a test starts. Keep the clock harness local.
 
 App screenshots go into ignored `frontend/test-results`, or the directory named by `FOG_EVIDENCE_DIR`. The timer test advances only the browser clock, not fixture data or backend decisions. Browser tests use fresh isolated profiles, not user browser data.
 
-The original integration baseline had34 frontend unit tests, nine real HTTP tests, four browser service-contract tests, 13 React-app cases, three fixture-clock cases and two standalone cases. The live corrections add unit and mocked-browser coverage; consult the review handoff for exact current command results. Tests distinguish real local fixture HTTP from mocked live behavior.
-
-**User-accepted MVP limitation (deferred, not fixed):** in the approved memory-store fixture backend, a same-key replay after a completed GET returns final monitoring but re-predicts the initial journey (`journey_status=in_progress`, missing actual arrival). Reproduction: clock harness at minute0; keyed12004 NDLS-CNB POST; advance to minute240; GET yields actual15:15; same POST/key yields predicted15:00 and no actual arrival. This matters if the final response was lost. The frontend obeys final monitoring and does not restart or fabricate an arrival. The user explicitly accepted this limitation for the MVP; it is not a release blocker or a required Sonnet escalation. No backend fix or frontend workaround was made. Exact HTTP reproduction evidence remains in the integration handoff.
+**Fixture replay limitation.** A same-key replay after a completed GET can retain final monitoring while returning the initial journey assessment. Check the monitoring state before enabling refresh or stop controls.
 
 Fixture replay does not reproduce live observed connecting departures. Server clock controls verify fixture finality and an unconfirmed connection window; confirmed-departure outcomes, unavailable live data and mode drift retain offline mock coverage. Transport loss/503/409 injections are distinguished from ordinary fixture responses in the tests and handoff. No live-provider, AWS, model, SNS or EventBridge integration is included.
 
