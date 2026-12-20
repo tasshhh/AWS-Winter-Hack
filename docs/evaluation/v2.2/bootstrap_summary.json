@@ -1,0 +1,23 @@
+{
+  "abs_gain_ci_high_min": 7.587867312842624,
+  "abs_gain_ci_includes_zero": false,
+  "abs_gain_ci_low_min": 6.733136936347631,
+  "abs_gain_point_min": 7.161496915799358,
+  "bit_generator": "PCG64",
+  "caveat": "Clustered by journey_id only; shared train and calendar-day effects may remain.",
+  "ci_percentiles": [
+    2.5,
+    97.5
+  ],
+  "h4_mae_point_min": 19.6994313091192,
+  "m0_mae_point_min": 26.860928224918556,
+  "n_journeys": 17020,
+  "n_replicates": 2000,
+  "n_samples": 1679399,
+  "pct_gain_ci_high": 27.860608013907395,
+  "pct_gain_ci_low": 25.431082130972868,
+  "pct_gain_point": 26.661390313219794,
+  "pct_gain_undefined_replicates": 0,
+  "percentile_method": "linear",
+  "seed": 42
+}
