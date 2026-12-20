@@ -363,7 +363,7 @@ function App() {
           >
             <path d="M1 9l8-5 6 5 7-5 6 5 7-5M1 19l8-5 6 5 7-5 6 5 7-5" />
           </svg>
-          Fog Mode
+          transitQ
         </div>
         {result ? (
           <button onClick={() => S(true)}>
