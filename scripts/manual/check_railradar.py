@@ -1,4 +1,4 @@
-# railradar_check.py
+"""Manual RailRadar diagnostic."""
 
 import argparse
 import json
@@ -54,7 +54,10 @@ def main():
         default=datetime.now(IST).date()
     )
 
+    parser.add_argument("--live", action="store_true", help="Allow one provider request")
     args = parser.parse_args()
+    if not args.live:
+        parser.error("Pass --live to spend a provider request")
 
     if not re.fullmatch(r"[0-9]{5}", args.train):
         parser.error("Invalid train number")

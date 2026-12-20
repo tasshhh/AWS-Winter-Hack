@@ -185,7 +185,8 @@ Open `http://localhost:5173`. Stop only your own servers with Ctrl+C. Keep the h
 | Clock-controlled fixture E2E | `npm.cmd run test:fixture-clock` | With the ordinary backend stopped, run `backend\.venv\Scripts\python.exe frontend\integration\fixture_clock_server.py` from the repository root. Real FastAPI fixture/memory logic with only its clock controlled, on8000; app remains on5173. Covers final arrival/commitment and bounded uncertain monitoring. Test host only, not a production command |
 | Standalone offline E2E | `npm.cmd run test:standalone` | Build with `VITE_JOURNEY_MODE=standalone` first; opens `dist/index.html` using `file://` in an offline browser context. Tests restoration, stop and final demo replay with no HTTP requests |
 | Mocked live inventory E2E | `npm.cmd run test:live` | Start Vite with backend/live and API base `http://127.0.0.1:8000`. All API responses are intercepted; non-local traffic is blocked. Eight-train metadata comes from checked-out backend `app/data/trains.json` and `ml_pairs.json`, mirroring registry coverage/offset rules. Includes desktop/tablet/mobile, long-distance tails, structured rejections, dates, commitments and missing weather. No live provider calls |
-| Backend offline | `.\.venv\Scripts\python.exe -m pytest -q` (backend directory) | Existing offline backend suite, including storage fakes; set fixture/memory as above |
+| Backend offline | From backend, install `requirements-test.txt` in the test environment and run `python -m pytest -q -rs tests` | Includes H4 test dependencies. Missing local artifacts produce explicit skips. |
+| H6 and lookup | `npm.cmd run test:h6` and `npm.cmd run test:lookup` | Mocked API responses. See [test setup](../docs/testing.md) for Vite mode and private acceptance. |
 
 The application suite's recorded dates/times assume 19 December 2026 at noon IST.
 For deterministic application runs, use the existing fixture-clock server at its

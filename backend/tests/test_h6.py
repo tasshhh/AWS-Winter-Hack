@@ -10,6 +10,7 @@ import copy
 import datetime as dt
 import json
 import math
+import os
 import tempfile
 from pathlib import Path
 
@@ -41,8 +42,8 @@ from app.storage.dynamo import TABLE_SPEC, DynamoAlertStore, get_table
 from app.timeutil import IST, ist_datetime
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-H4_SQLITE = REPO_ROOT / "backend" / "dist" / "h4_v1.sqlite"
-H6_BIN = Path(r"C:\FogH6\kit\h6_u1_v1.bin")
+H4_SQLITE = Path(os.getenv("TRANSITQ_H4_SQLITE") or REPO_ROOT / "backend" / "dist" / "h4_v1.sqlite")
+H6_BIN = Path(os.getenv("TRANSITQ_H6_KIT") or REPO_ROOT / "backend" / "dist") / "h6_u1_v1.bin"
 HAS_REAL_ASSETS = H4_SQLITE.is_file() and H6_BIN.is_file()
 
 D = dt.date(2026, 12, 18)

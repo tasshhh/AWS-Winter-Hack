@@ -1,6 +1,6 @@
 """OpenWeather current-conditions provider (live modes). Offline-tested; nothing here runs in fixture mode.
 
-Verified endpoint (the one used in test_weather.py): GET https://api.openweathermap.org/data/2.5/weather
+Verified endpoint (the one used in scripts/manual/check_openweather.py): GET https://api.openweathermap.org/data/2.5/weather
 with lat, lon, appid, units=metric -> main.temp, visibility (metres), weather[0].main/description.
 
 Rules:

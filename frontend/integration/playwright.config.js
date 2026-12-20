@@ -9,6 +9,7 @@ export default defineConfig({
   use: { baseURL: "http://localhost:5173", viewport: { width: 1440, height: 1000 },
     trace: "retain-on-failure" },
   projects: [
+    { name: "h6-mocked", testMatch: "h6-acceptance.spec.js", grepInvert: /@private/ },
     { name: "service-contract", testMatch: "browser-contract.spec.js" },
     { name: "app", testMatch: "app.spec.js" },
     { name: "fixture-clock", testMatch: "app-clock.spec.js" },

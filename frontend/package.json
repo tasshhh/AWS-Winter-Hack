@@ -14,6 +14,9 @@
     "test:e2e": "playwright test --config integration/playwright.config.js --project app",
     "test:fixture-clock": "playwright test --config integration/playwright.config.js --project fixture-clock",
     "test:standalone": "playwright test --config integration/playwright.config.js --project standalone",
+    "test:lookup": "playwright test --config integration/playwright.config.js --project lookup-mocked",
+    "test:h6": "playwright test --config integration/playwright.config.js --project h6-mocked",
+    "test:h6:private": "playwright test --config integration/playwright.private.config.js",
     "test:live": "playwright test --config integration/playwright.config.js --project live-mocked"
   },
   "dependencies": {
