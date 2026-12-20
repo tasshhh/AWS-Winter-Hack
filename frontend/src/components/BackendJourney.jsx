@@ -411,7 +411,7 @@ export function BackendApp({ config }) {
       <div className="brand flex items-center gap-3">
         <svg width="35" height="24" viewBox="0 0 36 24" fill="none" stroke="#84efdd" strokeWidth="2.4" aria-hidden="true">
           <path d="M1 9l8-5 6 5 7-5 6 5 7-5M1 19l8-5 6 5 7-5 6 5 7-5" />
-        </svg>Fog Mode
+        </svg>transitQ
       </div>
       {result ? <button onClick={() => setSearch(true)}>New search <ArrowUpRight /></button> :
         record && <button onClick={() => setSearch(false)}>Resume {record.request.train_number} <ArrowRight /></button>}
