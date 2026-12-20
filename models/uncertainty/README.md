@@ -1,5 +1,7 @@
 # Fog Mode — H6 Preliminary Uncertainty Experiment (`models/uncertainty/`)
 
+[Read the H6 validation results and limitations](results/uncertainty_report.md)
+
 Lightweight, reusable uncertainty calibration and evaluation module comparing Fog Mode's provisional fixed Gaussian uncertainty baseline (**U0**: `Residual ~ Normal(0, 30 min)`) against duration-conditioned empirical residual distributions (**U1**) built from historical `H4_s1_k10` validation errors.
 
 This module is **read-only** with respect to all existing models, datasets, and evaluation artifacts, **never modifies H4's point predictions**, and **never accesses `test` or `boundary_quarantine` splits**.

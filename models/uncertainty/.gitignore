@@ -1,5 +1,7 @@
 # Local outputs and packaged results bundles
 /local/
+# Outputs left behind by the old nested package layout
+/uncertainty/local/
 *.zip
 
 # Python bytecode and caches
