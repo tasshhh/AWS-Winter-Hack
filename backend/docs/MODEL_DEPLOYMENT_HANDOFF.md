@@ -2,7 +2,7 @@
 
 This document provides exact artifact details, conversion commands, **full-file SHA-256 integrity verification**, environment configuration, and measured runtime/package metrics for deploying the approved Stage 3B historical delay predictor (**H4**) in the Fog Mode backend using the **approved Option B SQLite serving format**.
 
-**No AWS infrastructure (`backend/infra/*`), frontend code, datasets, or original model artifacts were modified, and nothing was deployed.**
+For deployment steps and runtime settings, see the [AWS guide](../infra/DEPLOY.md).
 
 ---
 
@@ -17,7 +17,7 @@ This document provides exact artifact details, conversion commands, **full-file 
 | Canonical manifest SHA-256 (`model_identity`) | `fe262467bc763770b7e58019a7baf91f545353b569346d51021af1b66d170428` |
 | **Approved compiled SQLite SHA-256 (`h4_v1.sqlite`)** | **`df9dd2f3f712243752e7ee295acec4909161be3c49659389fb88d57a0078c96a`** |
 
-Original frozen Parquet artifacts (`C:\Users\tanis\AWS-Winter-Hack\models\historical\artifacts\v1\`, gitignored, preserved unchanged as the canonical reference):
+Original frozen Parquet artifacts (`models\historical\artifacts\v1\`, gitignored, preserved unchanged as the canonical reference):
 
 | File | Rows | Size (bytes) | SHA-256 |
 |---|---:|---:|---|
@@ -52,7 +52,7 @@ Run on the build machine from the repository root (uses `pyarrow`/`pandas`/`nump
 
 ```powershell
 backend\.venv\Scripts\python backend\scripts\convert_h4_to_sqlite.py `
-  --source-dir C:\Users\tanis\AWS-Winter-Hack\models\historical\artifacts\v1 `
+  --source-dir models\historical\artifacts\v1 `
   --output backend\dist\h4_v1.sqlite
 ```
 
@@ -73,7 +73,7 @@ What this script does:
 **No new pip dependencies are required in `build_lambda.ps1`.** Keep the exact 5 existing runtime packages (`fastapi`, `pydantic`, `httpx`, `tzdata`, `mangum`; `boto3` and `sqlite3` are built into the AWS Lambda Python 3.12 runtime).
 
 ### Step 1 — Bundle `h4_v1.sqlite` inside the Lambda ZIP
-Pass `-ModelPath` to `backend\infra\build_lambda.ps1` (owned by the deployment agent) after verifying the file hash against `h4_v1.sqlite.sha256`:
+Pass `-ModelPath` to `backend\infra\build_lambda.ps1` after verifying the file hash against `h4_v1.sqlite.sha256`:
 - Stage path: `$stage\models\h4_v1.sqlite` → runtime path inside Lambda: `/var/task/models/h4_v1.sqlite`
 - Do **not** rely on any hash stored inside the SQLite file; verify the file hash externally during build (`(Get-FileHash backend\dist\h4_v1.sqlite -Algorithm SHA256).Hash.ToLower() -eq 'df9dd2f3f712243752e7ee295acec4909161be3c49659389fb88d57a0078c96a'`) and optionally pin `FOG_MODEL_SHA256` in Lambda env vars.
 - Tracked metadata already inside `backend/app/data/` (`model_metadata.json` `205 KB`, `ml_pairs.json`, `trains.json`, `station_coords.json`) is automatically copied with `app/`.
@@ -124,7 +124,7 @@ Measured in a clean child process running the hardened `SQLiteHistoricalPredicto
 | FastAPI + SQLite RSS / Peak after cold request | `658.2 MB` / `666.1 MB` | **`~62–92 MB`** *(includes FastAPI + 8 MB SQLite page cache)* |
 
 ### C. Estimates for Live AWS Lambda (`python3.12`, Linux `x86_64`, `512 MB` RAM)
-*Engineering estimates only until observed in AWS CloudWatch Logs after Sonnet's deployment (no AWS deployment was executed here):*
+*These estimates require verification against AWS CloudWatch logs for the deployed version.*
 - **Estimated Linux Lambda peak RSS (warm):** `~85–120 MB` (Python 3.12 + `boto3` + `fastapi` + `mangum` + SQLite 8 MB page cache; well inside `512 MB`).
 - **Estimated Lambda cold-start handler init (including 22.7 MB full-file SHA-256 + manifest/row-count check):** `~350–700 ms` total (SQLite SHA-256 + open itself is `~50–120 ms` on 512 MB Lambda vCPU).
 - **Estimated warm H4 inference overhead per request (1–6 destinations):** `~2–15 ms` (zero re-hashing on warm requests).
@@ -136,7 +136,7 @@ Measured in a clean child process running the hardened `SQLiteHistoricalPredicto
 1. **Build & verify artifact locally:**
    ```powershell
    backend\.venv\Scripts\python backend\scripts\convert_h4_to_sqlite.py `
-     --source-dir C:\Users\tanis\AWS-Winter-Hack\models\historical\artifacts\v1 `
+     --source-dir models\historical\artifacts\v1 `
      --output backend\dist\h4_v1.sqlite
    ```
    Confirm:
