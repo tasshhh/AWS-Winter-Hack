@@ -50,7 +50,7 @@ models/uncertainty/
 
 ## 3. Exact Reproduction Commands (Windows PowerShell)
 
-Run from the repository root (`C:\Users\tanis\AWS-Winter-Hack`):
+Run from the repository root:
 
 ### 3.1 Run deterministic synthetic unit tests
 

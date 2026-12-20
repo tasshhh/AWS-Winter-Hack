@@ -20,14 +20,14 @@ Run unit & synthetic integration tests (with bytecode writes disabled):
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE = "1"
-& "C:\Users\tanis\AppData\Local\Python\bin\python.exe" -m unittest discover -s models\weather\h5\training\tests -v
+python -m unittest discover -s models\weather\h5\training\tests -v
 ```
 
 Run production H5-A and H5-B training (supports explicit absolute paths when cross-checkout handoffs are used):
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE = "1"
-& "C:\Users\tanis\AppData\Local\Python\bin\python.exe" -m models.weather.h5.training.fit `
+python -m models.weather.h5.training.fit `
   --inputs-dir models\weather\local\inputs\h5_v1 `
   --h4-dir models\historical\artifacts\v1 `
   --output-dir models\weather\local\artifacts\h5_v1 `

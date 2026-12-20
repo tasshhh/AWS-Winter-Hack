@@ -29,7 +29,7 @@ Our Stage 3B historical model (`H4_s1_k10`, validation Pair MAE ≈ `19.735 min`
 All code lives inside the repository under `models/ensemble/` (separate from `models/historical/` and `models/gradient_boosting/`, which remain untouched):
 
 ```text
-C:\Users\tanis\AWS-Winter-Hack\
+<repository root>
 └── models\
     └── ensemble\
         ├── .gitignore          # Keeps local/ outputs and ZIPs out of git
@@ -53,7 +53,7 @@ C:\Users\tanis\AWS-Winter-Hack\
                 └── h4_g1_g4_v1\
 ```
 
-If you received these files outside your checkout, place the `ensemble\` folder directly inside `C:\Users\tanis\AWS-Winter-Hack\models\`.
+If you received these files outside your checkout, place the `ensemble\` folder directly inside `models\`.
 
 ---
 
@@ -85,7 +85,7 @@ If you received these files outside your checkout, place the `ensemble\` folder 
 Open a **PowerShell** terminal in VS Code and move to the repository root:
 
 ```powershell
-Set-Location C:\Users\tanis\AWS-Winter-Hack
+Set-Location (git rev-parse --show-toplevel)
 ```
 
 ### 4.1 Verify you are in the right checkout and check required artifacts
@@ -125,7 +125,7 @@ py -m pip install -r models\ensemble\requirements.txt
 
 ## 5. Step-by-Step Execution Commands
 
-Always run these commands from `C:\Users\tanis\AWS-Winter-Hack`.
+Always run these commands from the repository root.
 
 ### Step 1 — Run the synthetic automated test suite (safe, takes ~3 seconds)
 
@@ -273,7 +273,7 @@ Upload the generated `h4_g1_g4_v1_results_bundle.zip` (or, at minimum, share `su
 
 | Error | Likely Cause & Fix |
 |---|---|
-| `InputIntegrityError: Missing required comparison.parquet` | Verify you are running from `C:\Users\tanis\AWS-Winter-Hack` and that `models\gradient_boosting\local\evaluation\g1_g4_v1\comparison.parquet` exists. |
+| `InputIntegrityError: Missing required comparison.parquet` | Verify you are running from the repository root and that `models\gradient_boosting\local\evaluation\g1_g4_v1\comparison.parquet` exists. |
 | `InputIntegrityError: comparison.parquet SHA-256 mismatch` | The local `comparison.parquet` does not match `g1_g4_v1\manifest.json`. Do not bypass this check — investigate whether the file was modified or copied partially. |
 | `InputIntegrityError: Wrong H4 configuration` | The manifest points to an unselected H4 configuration (e.g. `H4_s3_k10`) rather than `H4_s1_k10`. |
 | `OutputOverwriteError: Refusing to overwrite completed experiment` | Pick a new `--experiment-id` (e.g. `--experiment-id h4_g1_g4_v2`) so prior verified results are preserved. |

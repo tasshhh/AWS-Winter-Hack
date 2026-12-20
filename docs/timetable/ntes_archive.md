@@ -7,7 +7,7 @@ PTT and working WTT, all stations, all zones). It was not filtered to the five s
 
 | Item | Value |
 |---|---|
-| Extracted folder | `data\timetable\ntes_2025_11\` in the timetable worktree (`C:\Users\tanis\.copilot\copilot-worktrees\AWS-Winter-Hack\tasshhh-potential-sniffle\`) |
+| Extracted folder | `data\timetable\ntes_2025_11\` in the timetable worktree |
 | Original archive (unmodified) | `data\timetable\raw\ntes_cache_2025_11\indianrailways-gtfs.tar.gz` (same worktree) |
 | Archive size | 48,894,747 bytes |
 | Archive SHA-256 | `db3537e78010d13ea445655f795102c9216d5322a1b368267ccd00e9424426d3` (matches `data/timetable/source_manifest.json`; re-verified after extraction) |
@@ -45,19 +45,19 @@ Fields the V2 pipeline needs in each train profile:
 `inventory.csv` lists every extracted file with its archive member name, size and SHA-256.
 `ARCHIVE_INFO.json` records the checksums and counts above.
 
-## Using it from the main project directory
+## Reading the extracted archive
 
-The main checkout (`C:\Users\tanis\AWS-Winter-Hack`, branch `main`) does not contain these files. They
+The main checkout (branch `main`) does not contain these files. They
 were created in the timetable worktree, so the paths above are the way in. Nothing was copied into the
 main checkout, and no V2 file was touched.
 
-Read a train from Python:
+From the root of the timetable worktree, read a train with Python:
 
 ```python
 import json
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\tanis\.copilot\copilot-worktrees\AWS-Winter-Hack\tasshhh-potential-sniffle\data\timetable\ntes_2025_11")
+ROOT = Path(r"data\timetable\ntes_2025_11")
 profile = json.loads((ROOT / "cache-data" / "00001.json").read_text(encoding="utf-8"))["pd"]["trainServiceProfile"]
 for stop in profile["vTrainServiceSchedulePTT"]:
     print(stop["station"], stop["pttArrivalTimeHHMM"], stop["pttDepartureTimeHHMM"])
