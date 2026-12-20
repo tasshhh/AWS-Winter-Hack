@@ -1,2 +1,0 @@
-train_no,date,reconstructed_seq,station_code,reported_at_ist,_row_id,trigger_id,cutoff_utc,hour,cell_id,location_status,temperature_2m,dew_point_2m,relative_humidity_2m,wind_speed_10m,precipitation,retrospective_only,prediction_time_available
-12004,2025-12-01,2,GZB,2025-12-01 06:44:20.414264+05:30,2038,12004|2025-12-01|2|GZB,2025-12-01 01:14:20.414264+00:00,2025-12-01 01:00:00+00:00,era5-v1:28.75:77.50,supplied_decision_accepted_not_independently_surveyed,7.9,6.2,89.0,5.6,0.0,True,False

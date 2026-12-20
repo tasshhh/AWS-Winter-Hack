@@ -1,9 +1,0 @@
-station_code,source,point_lat,point_lon,grid_lat,grid_lon,cell_id,association,cached_hours
-CKLA,reference,30.420621,74.121547,30.5,74.0,era5-v1:30.50:74.00,unresolved,1608
-CKLA,ptt_,30.422773,74.133167,30.5,74.25,era5-v1:30.50:74.25,unresolved,1608
-CKLA,gtfs_,30.422773,74.133167,30.5,74.25,era5-v1:30.50:74.25,unresolved,1608
-CKLA,observed_,30.430542,74.17469,30.5,74.25,era5-v1:30.50:74.25,unresolved,1608
-SHGN,reference,27.095968,76.646915,27.0,76.75,era5-v1:27.00:76.75,unresolved,1608
-SHGN,ptt_,27.0679,76.6001,27.0,76.5,era5-v1:27.00:76.50,unresolved,1608
-SHGN,gtfs_,27.0679,76.6001,27.0,76.5,era5-v1:27.00:76.50,unresolved,1608
-SHGN,observed_,27.089338,76.6332695,27.0,76.75,era5-v1:27.00:76.75,unresolved,1608

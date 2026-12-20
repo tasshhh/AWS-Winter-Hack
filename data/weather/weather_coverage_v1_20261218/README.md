@@ -1,5 +1,7 @@
 # Weather coverage V1 - preserved-input research package
 
+> **Archive note.** This document describes the original research package. See the [data guide](../../../docs/data.md) for files required to reproduce it.
+
 Read `REPORT.md` for measured results and remaining gaps. Read the original assignment at
 `input\Weather\Fog_Mode_Weather_Prompt.md`. No railway data, eligibility, splits, model,
 congestion logic, or frontend was changed. No Git push, paid API, secret transfer, or external

@@ -243,3 +243,22 @@ __marimo__/
 
 # Editor configuration
 .vscode/
+
+# Research payloads archived separately. Keep source code and aggregate evidence.
+/Fog_Mode_Expanded/Expanded/inputs/
+/Fog_Mode_Expanded/Expanded/coverage/
+/Fog_Mode_Expanded/Expanded/winter/
+/Fog_Mode_Expanded/Expanded/screen/
+/V2.2/Release/stage2a/
+/V2.2/Release/stage2b/
+/V2.2/Release/stage2c/
+/V2.2/Release/review/*
+!/V2.2/Release/review/validation.log
+!/V2.2/Release/review/splits.csv
+/data/weather/weather_coverage_v1_20261218/cache/
+/data/weather/weather_coverage_v1_20261218/output/
+/data/weather/weather_coverage_v1_20261218/supplementary/
+/data/weather/weather_coverage_v1_20261218/input/**
+!/data/weather/weather_coverage_v1_20261218/input/**/
+!/data/weather/weather_coverage_v1_20261218/input/**/*.py
+/models/Baseline Evaluation Model/results/station_pair_metrics.csv

@@ -1,5 +1,7 @@
 # Stage 3A — Deterministic Persistence Baseline Evaluation Report
 
+> **Archive note.** This document describes the original research package. See the [data guide](../../docs/data.md) for files required to reproduce it.
+
 **Dataset:** Fog Mode V2.2 (`V2.2/Release`, read-only)  
 **Splits evaluated:** `train` (`2025-12-01` – `2025-12-31` IST) and `validation` (`2026-01-01` – `2026-01-15` IST)  
 **Excluded splits:** `test` (`1,679,399` samples, `17,020` journeys — reserved for final scoring) and `boundary_quarantine` (`79,978` samples, `419` journeys — excluded from training and evaluation)  

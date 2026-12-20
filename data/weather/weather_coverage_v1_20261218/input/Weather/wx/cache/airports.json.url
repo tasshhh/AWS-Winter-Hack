@@ -1,1 +1,0 @@
-https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=25.4524,31.6333,28.5833,30.1897,28.5667,26.8242,30.8547,26.7606,29.0334,31.0818&longitude=82.8593,74.8667,77.2107,78.1803,77.1167,75.8122,75.9526,80.8893,79.4737,77.068&start_date=2025-11-30&end_date=2026-02-02&hourly=visibility&models=gfs_seamless&cell_selection=nearest
