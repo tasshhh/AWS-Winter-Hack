@@ -1,4 +1,4 @@
-# Adding trains (and the future bulk-inventory plan)
+# Adding trains to the transitQ inventory
 
 The backend's live-mode inventory is two JSON files under `backend/app/data/`. Adding a train needs **no code
 change**, only data.
@@ -8,7 +8,7 @@ change**, only data.
 | `trains.json` | Halts and schedule times per train | `Registry.from_files()` |
 | `ml_pairs.json` | Verified `(current, destination)` pairs the model may predict, per train | `Registry.from_files()` |
 
-## Add one train (hackathon procedure, about 15 minutes each)
+## Add a single train
 
 1. **Get its halts.** Preferred: ask for approval to spend **one** RailRadar call (`trains/{no}/live?date=...`),
    save the response under `backend/tests/fixtures/`, and copy the passenger halts into `trains.json` (this is how

@@ -1,4 +1,4 @@
-# Fog Mode · Filmstrip B · frontend/backend integration
+# transitQ frontend and backend integration
 
 Run `npm ci`, then `npm run dev` from this directory using Node 24. On Windows with restricted PowerShell execution policy, use `npm.cmd` instead. `npm test`, `npm run lint` and `npm run build` validate and bundle the app. Vite defaults to localhost:5173; pass `-- --port 5173 --strictPort` to choose the port explicitly. No AWS account or API keys belong in the frontend.
 
@@ -50,7 +50,7 @@ When the backend returns an eligible `live_ml` assessment (`supported: true`, `s
 
 The passenger-copy follow-up removes timetable/entry disclaimers, the blanket unverified-information notice, routine pending-departure/entered-time prose and delivery-channel explanatory notes. Actual stale-data notices, unavailable values, errors, server-owned risk/outcomes and demo/live labels remain. Removing explanatory copy does not enable or promise background notifications.
 
-### Explicit train-number lookup (local review)
+### Train number lookup
 
 Backend-live mode keeps the supported-train dropdown and adds a separate five-digit
 field with **Look up train**. Typing, focus and Enter in the field never perform

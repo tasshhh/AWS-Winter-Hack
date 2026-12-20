@@ -1,4 +1,4 @@
-# Deploying the Fog Mode backend to AWS (hackathon MVP)
+# Deploying the transitQ backend to AWS
 
 Region `ap-south-1`, profile `fogmode`. Two CloudFormation stacks, all inside the free tier at this scale:
 

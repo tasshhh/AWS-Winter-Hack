@@ -1,4 +1,4 @@
-# H4 Model Deployment Handoff (for AWS Lambda / Sonnet)
+# Deploying the H4 model on AWS Lambda
 
 This document provides exact artifact details, conversion commands, **full-file SHA-256 integrity verification**, environment configuration, and measured runtime/package metrics for deploying the approved Stage 3B historical delay predictor (**H4**) in the Fog Mode backend using the **approved Option B SQLite serving format**.
 
@@ -68,7 +68,7 @@ What this script does:
 
 ---
 
-## 3. Packaging & Environment Instructions for Sonnet (`backend/infra/build_lambda.ps1` & `app.yaml`)
+## 3. Packaging and environment configuration (`backend/infra/build_lambda.ps1` and `app.yaml`)
 
 **No new pip dependencies are required in `build_lambda.ps1`.** Keep the exact 5 existing runtime packages (`fastapi`, `pydantic`, `httpx`, `tzdata`, `mangum`; `boto3` and `sqlite3` are built into the AWS Lambda Python 3.12 runtime).
 

@@ -1,4 +1,4 @@
-# Fog Mode backend: frontend integration guide (for frontend V1.4)
+# transitQ frontend integration guide
 
 Status: written against the backend on branch `tasshhh-fog-mode-backend-audit`. All JSON below was produced by
 the real app (fixture mode, or an offline mocked run for the connection example). Fields marked **planned** are
@@ -424,7 +424,7 @@ out-of-range index. Indices are positions in the frontend **mock** stop list, so
 whose stops are that mock list: a live timetable has different stops (index 3 of 12004 is CNB in the mock but TDL in
 the live timetable), so a valid-looking index can never resolve to a different station. It will be deleted once V1.4 ships.
 
-## 10. Checklist for V1.4
+## 10. Integration checklist
 
 - [ ] Replace `src/mock/trains.js` and `src/services/journey.js` with an async adapter on the endpoints above.
 - [ ] Populate train and station dropdowns from `GET /api/v1/trains?include_stops=true`; send codes only.
