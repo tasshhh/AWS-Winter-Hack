@@ -153,7 +153,7 @@ For the Kanpur example above:
 When H4 is unavailable, transitQ can display a clearly labelled carry-forward estimate.
 
 ### Deadline risk prediction (H6)
-##### {She was born like an hour ago so she hasn't been named yet :sob:}
+##### *{She was born like an hour ago so she hasn't been named yet :sob:}*
 Knowing that your train is expected to arrive at 17:30 is useful. Knowing how often similar predictions have been wrong by more than 30 minutes helps you decide whether to make alternative arrangements.
 
 H6 learns from the historical prediction errors of H4.
