@@ -19,7 +19,7 @@ Your train last reported at Ghaziabad, 30 minutes late. It’s due at Kanpur Cen
 Our model trained on historical delay data expects a further 45 minutes of delay.
 <img width="1600" height="900" alt="dont ask me please im tired" src="https://github.com/user-attachments/assets/0e5e4f21-cee1-4d52-8660-2a47976a8518" />
 
-#####*The numbers are different from the example because we want to distract you from our blatant laziness :big_smile: :rose:)*
+##### *The numbers are different from the example because we want to distract you from our blatant laziness :big_smile: :rose:)*
 
 | What you see                           | What it means                                                                                           |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
