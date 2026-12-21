@@ -1,6 +1,8 @@
-# Agent A — Cohort Construction & Leakage Audit (`h4_dec15_jan15_v1`)
+# Stage A — Cohort Construction & Leakage Audit (`h4_dec15_jan15_v1`)
 
-Role A constructs the immutable whole-journey fold index, runs the leakage and schema audit over V2.2 `train` and `validation` splits only, reconciles original H4/H6 identities, and exposes a single hash-verified consumer interface (`CohortAdapter`) for Roles **B**, **C**, and **D**.
+> **Archived study.** This directory implements Stage A (cohorts and leakage audit) of the archived `h4_dec15_jan15_v1` replay study; see [models/README.md](../../../README.md) and [docs/research-history.md](../../../../docs/research-history.md).
+
+Stage A constructs the immutable whole-journey fold index, runs the leakage and schema audit over V2.2 `train` and `validation` splits only, reconciles original H4/H6 identities, and exposes a single hash-verified consumer interface (`CohortAdapter`) for downstream stages **B** (fitting), **C** (residuals), and **D** (calibration).
 
 ## Hard Boundaries
 
@@ -8,7 +10,7 @@ Role A constructs the immutable whole-journey fold index, runs the leakage and s
 - **Forbidden splits:** `test` and `boundary_quarantine` are never enumerated, read, hashed, or counted; any path referencing them raises `CohortContractError`.
 - **Whole-journey causality:** Bounds `lo = min(prediction_timestamp_ist)` and `hi = max(destination_reported_at_ist)` are computed over the complete eligible journey before any filtering. Window `[start, end)` (IST midnight boundaries, end exclusive) includes a journey iff `lo >= start` and `hi < end`.
 - **Physical journey key:** `journey_id = train_no || '|' || journey_date` (never `train_no` alone), verified in strict 1:1 bijection with `journey_key = sample_id // 1_000_000`.
-- **No model fitting:** Role A never fits H4 or H6 models and never edits original repository files.
+- **No model fitting:** Stage A never fits H4 or H6 models and never edits original repository files.
 
 ## Cohort Windows (`Asia/Kolkata`, `[start, end)`)
 
@@ -27,11 +29,11 @@ Role A constructs the immutable whole-journey fold index, runs the leakage and s
 - `local/cohort_stats.json`: Full machine-readable audit, daily counts, boundary exclusions, and H4/H6 reconciliations.
 - `local/cohort_report.md`: Concise human-readable audit report.
 - `local/COHORTS.ready.json`: Published **strictly last** with `status: "PASS"`, output SHA-256 hashes, sorted int64 LE cohort membership hashes, schema, fold causality proofs, versions, and reproduction commands.
-- `local/agent_a_review_bundle.zip`: Compact review bundle (code, tests, README, JSON/MD reports; excludes raw data and Parquet rows).
+- `local/agent_a_review_bundle.zip`: Optional compact summary archive (code, tests, README, JSON/MD reports; excludes raw data and Parquet rows; filename retained for compatibility).
 
-## Downstream Interface for Roles B, C, and D
+## Downstream Interface for Stages B, C, and D
 
-All downstream roles should verify `COHORTS.ready.json` and consume exact projected features and labels via `CohortAdapter`:
+All downstream stages verify `COHORTS.ready.json` and consume exact projected features and labels via `CohortAdapter`:
 
 ```python
 from models.experiments.h4_dec15_jan15_v1.A.adapter import load_cohort_adapter
@@ -52,7 +54,7 @@ for label_df in adapter.iter_labels_batches("f1_score", batch_size=100_000):
     # Columns: sample_id, target_arrival_delay_min, target_delay_change_min, destination_reported_at_ist
     ...
 
-# 3. Aligned feature + separate label batches (for training F2/FINAL in Role B or residual computation in Role C):
+# 3. Aligned feature + separate label batches (for training F2/FINAL in Stage B or residual computation in Stage C):
 for batch in adapter.iter_aligned_batches("f2_train", batch_size=100_000, include_targets=True):
     feat_df = batch["features"]
     label_df = batch["labels"]

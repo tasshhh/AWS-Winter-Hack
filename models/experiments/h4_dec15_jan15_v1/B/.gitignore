@@ -1,4 +1,4 @@
-# Role B generated artifacts, model binaries, caches, and temporary staging files
+# Stage B generated artifacts, model binaries, caches, and temporary staging files
 local/
 __pycache__/
 *.py[cod]

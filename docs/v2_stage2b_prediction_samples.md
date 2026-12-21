@@ -1,7 +1,9 @@
 # Fog Mode V2 — Stage 2B: Prediction Samples (`Build one row per prediction`)
 
+> **Historical study.** This document records the earlier 158-train Northern Railway pipeline at Stage 2B (`485,453` pairs across `5,750` journeys). Its sample counts and stage status describe that run. For the released dataset splits see [V2.2/Release/README.md](../V2.2/Release/README.md); for the serving model and current evaluation see [models/README.md](../models/README.md) and [docs/research-history.md](research-history.md).
+
 **Project:** Fog Mode — Indian Railways Delay Prediction (Northern Railway focus)  
-**Stage:** Stage 2B — Primary trigger–destination prediction example construction. *(No train/validation/test splits assigned; Stage 2C has NOT been started.)*  
+**Stage:** Stage 2B — Primary trigger–destination prediction example construction. *(Historical stage status at Stage 2B completion: no train/validation/test splits were assigned in Stage 2B; Stage 2C was subsequently completed in [v2_stage2c_temporal_validation.md](v2_stage2c_temporal_validation.md).)*
 **Scripts:** `scripts/v2/stage2b_build_samples.py`, `scripts/v2/test_stage2b_build_samples.py`  
 **Reproduction command:** `py scripts/v2/stage2b_build_samples.py`  
 **Environment:** Python `3.14.6` · Windows-11 · pandas `3.1.1` · numpy `2.5.4` · pyarrow `26.0.1`
@@ -195,4 +197,4 @@ All timestamps are timezone-aware `Asia/Kolkata` at full source microsecond prec
   - Stage 2A `data/v2/metadata/stage2/SHA256SUMS.stage2a`: `11 / 11` passed.
   - Stage 2B `data/v2/metadata/stage2/SHA256SUMS.stage2b`: **`12 / 12` passed** (all 7 Parquets, `column_policy.json`, `stage2b_summary.json`, `stage2b_build_samples.py`, `test_stage2b_build_samples.py`, and `docs/v2_stage2b_prediction_samples.md`).
 
-**Stage 2B stops here. No splits assigned. Awaiting review before Stage 2C.**
+**Historical milestone:** Stage 2B stopped here prior to [Stage 2C](v2_stage2c_temporal_validation.md). For the superseding three-region release, see [V2.2/Release/README.md](../V2.2/Release/README.md).

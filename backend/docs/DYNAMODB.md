@@ -38,7 +38,7 @@ Idempotent creation: `begin` is a conditional write (one attempt wins; a retry d
 * Reserve before every request: one conditional `UpdateItem` (`used < limit`), so simultaneous Lambdas cannot overshoot. In `development` mode the last 150 are held back for the demo.
 * Given back only when the request never reached the provider (connection failure). Timeouts after sending, HTTP errors and 429 stay counted, as the provider counts them.
 * After each response the counter is raised (never lowered) to the provider's own count from `X-RateLimit-Remaining-Month`.
-* Seed: `RAIL_QUOTA_SEED_USED=6` for period `RAIL_QUOTA_SEED_PERIOD=2026-12-17`, applied as `max(existing, 6)`. It can never lower a higher counter and never applies to another period.
+* Seed example: `RAIL_QUOTA_SEED_USED=6` for period `RAIL_QUOTA_SEED_PERIOD=2026-12-17` (shown in `backend/.env.example`) is a dated seed example for that billing period, applied as `max(existing, 6)`. It never lowers a higher counter, never applies to another period, and does not indicate current live usage.
 
 ## Measured sizes (recorded real responses)
 
@@ -49,8 +49,10 @@ Idempotent creation: `begin` is a conditional write (one attempt wins; a retry d
 
 Uncompressed they would cost ~33 WCU per write, so a 5 WCU table could not store them at all.
 
-## Load model
+## Load model (capacity example)
 
-Only **actively tracked journeys** call the railway API; the 10–15 supported trains are not polled.
-Each tracked journey is reassessed every 10 minutes, and journeys on the same run share one cache entry (5-minute TTL). The connecting train is looked up only within 180 min of its departure.
-Worst case for 15 distinct tracked runs: 15 fetches per 10 minutes, each ~12 WCU (fenced cache transaction 8 + lock 2 + quota 2). That averages ~0.3 WCU/s against 10 provisioned. The railway API budget is the binding limit, not DynamoDB: 15 runs × 6/hour × hours monitored (a 6 h window is 540 requests) exceeds 500/month, so monitoring must be limited to the demo window and few sessions.
+Scheduled monitoring polls only **actively tracked journeys** when the EventBridge schedule is enabled (`MonitorState` defaults to `DISABLED` in `backend/infra/app.yaml`); static inventory trains are never polled in the background. Separate from scheduled monitoring, an uncached explicit train lookup (`POST /api/v1/trains/lookup`, see `backend/app/discovery.py`) or one-off prediction can also spend railway provider quota.
+
+When scheduled monitoring is enabled, each tracked journey is reassessed every 10 minutes, and journeys on the same run share one cache entry (5-minute TTL). Connecting trains are checked only within `FOG_CONNECTION_WINDOW_MIN` of departure (default 180 min, configurable in `backend/app/config.py`).
+
+Illustrative capacity example assuming **15 simultaneous distinct tracked runs**: 15 fetches per 10 minutes, each ~12 WCU (fenced cache transaction 8 + lock 2 + quota 2), averaging ~0.3 WCU/s against 10 provisioned WCU. The configured monthly railway API budget (`RAIL_MONTHLY_QUOTA=500` by default — a configured budget, not a live remaining balance) is the binding limit rather than DynamoDB: 15 runs × 6/hour × 6 hours = 540 requests exceeds a 500-call budget, so enabled monitoring must be limited to the demo window and few sessions.

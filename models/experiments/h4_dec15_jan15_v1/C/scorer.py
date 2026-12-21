@@ -1,4 +1,4 @@
-"""Honest batch scorer for Fog Mode Role C (H4 replay predictions and residuals).
+"""Honest batch scorer for Fog Mode Stage C (H4 replay predictions and residuals).
 
 Enforces:
 - Frozen H4_s1_k10 (variant="H4", min_support=1, k=10.0) explicit arguments.

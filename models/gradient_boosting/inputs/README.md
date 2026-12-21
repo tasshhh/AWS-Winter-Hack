@@ -1,4 +1,4 @@
-# Fog Mode Stage 3C • Agent 1 (`inputs`)
+# Fog Mode Stage 3C • Input Preparation (`inputs`)
 
 Shared input integrity audit, feature preparation, deterministic batch streaming, global journey weights, and CatBoost Pool builder for contract `3C-v1` (release `V2.2`).
 

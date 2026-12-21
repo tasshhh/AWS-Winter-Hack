@@ -1,4 +1,4 @@
-"""Upstream readiness verification for COHORTS (Role A) and REPLAY (Role B).
+"""Upstream readiness verification for COHORTS (Stage A) and REPLAY (Stage B).
 
 Verifies status == PASS, resolves relative paths safely within the repository,
 checks SHA-256 digests of every referenced upstream file, and rejects any
@@ -63,7 +63,7 @@ class FoldModelSpec:
 
 @dataclass(frozen=True)
 class VerifiedUpstream:
-    """Verified COHORTS and REPLAY contracts ready for Role C execution."""
+    """Verified COHORTS and REPLAY contracts ready for Stage C execution."""
 
     cohorts_ready_path: Path
     cohorts_ready_sha256: str
@@ -251,7 +251,7 @@ def _discover_index_parquet(
     marker_dir: Path,
     verified_digests: dict[str, str],
 ) -> tuple[Path | None, str | None]:
-    """Locate and verify Agent A's master cohort index.parquet if declared."""
+    """Locate and verify Stage A's master cohort index.parquet if declared."""
     outputs = cohorts_payload.get("outputs")
     candidates: list[tuple[Any, Any]] = []
     if isinstance(outputs, Mapping):

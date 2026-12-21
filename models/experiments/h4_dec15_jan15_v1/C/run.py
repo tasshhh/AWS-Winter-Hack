@@ -1,4 +1,4 @@
-"""CLI runner for Role C: regenerate honest H4 replay predictions and residuals.
+"""CLI runner for Stage C: regenerate honest H4 replay predictions and residuals.
 
 Workflow:
 1. Verify upstream COHORTS.ready.json (A) and REPLAY.ready.json (B) with exact SHA-256 digests.
@@ -160,7 +160,7 @@ def build_review_zip(
     zip_dest: Path,
     extra_report_files: list[Path] | None = None,
 ) -> str:
-    """Create a compact review ZIP containing Role C code, tests, README, reports, and provenance.
+    """Create a compact review ZIP containing Stage C code, tests, README, reports, and provenance.
 
     Explicitly excludes raw data, model binaries, prediction/residual parquet rows, caches,
     and credentials.
@@ -169,7 +169,7 @@ def build_review_zip(
     excluded_dirs = {"__pycache__", ".pytest_cache"}
 
     files_to_pack: list[tuple[Path, str]] = []
-    # Include all Role C source, tests, README, .gitignore (outside local/)
+    # Include all Stage C source, tests, README, .gitignore (outside local/)
     for p in sorted(role_dir.rglob("*")):
         if p.is_dir():
             continue
@@ -217,7 +217,7 @@ def run_role_c(
     expected_comparison_sha256: str = ORIGINAL_COMPARISON_PARQUET_SHA256,
     repo_root: Path = REPO_ROOT,
 ) -> dict[str, Any]:
-    """Execute Role C end-to-end with strict upstream verification and atomic publication."""
+    """Execute Stage C end-to-end with strict upstream verification and atomic publication."""
     started_perf = time.perf_counter()
     started_utc = utc_now_iso()
     tracemalloc.start()

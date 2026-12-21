@@ -1,4 +1,4 @@
-"""Independent unit and integration tests for Stage 3C CatBoost training (Agent 2)."""
+"""Independent unit and integration tests for Stage 3C CatBoost training."""
 
 from __future__ import annotations
 

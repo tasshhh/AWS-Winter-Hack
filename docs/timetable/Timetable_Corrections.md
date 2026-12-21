@@ -1,20 +1,14 @@
 # Fog Mode | Timetable correction report
-17 December 2026 • Private research handoff • Five-station measurements, national reference archive
+17 December 2026 • Historical source audit • Five-station measurements, national reference archive
 
-## Quick start for Gemini
-Place the extracted timetable_review folder in the main AWS-Winter-Hack directory. Keep the original indianrailways-gtfs.tar.gz in Downloads. From the main project root run the following.
+## Scope and archive provenance
+This report preserves the 17 December 2026 five-station timetable reconciliation audit (originally produced in an external `timetable_review` package alongside a separate acquisition worktree). Its findings on origin handling, halt classification, and Yadav file retrieval remain valid historical evidence.
 
-    py timetable_review/scripts/timetable/check_archive.py
-
-This uses only the Python standard library. It copies a verified source to the path below only when the destination is absent. A matching file is reused. A differing file stops the command. For a different source location or a Copilot worktree, use the second command with the real archive path.
-
-    py timetable_review/scripts/timetable/snapshot.py --root . --source "C:\path\to\indianrailways-gtfs.tar.gz"
-
-Expected path on the main Windows checkout
+For the current tracked timetable scripts and workflow in this repository, see [docs/timetable/README.md](README.md) and [docs/timetable/ntes_archive.md](ntes_archive.md). The expected local path for the archived November 2025 NTES tarball is:
 
     data\timetable\raw\ntes_cache_2025_11\indianrailways-gtfs.tar.gz
 
-An agent in a different worktree should read this absolute main checkout path. No V2 file needs editing. The checkout on the user's laptop is separate from the workspace where these checks ran.
+To install or verify that archive using the tracked script in this repository, run `py scripts/timetable/ntes_archive.py --install-from "<path>"` and `py scripts/timetable/ntes_archive.py --verify` from the repository root.
 
 ## Archive identity and structure
 [Neo2308/indianrailways-gtfs revision](https://github.com/Neo2308/indianrailways-gtfs/commit/e163cec65e68851a8053be647fdf720258ffc873) • [original GitHub archive](https://codeload.github.com/Neo2308/indianrailways-gtfs/tar.gz/e163cec65e68851a8053be647fdf720258ffc873)
@@ -55,9 +49,12 @@ All 1,054 listed files returned HTTP 200 on this rerun, totalling 2,472,567,092 
 ## Limits
 The 2025 snapshot precedes the winter window. Temporary diversions, service changes and fog cancellations may be absent. WTT-only equal times cannot establish physical pass-through or platform occupation. Public station matching in the five-station normalizer still uses station codes when excluding WTT duplicates, so check repeated visits against raw sequence numbers in route reconstruction. The candidate selection uses multiple years and is suitable for this source audit only. No 2026 feed should define what was known in December 2025. Historical profiles may not represent complete passenger or freight traffic. Missing values are unknown. LKO and LJN remain separate.
 
-## Reproduction
-The bundle is an isolated review copy. Keep the original checkout unchanged. From the main project root run the archive check above. For an independent recheck, run these commands from the extracted timetable_review folder. They use the pre-existing sibling data/master/data/schedule.parquet and data/out/a.parquet. If necessary point TIMETABLE_LOCAL_MASTER_DIR at the former's directory. For full reproduction use a new empty review folder with the supplied scripts and before tables. Verify inputs.csv checksums, especially the unversioned 2017 CSV. Use the original Train_details_22122017.csv if the government link changes. Re-fetching external inputs takes several GB.
+## Historical external-package reproduction notes
+The commands below are preserved as **external-package instructions** from the original standalone `timetable_review` bundle; `check_archive.py`, `snapshot.py`, `reconcile.py`, and `scripts/timetable/finalize.py` are not present in this repository (and the weather `finalize.py` scripts under `data/weather/` are unrelated). For the current tracked timetable pipeline (`fetch_sources.py`, `fetch_observed_runs.py`, `ntes_archive.py`, `normalize.py`, `compute_metrics.py`, `report.py`), follow [docs/timetable/README.md](README.md).
 
+In the original isolated `timetable_review` bundle, an independent recheck used the sibling `data/master/data/schedule.parquet` and `data/out/a.parquet` (overridable via `TIMETABLE_LOCAL_MASTER_DIR`), verified `inputs.csv` checksums (especially the unversioned 2017 `Train_details_22122017.csv`), and ran:
+
+    # Historical commands from the external timetable_review package (absent scripts noted above):
     py -m pip install pandas==2.2.3 numpy requests pyarrow
     py scripts/timetable/fetch_sources.py
     py scripts/timetable/reconcile.py --collect
@@ -67,4 +64,4 @@ The bundle is an isolated review copy. Keep the original checkout unchanged. Fro
     py scripts/timetable/finalize.py
     py -B -m unittest discover -s scripts/timetable/tests -v
 
-For local review only, the final test command uses the included outputs without downloading data. Use snapshot.py for national profiles. Normalized metric outputs intentionally remain five-station scoped. The package excludes downloaded raw sources and station-level extracts. Inputs and archive are preserved separately. No V2 routines, congestion features or modelling steps are part of this work.
+For local review in that package, the test command used included outputs without downloading data, and `snapshot.py` read national profiles. Normalized metric outputs intentionally remain five-station scoped. The package excludes downloaded raw sources and station-level extracts. Inputs and archive are preserved separately. No V2 routines, congestion features or modelling steps are part of this work.

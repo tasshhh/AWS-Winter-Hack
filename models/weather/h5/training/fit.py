@@ -843,7 +843,7 @@ def _render_training_report_md(
 ) -> str:
     audit = inputs_summary.audit
     lines: list[str] = [
-        "# Fog Mode H5 Training Report (Agent 2 | Contract H5-v1)",
+        "# Fog Mode H5 Training Report (Contract H5-v1)",
         "",
         "## 1. Run Overview & Provenance",
         f"- **Contract / Release / Run ID**: `{CONTRACT_VERSION}` / `{RELEASE_NAME}` / `{inputs_summary.manifest.get('run_id')}`",
@@ -1054,7 +1054,7 @@ def fit(
     # 1. Verify frozen H4 reference tables and manifest upfront.
     h4_summary = validate_h4_reference(h4_path, fixture_mode=fixture_mode)
 
-    # 2. Verify Agent 1 manifest, ancestry, and all train feature/label partitions.
+    # 2. Verify input-preparation manifest, ancestry, and all train feature/label partitions.
     inputs_summary = validate_inputs_stage(inputs_path, h4_summary, fixture_mode=fixture_mode)
 
     # 3. Check existing output_dir for safe reuse or fail-closed overwrite protection.

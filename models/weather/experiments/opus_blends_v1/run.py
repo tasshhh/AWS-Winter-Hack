@@ -1,4 +1,4 @@
-"""Opus Weather Blends (opus_blends_v1) — Offline arithmetic blend evaluation CLI.
+"""Weather Blend Comparison (opus_blends_v1) — Offline arithmetic blend evaluation CLI.
 
 Usage (from models/weather/experiments/opus_blends_v1/):
     python -B run.py --repo-root ../../../.. --run-id opus_v1

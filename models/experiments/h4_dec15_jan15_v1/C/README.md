@@ -1,6 +1,6 @@
-# Role C | Regenerate Honest H4 Prediction Errors
+# Stage C — Honest H4 Replay Residuals (`h4_dec15_jan15_v1`)
 
-Isolated Role C implementation under `models/experiments/h4_dec15_jan15_v1/C/`.
+> **Archived study.** Isolated Stage C (residuals) implementation under `models/experiments/h4_dec15_jan15_v1/C/`; see [models/README.md](../../../README.md) and [docs/research-history.md](../../../../docs/research-history.md).
 
 ## Responsibilities
 
@@ -10,7 +10,7 @@ Isolated Role C implementation under `models/experiments/h4_dec15_jan15_v1/C/`.
 - Verify `F1` parity against `comparison.parquet` (`46c156b77fe237664641aed6a6b3bd8ac0e0599708d6bfd92d1c2fa81843c800`) within `1e-6` min.
 - Score original December H4 and M0 carry-forward on identical `F2` features into a separate file (`local/f2_reference_predictions.parquet`), never pooled with replay errors in `local/oof.parquet`.
 - Report exploratory paired MAE, bias, RMSE, P90/P95 AE, fallback, journey-equal MAE, by IST date and duration bucket (including `>=480`).
-- Publish `local/RESIDUALS.ready.json` last after atomic staging and validation, releasing the heavy job slot for B (FINAL fit) and D (H6 calibration).
+- Publish `local/RESIDUALS.ready.json` last after atomic staging and validation so Stage B (`FINAL` fit) and Stage D (H6 calibration) can verify residual completion before running.
 
 ## Commands (run from repository root)
 
@@ -26,7 +26,7 @@ py -m unittest discover -s models/experiments/h4_dec15_jan15_v1/C/tests -v
 py -m models.experiments.h4_dec15_jan15_v1.C.run --check-only
 ```
 
-### Execute Role C real replay run (after COHORTS and REPLAY pass)
+### Execute Stage C real replay run (after COHORTS and REPLAY pass)
 
 ```powershell
 py -m models.experiments.h4_dec15_jan15_v1.C.run

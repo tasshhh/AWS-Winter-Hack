@@ -1,4 +1,4 @@
-"""Independent upstream verification and release audit checks for Agent D.
+"""Independent upstream verification and release audit checks for Stage D.
 
 Fixes and enforces:
   - D-01: Strict supplied residual_min preservation and verification against independent
@@ -1379,7 +1379,7 @@ def spotcheck_canonical_predictions(
     """Independently spot-check canonical H4_s1_k10 predictions using HistoricalPredictor directly.
 
     Fails closed if features are missing, model identity mismatches, correspondence is not 1:1,
-    or max discrepancy exceeds tol (1e-6 min). Never uses Role C's scorer as oracle.
+    or max discrepancy exceeds tol (1e-6 min). Never uses Stage C's scorer as oracle.
     """
     if features_df is None or len(features_df) == 0:
         raise AuditFailure(f"{label}: mandatory canonical spot-check features are missing or empty")

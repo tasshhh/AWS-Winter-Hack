@@ -39,6 +39,7 @@ HF_DATASET_REPO = "https://huggingface.co/datasets/yadavsaurabh/indian-railways-
 HF_DATASET_REVISION = "d131017ee61b65681a1908025b93813169e8fb8f"
 
 # Override the optional local archive with RSTGCN_ZIP_PATH.
+# The `.copilot/repos/RSTGCN/...` default below is a machine-specific fallback retained for backward compatibility.
 RSTGCN_ZIP_PATH = Path(
     os.environ.get("RSTGCN_ZIP_PATH")
     or Path.home() / ".copilot" / "repos" / "RSTGCN" / "Indian-Railway-Network-and-Delays.zip"

@@ -46,8 +46,9 @@ What the build guarantees:
 ## 2. Deploy / update
 
 `app.yaml` contains a placeholder `ZipFile` handler, so **every** `cloudformation deploy` of this stack resets the code
-to a 503 stub unless the CODE is uploaded again straight afterwards. Always run both steps together and always pass
-**all** parameters explicitly (any omitted parameter falls back to its template default):
+to a 503 stub unless the CODE is uploaded again straight afterwards (this operational warning describes stack-update
+behavior and does not imply current downtime on any deployed environment). Always run both steps together and always
+pass **all** parameters explicitly (any omitted parameter falls back to its template default):
 
 ```powershell
 # Set TRANSITQ_FRONTEND_ORIGIN to the exact HTTPS origin of the hosted frontend, without a trailing slash.

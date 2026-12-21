@@ -1,4 +1,4 @@
-"""CLI runner for Neon Weather Residuals offline diagnostic (models/weather/experiments/neon_residuals_v1).
+"""CLI runner for Weather Residual offline diagnostic (models/weather/experiments/neon_residuals_v1).
 
 Usage (from models/weather/experiments/neon_residuals_v1/):
     python -B run.py --repo-root <ROOT> --run-id <ID>

@@ -78,9 +78,12 @@ Load `GET /api/v1/trains?include_stops=true` once, fill the dropdowns, then
 ```
 
 - `stops` is present only with `include_stops=true`. `q` matches number or name, case-insensitive.
-- `coverage` per stop: `ml` (a prediction is allowed here), `baseline_only` (model coverage not verified; only the
-  carry-forward estimate), `terminal_carry_forward` (terminal outside model coverage: the previous delay is carried
-  forward), `none` (outside our scope: no prediction, the backend returns `supported: false` if chosen as destination).
+- `coverage` per stop: `ml` (intermediate stop on a train with verified pairs in `ml_pairs.json`), `baseline_only`
+  (intermediate stop without verified `ml_pairs.json` coverage — **not** a guarantee of carry-forward, because
+  `live_ml` may still attempt H4 under the scoped `NR`/`NCR` rule in §8 and §12), `terminal_carry_forward` (terminal
+  stop: the previous prediction or observed delay is carried forward where supported), `none` (outside our scope: no
+  prediction, the backend returns `supported: false` if chosen as destination). Always use the response's actual
+  prediction `basis` to identify what was served.
 - `day_offset` is the day of the scheduled **arrival** relative to the origin date; `boarding_day_offset` is the day a passenger **boards** (the departure time) and is what `boarding_date` is resolved with (overnight trains). `scheduled_departure_ist` is `null` for a terminus (and, in fixture mode only, for every stop: the frontend mock has no departure times).
 - `GET /api/v1/trains/{train_number}` returns `{train, stops[], warnings[]}` for one train (404 `unsupported_train`).
 
@@ -231,7 +234,7 @@ delays are returned separately.
   already says so, use it.
 - **Deadline risk.** Subtract the transfer or travel buffer from the selected deadline. Priority selects alert thresholds without changing the ETA or the estimated probability.
 - In `fixture`, label `demo_simulated` percentages as simulated. In `live_baseline`, suppress percentages. In `live_ml`, show a percentage only for a valid, active `h6_empirical_fixed_deadline` assessment. This estimates late arrival against a fixed cutoff. It does not establish whether the passenger boarded.
-- The empirical response retains `calibrated: false`. Check the response mode, probability kind and validity using the [adapter](../../frontend/src/services/backend.js). When H6 is unavailable, the backend can still return a risk tier based on the remaining margin. Never infer a percentage from the tier.
+- The empirical response retains `calibrated: false` because H6 U1 was calibrated on one week of validation residuals (`Jan 1–7, 2026 IST`) overlapping H4 selection, underestimated late arrival at all six pooled margins in validation and at five of six pooled margins on the held-out test (and at every tested margin for segments of eight hours or more; see [held-out evaluation](../../docs/evaluation/v2.2/README.md) and [validation report](../../models/uncertainty/results/uncertainty_report.md)), and evaluates hypothetical fixed deadlines rather than verified real transfer failures. Check the response mode, probability kind and validity using the [adapter](../../frontend/src/services/backend.js). When H6 is unavailable, the backend can still return a risk tier based on the remaining margin (`app/risk.py`). Never infer a percentage from the tier.
 - Connection departure, in order of preference (`departure.used_source` / `live_estimate_basis` tell you which; do not
   show these labels to passengers, show `live_estimate_note` instead):
   1. `live_estimate` with basis `trained_model_dwell_approx` (off until the approximation is validated),
@@ -380,10 +383,8 @@ The browser polls active sessions according to `refresh_after_seconds`. The opti
 | `fixture` | 12004, 12003, 12005, 22436, 12002, 12230, 12046 (5 stops each, 4 for 22436) | Copied from the frontend mock; `verified_current_timetable: false` |
 | `live_baseline` / `live_ml` | 12004, 12003, 12398, 12420, 12419, 12454, 12302, 12034 | Recorded inventory in `backend/app/data/trains.json`. Additional schedules may be discovered by explicit lookup. |
 
-- Eligibility depends on the ordered (current station, destination) pair in `backend/app/data/ml_pairs.json`. The recorded 12004 and 12003 routes each have 21 verified pairs. The fixture inventory simulates journeys independently.
-- Rule for trains reaching beyond our scope: model predictions only to the last in-scope station; for an in-scope
-  terminus without data, the delay is carried forward from the penultimate prediction, and an observed delay
-  always takes precedence over a prediction.
+- **Incoming-train H4 eligibility:** The backend first checks verified station pairs in `backend/app/data/ml_pairs.json` (the recorded `12004` and `12003` routes each have 21 verified pairs, and 8 recorded trains have keys in total). It can also attempt H4 for an intermediate destination marked `ml` or `baseline_only` when the latest observation is past the origin, the train has a canonical type in `model_metadata.json`, and both stations are in `NR` or `NCR`. For example, on `12004`, `GZB->CNB` uses verified support; an unlisted intermediate pair in `NR`/`NCR` for a train in `model_metadata.json` may qualify even when marked `baseline_only`; a terminal remains a carry-forward projection where supported; and a missing model artifact falls back to carry-forward. A successful lookup alone does not guarantee an H4 estimate—use the returned prediction `basis` to identify what was served. Connecting-train support is checked separately in `connection_estimator.py` (verified `ml_pairs` only, with dwell approximation off by default). The seven fixture trains simulate journeys independently.
+- Rule for trains reaching beyond our scope: model predictions only to eligible in-scope intermediate stations; for an in-scope terminus without data, the delay is carried forward from the penultimate prediction, and an observed delay always takes precedence over a prediction.
 - A successful lookup provides a schedule. It does not automatically grant model coverage. See [adding trains](ADDING_TRAINS.md) for the recorded inventory workflow.
 - The frontend should handle a train disappearing from the inventory (stale cached list) by refetching it.
 
@@ -395,7 +396,9 @@ out-of-range index. Indices are positions in the frontend **mock** stop list, so
 whose stops are that mock list: a live timetable has different stops (index 3 of 12004 is CNB in the mock but TDL in
 the live timetable), so a valid-looking index can never resolve to a different station. It will be deleted once V1.4 ships.
 
-## 10. Integration checklist
+## 10. Integration checklist (reusable acceptance criteria)
+
+Use the items below as reusable acceptance criteria when verifying a frontend integration run (unchecked items indicate criteria to verify per run, not completed test evidence):
 
 - [ ] Load the correct inventory for the selected mode and send station codes with the passenger's boarding date.
 - [ ] Distinguish a successful lookup from an eligible prediction.
@@ -421,4 +424,4 @@ Live passengers can enter a five-digit number outside the dropdown. A cache miss
   - Out-of-window dates (outside today-2d..tomorrow IST) return `400 date_out_of_range` before any provider call (dates outside `2020-01-01..2100-12-31` return `422 invalid_request`).
   - An uncached lookup makes at most one provider request without retrying on another date. Negative outcomes are cached per train and date for one hour. Transient failures and malformed provider responses are not cached as negative results.
 - **`GET /api/v1/trains/{train_number}`** stays strictly **read-only**: it serves static inventory trains plus any already-cached discovered train, and never spends a railway call.
-- **Model eligibility on newly typed trains**: in `live_ml` mode, the H4 historical model is used only when the train is in `model_metadata.json` with a canonical type, both the current and destination stations are in the validated Northern / North Central Railway scope (`NR` / `NCR`; e.g. `LJN` is `NER` and stays excluded), and neither stop is the origin or terminal. Every other stop receives the labelled carry-forward estimate. No confidence label is exposed in the API or UI.
+- **Model eligibility on newly typed trains**: The backend first checks verified station pairs in `ml_pairs.json`. In `live_ml` mode, it can also attempt H4 for an intermediate destination marked `ml` or `baseline_only` (including newly discovered trains whose intermediate stops are tagged `baseline_only` by `railradar_parser.py`) when the latest observation is past the origin, the train has a canonical type in `model_metadata.json`, and both the current and destination stations are in the validated Northern / North Central Railway scope (`NR` / `NCR`; e.g. `LJN` is `NER` and stays excluded). Terminals remain carry-forward projections where supported, a missing model falls back to carry-forward, and a successful lookup alone does not guarantee an H4 estimate—use the returned prediction `basis` to identify what was served. Connecting-train support is checked separately (`connection_estimator.py`). No confidence label is exposed in the API or UI.

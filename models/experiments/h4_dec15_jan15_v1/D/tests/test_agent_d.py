@@ -1,4 +1,4 @@
-"""Deterministic synthetic tests for Agent D (H6 calibration & independent release audit).
+"""Deterministic synthetic tests for Stage D (H6 calibration & independent release audit).
 
 Verifies:
   - Exact exceedance counts via searchsorted(right), negative margins, ties, monotonicity
@@ -600,7 +600,7 @@ class TestMetricsAndAuditGuards(unittest.TestCase):
                 window_end_ist="2026-01-08T00:00:00+05:30",
             )
 
-        # String journey_id values (matching Role A index.parquet / Role C oof.parquet)
+        # String journey_id values (matching Stage A index.parquet / Stage C oof.parquet)
         str_df = good_df.copy()
         str_df["journey_id"] = pd.Series(["12001_2026-01-02", "12002_2026-01-05"], dtype="string")
         _, ok_str = audit_fold_residuals_and_chronology(
@@ -1042,7 +1042,7 @@ class TestAuditDefectRegressions(unittest.TestCase):
         b_replay.write_text(json.dumps(b_replay_payload, indent=2), encoding="utf-8")
         b_replay_sha = sha256_file(b_replay)
 
-        # Role C outputs
+        # Stage C outputs
         c_local = exp / "C" / "local"
         oof_p = c_local / "oof.parquet"
         ref_p = c_local / "f2_reference_predictions.parquet"

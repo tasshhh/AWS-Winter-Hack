@@ -1,4 +1,4 @@
-"""Agent D CLI: preflight check, independent audit, Stage 1 replay H6, Stage 2 final H6.
+"""Stage D CLI: preflight check, independent audit, Stage 1 replay H6, Stage 2 final H6.
 
 Never touches forbidden V2.2 splits (`test`, `boundary_quarantine`).
 Starts real execution only when upstream A, B, and C PASS readiness markers exist
@@ -302,7 +302,7 @@ def run_stage1_and_stage2(
     run_id: str | None = None,
     overwrite: bool = False,
 ) -> dict[str, Any]:
-    """Execute full Agent D audit + Stage 1 replay H6 + Stage 2 final H6 + reporting."""
+    """Execute full Stage D audit + Stage 1 replay H6 + Stage 2 final H6 + reporting."""
     t0 = time.perf_counter()
     tracemalloc.start()
     try:
@@ -833,7 +833,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"expected ({exp_pop['rows']} rows, {exp_pop['journeys']} journeys)"
             )
 
-    # Read Role C's verified oof.parquet and separate strictly into F1 and F2.
+    # Read Stage C's verified oof.parquet and separate strictly into F1 and F2.
     if args.f1_oof and args.f2_oof:
         f1_df = _read_parquet_projected(args.f1_oof)
         f2_df = _read_parquet_projected(args.f2_oof)

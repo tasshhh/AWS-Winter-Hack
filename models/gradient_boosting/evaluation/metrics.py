@@ -1,4 +1,4 @@
-"""Core metrics, aggregations, bucketing, ranking, and bootstrap for Stage 3C (Agent 4).
+"""Core metrics, aggregations, bucketing, ranking, and bootstrap for Stage 3C (evaluation).
 
 Error sign convention (frozen across Stage 3A/3B/3C):
     e_i = actual_delay_min_i - predicted_delay_min_i

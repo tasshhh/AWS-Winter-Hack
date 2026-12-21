@@ -1,4 +1,4 @@
-"""Unit and fixture integration tests for Stage 3C Agent 1 (inputs/pipeline.py).
+"""Unit and fixture integration tests for Stage 3C input preparation (inputs/pipeline.py).
 
 Covers:
   - 21-column vs 24-column schema drift and missing V2.2 columns

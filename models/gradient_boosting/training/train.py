@@ -175,7 +175,7 @@ def verify_input_audit(
     require_production_path: bool = True,
     verify_data_fn: Callable[[], Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Load and strictly validate Agent 1's local/inputs/audit.json and active inventory."""
+    """Load and strictly validate input preparation's local/inputs/audit.json and active inventory."""
     audit_path = Path(audit_path)
     if not audit_path.is_file():
         raise TrainingValidationError(

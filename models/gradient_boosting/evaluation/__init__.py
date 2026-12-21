@@ -1,4 +1,4 @@
-"""Fog Mode Stage 3C (contract 3C-v1) • Agent 4 evaluation package."""
+"""Fog Mode Stage 3C (contract 3C-v1) • evaluation package."""
 
 from __future__ import annotations
 

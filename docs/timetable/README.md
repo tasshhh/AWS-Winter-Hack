@@ -1,5 +1,7 @@
 # Station timetable sources: NDLS, GZB, UMB, LDH, LKO
 
+> **Scope note.** This document records an early five-station timetable source comparison (`NDLS`, `GZB`, `UMB`, `LDH`, `LKO`) against the early 131-train local schedule extract (`data/master/data/schedule.parquet`). Its `8.6%`–`23.5%` overlap figures measure that early local extract and do not describe current live train-lookup coverage (`POST /api/v1/trains/lookup`) or H4 model eligibility; see [backend/docs/FRONTEND_INTEGRATION.md](../../backend/docs/FRONTEND_INTEGRATION.md) and [docs/research-history.md](../research-history.md).
+
 ## Why
 
 `data/master/data/schedule.parquet` holds 131 trains that call at these five stations, selected

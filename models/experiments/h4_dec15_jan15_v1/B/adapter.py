@@ -1,4 +1,4 @@
-"""Canonical H4 retraining adapter and batch inference wrapper for Role B.
+"""Canonical H4 retraining adapter and batch inference wrapper for Stage B.
 
 Wraps the canonical Stage 3B aggregation, bucketing, validation, and inference
 primitives in `models/historical/` without editing any upstream files or
@@ -568,7 +568,7 @@ def _build_aligned_fit_table(
                     f"Phase {phase}: {at_or_after_end} rows violate strict label availability before {end_ts.isoformat()}."
                 )
 
-    # Check against Agent A declared counts.
+    # Check against Stage A declared counts.
     if spec.expected_rows is not None and n_rows != spec.expected_rows:
         raise RoleBError(
             f"Phase {phase}: aligned rows ({n_rows}) != Agent A expected rows ({spec.expected_rows})."
@@ -855,7 +855,7 @@ def _reference_h4_formula(
 
 
 class H4CandidatePredictor:
-    """Verified batch and single-row H4_s1_k10 predictor wrapper for Role C and audits.
+    """Verified batch and single-row H4_s1_k10 predictor wrapper for Stage C and audits.
 
     Wraps canonical `HistoricalPredictor` with:
       - Cryptographic verification of `approved_manifest_sha256` before and after load
@@ -984,7 +984,7 @@ def load_candidate_predictor(
     expected_dataset_id: str | None = None,
     expected_training_rows: int | None = None,
 ) -> H4CandidatePredictor:
-    """Convenience entrypoint for Role C and Role D to load verified F1, F2, or FINAL models."""
+    """Convenience entrypoint for Stage C and Stage D to load verified F1, F2, or FINAL models."""
     return H4CandidatePredictor(
         model_dir=model_dir,
         approved_manifest_sha256=approved_manifest_sha256,

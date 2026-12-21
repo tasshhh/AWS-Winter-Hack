@@ -1,4 +1,6 @@
-# Opus Weather Blends (`opus_blends_v1`)
+# Weather Blend Comparison (`opus_blends_v1`)
+
+> **Archived comparison.** Directory and experiment identifier `opus_blends_v1` are retained as historical experiment identifiers; see [models/README.md](../../../README.md) and [docs/research-history.md](../../../../docs/research-history.md).
 
 Offline arithmetic blend comparison evaluating whether a small linear correction from frozen H5 weather predictions (`H5-A`, `H5-B`) improves the frozen December 2025 `H4_s1_k10` serving model (and separately the verified `E1 = (H4 + G1)/2` reference) on V2.2 validation (Jan 1–15, 2026 IST).
 
@@ -60,4 +62,4 @@ python -B -m unittest discover -s tests -v
 - `intervals.csv`: 1,000-draw whole-journey paired bootstrap 95% CIs
 - `report.md`: Plain-English decision and evidence tables
 - `input_audit.json`, `summary.json`, `manifest.json`: Full lineage, hashes, schema, verification, and timing
-- `local/<run-id>_review.zip`: Compact review bundle (source, tests, README, aggregate reports, and manifest only)
+- `local/<run-id>_review.zip`: Compact diagnostic archive (source, tests, README, aggregate reports, and manifest only)

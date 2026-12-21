@@ -174,7 +174,7 @@ def render_report_md(
 ) -> str:
     """Render concise, evidence-grounded report.md leading with locked results and decision."""
     lines: list[str] = []
-    lines.append(f"# Opus Weather Blends (`{EXPERIMENT_NAME}` — Run `{run_id}`)")
+    lines.append(f"# Weather Blend Comparison (`{EXPERIMENT_NAME}` — Run `{run_id}`)")
     lines.append("")
     lines.append("> **Exploratory stability check only.** January 2026 validation already informed upstream H4 configuration selection (33 configs) and later research. Results here are **not** an independent test, proof of causality, calibrated passenger risk, or deployment approval. `H4_s1_k10` remains the serving choice.")
     lines.append("")

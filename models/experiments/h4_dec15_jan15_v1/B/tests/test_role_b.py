@@ -1,4 +1,4 @@
-"""Comprehensive synthetic, parity, immutability, and handoff tests for Role B."""
+"""Comprehensive synthetic, parity, immutability, and handoff tests for Stage B."""
 
 from __future__ import annotations
 
@@ -225,7 +225,7 @@ def _write_canonical_fixture_data_root(
 
 
 class TestRoleBAdapterAndCanonicalParity(unittest.TestCase):
-    """Compare Role B adapter directly against canonical Stage 3B trainer & independent math."""
+    """Compare Stage B adapter directly against canonical Stage 3B trainer & independent math."""
 
     def test_exact_parity_against_canonical_fit_and_independent_stats(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -247,7 +247,7 @@ class TestRoleBAdapterAndCanonicalParity(unittest.TestCase):
             canon_out = root / "canon_out"
             canon_res = fit_fixture(canon_data, canon_out, memory_limit="1GB", threads=1)
 
-            # 2) Role B adapter selecting via membership IDs from full context/targets
+            # 2) Stage B adapter selecting via membership IDs from full context/targets
             spec = CohortPhaseSpec(
                 phase="F2train",
                 membership_path=mem_path,
@@ -315,7 +315,7 @@ class TestRoleBAdapterAndCanonicalParity(unittest.TestCase):
             self.assertEqual(res.null_key_exclusions["L4"]["excluded_rows"], 1)
             self.assertEqual(res.null_key_exclusions["L5"]["excluded_rows"], 0)
 
-            # Compare batch inference predictions between canonical HistoricalPredictor, Role B wrapper,
+            # Compare batch inference predictions between canonical HistoricalPredictor, Stage B wrapper,
             # and independent H4 formula across hit, partial-null, reverse-direction, and no-history rows!
             canon_pred = HistoricalPredictor.from_fixture(canon_out)
             b_pred = load_candidate_predictor(

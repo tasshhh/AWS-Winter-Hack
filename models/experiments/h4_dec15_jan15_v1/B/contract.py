@@ -1,4 +1,4 @@
-"""Frozen contract constants, path guards, and deterministic hashing for Role B."""
+"""Frozen contract constants, path guards, and deterministic hashing for Stage B."""
 
 from __future__ import annotations
 
@@ -126,7 +126,7 @@ ARTIFACT_FILENAMES: tuple[str, ...] = tuple(f"{level}.parquet" for level in LEVE
 
 
 class RoleBError(ValueError):
-    """Raised when Role B verification, cohort binding, fitting, or handoff invariants fail."""
+    """Raised when Stage B verification, cohort binding, fitting, or handoff invariants fail."""
 
 
 def assert_path_permitted(path: Path | str) -> Path:
@@ -156,7 +156,7 @@ def assert_not_original_artifact_path(output_dir: Path | str) -> None:
 
 
 def assert_within_role_b_local(output_dir: Path | str, *, role_local_root: Path | None = None) -> None:
-    """Ensure production Role B outputs remain isolated under R/B/local/ unless overridden in tests."""
+    """Ensure production Stage B outputs remain isolated under R/B/local/ unless overridden in tests."""
     if role_local_root is None:
         return
     resolved = Path(output_dir).resolve()

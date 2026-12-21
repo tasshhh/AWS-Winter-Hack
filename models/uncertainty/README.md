@@ -44,7 +44,7 @@ models/uncertainty/
   - **Pre-specified minimum support rule:** A bucket uses its own empirical calibration distribution iff it has at least `100` calibration pairs **and** at least `20` distinct calibration journeys; otherwise it falls back to pooled calibration residuals.
   - **Unmodified point predictions:** `Estimated delay quantile = predicted_delay + residual_quantile`.
   - **Exact empirical exceedance:** `P(residual > M)` computed directly via `np.searchsorted` on sorted calibration residuals.
-- **Future H5 compatibility:** `EmpiricalDurationModel.fit(...)`, `load_calibrated_u1(...)`, `prediction_intervals(...)`, `deadline_exceedance_prob(...)`, and `sample_residuals(...)` are point-model agnostic and can be recalibrated directly on H5 residuals when H5 is ready.
+- **Weather-model (`H5-A`/`H5-B`) recalibration compatibility (not deployed):** `EmpiricalDurationModel.fit(...)`, `load_calibrated_u1(...)`, `prediction_intervals(...)`, `deadline_exceedance_prob(...)`, and `sample_residuals(...)` are point-model agnostic and could be recalibrated offline on residuals from the weather-adjusted `H5-A`/`H5-B` research family (`models/weather/h5/`, distinct from Stage 3B's deferred journey-balanced `H5` idea). Recalibration compatibility is a code capability only; H5 is not deployed in the serving backend, and H6 U1 serves calibrated `H4_s1_k10` residuals when enabled.
 
 ---
 

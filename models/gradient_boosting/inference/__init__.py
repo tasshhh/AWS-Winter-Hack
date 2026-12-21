@@ -1,4 +1,4 @@
-"""Fog Mode Stage 3C inference and ETA package (Agent 3)."""
+"""Fog Mode Stage 3C inference and ETA package."""
 
 from .predictor import (
     CAT_FEATURES,

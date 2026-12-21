@@ -1,4 +1,4 @@
-"""CLI entry point for Fog Mode H5-v1 inference stage (Agent 3)."""
+"""CLI entry point for Fog Mode H5-v1 inference stage."""
 
 from __future__ import annotations
 

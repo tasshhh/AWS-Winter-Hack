@@ -1,22 +1,25 @@
 """Supported trains and stations (data-driven).
 
-Live-mode inventory lives in two JSON files under `app/data/`; adding a train needs no code change:
+Live-mode static inventory lives in two JSON files under `app/data/`; adding a train needs no code change:
   * `trains.json`   - halts and schedule times per train (recorded from a provider response).
-  * `ml_pairs.json` - verified (current station, destination) pairs the model may predict, from the
-                      V2.2 coverage review. A train with no entry gets the carry-forward baseline only.
+  * `ml_pairs.json` - verified (current station, destination) pairs from the V2.2 coverage review.
 See `backend/docs/ADDING_TRAINS.md` for the procedure.
 
 The fixture-mode demo trains are copied from the frontend mock (frontend/src/mock/trains.js). They are
 NOT a verified timetable and have no model pair coverage.
 
 Stop coverage:
-  "ml"                      - prediction allowed (the carry-forward baseline; the model only for verified pairs)
-  "baseline_only"           - train has no verified pair coverage: only the labelled carry-forward baseline
+  "ml"                      - intermediate stop on a train with verified pairs in `ml_pairs.json`
+  "baseline_only"           - intermediate stop without verified `ml_pairs.json` coverage (does not guarantee
+                              carry-forward: in `live_ml` mode `service._h4_pair_eligible` may still attempt H4
+                              under scoped NR/NCR generalization; inspect the response prediction `basis`)
   "terminal_carry_forward"  - terminal station: the previous prediction (or observed delay) is carried forward
   "none"                    - outside our scope: no prediction (set per stop via an optional "coverage" key)
 
-Model eligibility is decided per (current station, destination) PAIR, never per station, because the model was
-trained and validated on specific pairs (see `Train.pair_supported`).
+For incoming trains, `service._h4_pair_eligible` checks verified pairs (`Train.pair_supported`) first and can
+also attempt H4 on intermediate `ml` or `baseline_only` stops past the origin when the train has a canonical
+type in `model_metadata.json` and both stations are in `NR` or `NCR`. Connecting-train model support remains
+restricted to verified `ml_pairs` in `connection_estimator.py`.
 """
 from __future__ import annotations
 

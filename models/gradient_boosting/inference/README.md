@@ -1,6 +1,6 @@
 # Fog Mode Stage 3C • Inference & ETA (`models/gradient_boosting/inference`)
 
-Agent 3 owns single-request scoring, batched scoring, IST ETA calculation, and label-free validation prediction generation under Stage 3C contract `3C-v1`.
+The inference stage owns single-request scoring, batched scoring, IST ETA calculation, and label-free validation prediction generation under Stage 3C contract `3C-v1`.
 
 ## Owned Files
 - `inference/__init__.py`
@@ -31,7 +31,7 @@ one_res = p.predict_one(record, scheduled_arrival_ist="2026-01-08T23:40:00+05:30
 - `scheduled_arrival_ist` is optional output metadata only; naive datetimes are rejected. Valid timezone-aware inputs are converted to `Asia/Kolkata`, shifted by `timedelta(minutes=predicted_delay_min)`, and formatted as ISO 8601 with offset.
 
 ## Production Validation Scoring Command
-Run from repository root after Agent 1's audit (`local/inputs/audit.json`) and Agent 2's frozen model (`local/training/<run_id>/`) are complete:
+Run from repository root after the input preparation audit (`local/inputs/audit.json`) and the training stage's frozen model (`local/training/<run_id>/`) are complete:
 
 ```powershell
 py -m models.gradient_boosting.inference.predict_validation --run-id g1_v1

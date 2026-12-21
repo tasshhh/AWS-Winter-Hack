@@ -1,4 +1,4 @@
-"""Agent A: Cohort construction, leakage audit, and immutable data adapter."""
+"""Stage A: Cohort construction, leakage audit, and immutable data adapter."""
 
 from .adapter import CohortAdapter, load_cohort_adapter
 from .contract import (

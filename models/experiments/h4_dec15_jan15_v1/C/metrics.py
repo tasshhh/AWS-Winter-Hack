@@ -1,4 +1,4 @@
-"""Exact exploratory metrics and breakdown reporting for Role C replay residuals.
+"""Exact exploratory metrics and breakdown reporting for Stage C replay residuals.
 
 Computes paired MAE, signed bias (actual - predicted), RMSE, P90/P95 absolute error,
 fallback rate, and journey-equal MAE overall, by fold, by IST calendar date, and by
@@ -260,7 +260,7 @@ def render_report_markdown(
         return str(v)
 
     lines: list[str] = [
-        "# Role C | Honest H4 Replay Prediction & Residual Report",
+        "# Stage C | Honest H4 Replay Prediction & Residual Report",
         "",
         f"- **Run ID:** `{run_id}`",
         "- **Status:** Exploratory chronological replay (January was already used to select H4_s1_k10 and diagnose errors; **F2 results are exploratory and are NEVER claims of FINAL model performance**).",

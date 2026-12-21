@@ -17,9 +17,9 @@ In this [mocked browser test](frontend/integration/h6-acceptance.spec.js), all t
 | **17:30** predicted arrival | You have 45 minutes until the onward train leaves at 18:15. |
 | **18:00** latest safe arrival | You’ve reserved 15 minutes to change platforms. That leaves 30 minutes of slack. |
 | **17:04–18:06** historical 80% range | The range extends beyond your cutoff, even though the predicted arrival is comfortably inside it. |
-| **13%** estimated risk · Early warning | For journeys with similar time remaining, about 13% of historical prediction errors exceeded that 30-minute margin. |
+| **13%** estimated risk · Early warning | In this mocked journey the app shows a 13% chance of arriving after 18:00, assuming the onward departure time stays fixed. |
 
-This estimate assumes the onward train leaves at the time you entered. An arrival after 18:00 puts your transfer at risk. It doesn't establish that you missed the train.
+This mocked example is separate from the held-out and validation figures below. An arrival after 18:00 puts your transfer at risk; it doesn't establish that you missed the train.
 
 **Same train, different decision.** If you have an 18:15 appointment and need 30 minutes to get there, your cutoff moves to **17:45**. Increasing the buffer moves the cutoff earlier and can raise the estimated risk. Changing the priority only changes when transitQ warns you.
 
@@ -51,20 +51,23 @@ The default demo replays seven sample trains without AWS credentials or provider
 
 ## How well did it work?
 
-The [winter dataset](V2.2/Release/README.md) contains **6,306,552 prediction pairs across 64,755 journeys**. The study focused on Northern Railway, North Central Railway and Delhi NCR. Each prediction pairs an observation with a downstream destination. A single journey can contribute many pairs, so we kept whole journeys together when splitting by date.
+The [winter dataset](V2.2/Release/README.md) contains **6,306,552 usable prediction pairs across 64,755 journeys**: `3,108,366` training pairs (`32,033` journeys, December 2025), `1,518,787` validation pairs (`15,702` journeys, January 1–15, 2026), and `1,679,399` held-out test pairs (`17,020` journeys, January 16–February 3, 2026 IST), excluding `79,978` boundary-quarantined pairs. The study focused on Northern Railway, North Central Railway and Delhi NCR. Each prediction pairs an observation with a downstream destination. A single journey can contribute many pairs, so we kept whole journeys together when splitting by date.
 
-We compared historical models, CatBoost, ensembles and weather-based approaches. We selected H4 for deployment. See the [model guide](models/README.md) for the experiments and their limitations.
+We investigated historical shrinkage models (`H1`–`H4`), railway-only CatBoost (`G1`–`G5`), ensembles (`H4 + G1 + G4`) and weather-based lookup experiments (`H5-A`, `H5-B`), and selected `H4_s1_k10` for serving. See the [model guide](models/README.md) and [research history](docs/research-history.md) for the studies and their limitations.
 
 On **17,020 later train journeys**, transitQ reduced mean absolute arrival error by **26.66%** versus assuming the current delay would stay the same. We evaluated the frozen models on 1,679,399 observation–destination pairs across 1,689 trains from January 16 to February 3, 2026 (IST).
 
-| What we measured | Held-out result |
+| What we measured | Held-out result (Jan 16–Feb 3, 2026 IST) |
 | --- | --- |
-| Mean absolute arrival error | **26.86 → 19.70 minutes**. The estimated reduction was 7.16 minutes (95% journey-clustered interval 6.73–7.59). |
+| Mean absolute arrival error (pair-weighted) | **26.86 → 19.70 minutes**. The estimated reduction was 7.16 minutes (95% journey-clustered interval 6.73–7.59; relative reduction **26.66%**, 25.43–27.86%). |
+| Mean absolute arrival error (each journey weighted equally) | **20.08 → 15.56 minutes** |
 | Predictions within 15 minutes of arrival | **52.19% → 61.71%** |
 | Arrivals inside H6’s nominal 80% range | **79.25%**, with an average range width of 61.50 minutes |
-| Arrival more than 30 minutes after the predicted ETA | **10.81%** estimated risk and **11.08%** observed frequency |
+| Arrival more than 30 minutes after the predicted ETA | **10.81%** estimated risk and **11.08%** observed frequency (**−0.27** percentage-point gap) |
 
-**Long trips remain harder.** With at least eight scheduled hours left, the average absolute error was 48.13 minutes. At the same 30-minute margin, H6 estimated 23.34% risk and 25.73% of arrivals exceeded the cutoff. These figures measure late arrivals against hypothetical deadlines. Actual connections also depend on the onward departure and transfer time.
+**Long trips remain harder.** With at least eight scheduled hours left (`221,166` held-out pairs), H4 reduced mean absolute error from 60.70 to **48.13 minutes** (vs. 4.70 minutes under 30 minutes remaining), and at the 30-minute margin H6 estimated 23.34% risk against 25.73% observed (**−2.39** percentage points). That large remaining error is why transitQ shows an arrival range alongside the point estimate and lets passengers check refreshed station reports; comparing shorter and longer horizon groups does not establish that refreshing the same journey improves accuracy or prevents missed connections.
+
+**Deadline-risk calibration differs across splits.** On the held-out test, H6 U1 underestimated late-arrival risk at five of the six pooled margins (`0`, `15`, `30`, `45`, and `60` minutes), slightly overestimated at `90` minutes (`+0.06` percentage points), underestimated at every tested margin for segments of eight hours or more, and obtained lower overall Brier scores than the fixed Gaussian baseline U0 at all six margins. In the earlier January 8–15 validation study (`798,640` pairs, calibrated on January 1–7, overlapping January 1–15 H4 selection), H6 underestimated risk at all six pooled margins (`10.49%` vs. `13.07%` at 30 minutes) and had a worse Brier score than U0 at zero slack. Both studies measure late arrivals against hypothetical fixed deadlines; actual connections also depend on the onward departure and transfer time.
 
 [Full test results and aggregate checks](docs/evaluation/v2.2/README.md) · [Earlier H4 selection](models/historical/results/validation_report.md) · [H6 calibration](models/uncertainty/results/uncertainty_report.md) · [Data splits](V2.2/Release/review/splits.csv)
 
@@ -88,14 +91,14 @@ On **17,020 later train journeys**, transitQ reduced mean absolute arrival error
 | Passenger flow and browser tests | [Frontend](frontend/README.md) · [Connection warning example](frontend/integration/h6-acceptance.spec.js) |
 | API and session tracking | [Backend](backend/README.md) · [Integration contract](backend/docs/FRONTEND_INTEGRATION.md) |
 | AWS deployment | [Deployment guide](backend/infra/DEPLOY.md) · [Model packaging](backend/docs/MODEL_DEPLOYMENT_HANDOFF.md) |
-| Model selection and data sources | [Models](models/README.md) · [Data and reproduction](docs/data.md) |
+| Model selection and data sources | [Models](models/README.md) · [Data and reproduction](docs/data.md) · [Research history](docs/research-history.md) |
 | Offline checks and required assets | [Testing guide](docs/testing.md) |
 
 ## How we used AI
 
 Our team led the product design, research direction and experimental design. We set the acceptance criteria, interpreted the results and decided which changes to ship.
 
-We used **Astra, GitHub Copilot, Claude and Gemini** under close supervision for research, coding, debugging, testing, technical reviews and documentation. Agents generated substantial portions of the implementation and helped draft this README.
+We used **Astra, GitHub Copilot, Claude and Gemini** under close supervision for research, coding, debugging, testing, technical reviews and documentation. Agents generated substantial portions of the implementation and helped draft this README. Component-specific credits (including OpenAI ChatGPT/Codex in the [frontend guide](frontend/README.md#credits)) are recorded in their respective guides.
 
 We gave agents detailed instructions and asked for revisions when their work failed checks or relied on questionable assumptions. For example, we specified how to distinguish passenger stops from stations a train passes through and challenged whether historical weather data could have been available at prediction time. We also ran checks and tested the deployed passenger flow.
 

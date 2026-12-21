@@ -1,4 +1,4 @@
-"""CLI entrypoint for Agent A cohort construction, audit, and review bundle packaging.
+"""CLI entrypoint for Stage A cohort construction, audit, and review bundle packaging.
 
 Usage (from repository root):
     py -3.14 -m models.experiments.h4_dec15_jan15_v1.A.run

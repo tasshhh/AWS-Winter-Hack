@@ -72,7 +72,7 @@ FORBIDDEN_SPLIT_TOKENS: tuple[str, ...] = ("test", "boundary_quarantine")
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
-# Exact ordered 17-column feature schema for Agent 1 published features
+# Exact ordered 17-column feature schema for input preparation published features
 FEATURE_SCHEMA: pa.Schema = pa.schema(
     [
         pa.field("sample_id", pa.int64(), nullable=False),
@@ -528,7 +528,7 @@ def verify_stage_manifest(
             raise InputContractError(f"Duplicate file path in manifest: {rel!r}")
         seen_paths.add(rel)
 
-        # Ensure validation labels never appear anywhere in Agent 1 manifest
+        # Ensure validation labels never appear anywhere in input-preparation manifest
         if rel.startswith("validation/labels") or rel.startswith("validation/targets"):
             raise InputContractError(f"Forbidden validation labels path in inputs manifest: {rel!r}")
 

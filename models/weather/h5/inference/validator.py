@@ -208,7 +208,7 @@ def _verify_file_entries(
     """Verify bytes and SHA-256 for selected manifest file entries.
 
     Only entries matched by ``rel_filter(rel_path)`` are opened on disk so that
-    Agent 3 never opens train data or validation targets.
+    The inference stage never opens train data or validation targets.
     """
     verified: dict[str, VerifiedFileEntry] = {}
     seen_paths: set[str] = set()
@@ -274,7 +274,7 @@ def _verify_file_entries(
 
 
 def is_permitted_validation_feature_relpath(rel_path: str) -> bool:
-    """Return True only for Agent 1 validation/features/part-*.parquet files."""
+    """Return True only for input preparation validation/features/part-*.parquet files."""
     norm = rel_path.replace("\\", "/")
     parts = Path(norm).parts
     return (
@@ -294,7 +294,7 @@ def verify_inputs_stage(
     expected_run_id: str | None = RUN_ID,
     require_production_partitions: bool = True,
 ) -> VerifiedUpstreamStage:
-    """Verify Agent 1's inputs manifest and ONLY validation/features/part-*.parquet files.
+    """Verify the input-preparation stage's inputs manifest and ONLY validation/features/part-*.parquet files.
 
     Never opens train/files or any target/label files.
     """
@@ -319,7 +319,7 @@ def verify_inputs_stage(
                 f"{expected_h4_manifest_sha256.lower()!r}, got {h4_sha!r}"
             )
 
-    # Confirm no validation/labels files are advertised by Agent 1.
+    # Confirm no validation/labels files are advertised by input-preparation.
     for entry in raw_files:
         norm = str(entry["path"]).replace("\\", "/")
         parts = Path(norm).parts
@@ -358,7 +358,7 @@ def verify_inputs_stage(
 
 
 def expected_artifact_table_relpaths() -> set[str]:
-    """Return the exact set of 10 required Agent 2 weather table relative paths."""
+    """Return the exact set of 10 required training weather table relative paths."""
     paths: set[str] = set()
     for variant in VARIANTS:
         subdir = VARIANT_CONFIG[variant]["subdir"]
@@ -375,7 +375,7 @@ def verify_artifacts_stage(
     expected_inputs_manifest_sha256: str | None = None,
     expected_run_id: str | None = RUN_ID,
 ) -> VerifiedUpstreamStage:
-    """Verify Agent 2's artifacts manifest, ancestry, and all 10 weather table hashes."""
+    """Verify the training stage's artifacts manifest, ancestry, and all 10 weather table hashes."""
     stage_dir = Path(artifacts_dir).resolve()
     manifest_path = stage_dir / "manifest.json"
     manifest, manifest_sha = _parse_manifest_json(manifest_path, "artifacts")
@@ -494,7 +494,7 @@ def load_and_validate_weather_table(
     entry: VerifiedFileEntry,
     ordinary_table: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Load one Agent 2 weather table and validate schema, keys, domains, stats, and H4 membership.
+    """Load one training weather table and validate schema, keys, domains, stats, and H4 membership.
 
     Raises ValueError on any corruption, schema mismatch, duplicate key, null weather key,
     invalid category domain, invalid counts, non-finite median, or eligible weather key not
@@ -842,7 +842,7 @@ def _validate_nullable_int8_weather_series(
     Notes on unseen vs corrupt categories:
     - Non-integer types, booleans, floats with fractional parts, inf/NaN-as-string,
       and out-of-int8 values are rejected as corrupt inputs.
-    - Integer values outside allowed_categories are also rejected on Agent 1 Parquet files
+    - Integer values outside allowed_categories are also rejected on input-preparation Parquet files
       (since H5-v1 restricts fog_a to {0, 1} and fog_b to {0, 1, 2}); for direct
       in-memory scoring via predict_one/predict_batch, unseen integer weather categories
       fall back cleanly without matching any table entry.

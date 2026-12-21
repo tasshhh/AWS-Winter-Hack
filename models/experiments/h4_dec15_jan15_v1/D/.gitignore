@@ -1,4 +1,4 @@
-# Ignore Agent D generated local outputs, caches, and temporary staging
+# Ignore Stage D generated local outputs, caches, and temporary staging
 local/
 __pycache__/
 *.pyc

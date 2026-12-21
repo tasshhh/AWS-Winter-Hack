@@ -1,4 +1,4 @@
-"""Synthetic fixture tests for Agent 2 (H5-v1 training)."""
+"""Synthetic fixture tests for H5-v1 training."""
 
 from __future__ import annotations
 
@@ -117,7 +117,7 @@ def _write_inputs_fixture(
     data_id: str = "synthetic_data_id_001",
     run_id: str = "h5_v1_synth",
 ) -> str:
-    """Write a complete synthetic Agent 1 inputs directory with multiple partitions."""
+    """Write a complete synthetic input-preparation inputs directory with multiple partitions."""
     feat_dir = inputs_dir / "train" / "features"
     lbl_dir = inputs_dir / "train" / "labels"
     feat_dir.mkdir(parents=True, exist_ok=True)

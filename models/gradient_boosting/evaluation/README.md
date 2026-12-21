@@ -1,11 +1,11 @@
 # Fog Mode Stage 3C • Evaluation (`models/gradient_boosting/evaluation/`)
 
-Agent 4 component under contract `3C-v1` (release `V2.2`). Compares frozen CatBoost runs (`G1`–`G5`) against carry-forward (`M0`) and the selected historical shrinkage predictor (`H4_s1_k10`) on identical unweighted validation requests.
+Evaluation stage component under contract `3C-v1` (release `V2.2`). Compares frozen CatBoost runs (`G1`–`G5`) against carry-forward (`M0`) and the selected historical shrinkage predictor (`H4_s1_k10`) on identical unweighted validation requests.
 
 ## Responsibilities & Boundaries
 
-- Streams Agent 1 validation batches (`iter_batches("validation", include_targets=True)`) and verifies `sample_id` / `journey_id` / `trigger_id` / `destination_event_id` integer identities, finiteness, and `target_delay_change_min == target_arrival_delay_min - current_delay_min`.
-- Strictly verifies Agent 2 training manifests (`model.cbm` SHA-256, `experiment`, `target_mode`, `loss_function`, `weight_mode`, `features`, `data_id`, `status="complete"`) and Agent 3 inference manifests (`predictions.parquet` SHA-256, schema, row count, `split="validation"`, `status="complete"`).
+- Streams input-preparation validation batches (`iter_batches("validation", include_targets=True)`) and verifies `sample_id` / `journey_id` / `trigger_id` / `destination_event_id` integer identities, finiteness, and `target_delay_change_min == target_arrival_delay_min - current_delay_min`.
+- Strictly verifies training manifests (`model.cbm` SHA-256, `experiment`, `target_mode`, `loss_function`, `weight_mode`, `features`, `data_id`, `status="complete"`) and inference manifests (`predictions.parquet` SHA-256, schema, row count, `split="validation"`, `status="complete"`).
 - Aligns predictions strictly by `int64 sample_id` with bidirectional set checks (never by position) and verifies `current_delay_min + predicted_change_min == predicted_delay_min` within `1e-8` minutes.
 - Verifies `H4_s1_k10` via `outputs_corrected/comparison.parquet` column `selected_predicted_delay_min` (explicitly rejecting `H4_predicted_delay_min`, which is the default support-3 experiment) and checks `selected_config.json` and model SHA-256 `fe262467bc763770b7e58019a7baf91f545353b569346d51021af1b66d170428`. Falls back to scoring current features with frozen `HistoricalPredictor.predict_batch(..., variant="H4", min_support=1, k=10)` only when `comparison.parquet` is absent and the verified frozen model exists. Never refits H4.
 - Never trains, tunes, resplits, drops difficult rows, derives per-train fallback rules from validation outcomes, or touches `test` / `boundary_quarantine`.
@@ -52,7 +52,7 @@ Outputs are published under `models/gradient_boosting/local/evaluation/<comparis
 
 ## Tests
 
-Run Agent 4's fixture test suite from the repository root:
+Run the evaluation fixture test suite from the repository root:
 
 ```powershell
 py -m unittest discover -s models/gradient_boosting/tests -p test_evaluation.py -v

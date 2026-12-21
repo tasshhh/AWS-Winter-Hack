@@ -112,7 +112,7 @@ def _format_label_batch(df: pd.DataFrame) -> pd.DataFrame:
 
 
 class CohortAdapter:
-    """Read-only hash-verified consumer interface over Agent A's published cohorts."""
+    """Read-only hash-verified consumer interface over Stage A's published cohorts."""
 
     def __init__(
         self,

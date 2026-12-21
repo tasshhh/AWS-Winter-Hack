@@ -1,4 +1,4 @@
-# Agent 1 non-destructive ignore rules for models/weather
+# Input-preparation non-destructive ignore rules for models/weather
 local/
 __pycache__/
 *.py[cod]

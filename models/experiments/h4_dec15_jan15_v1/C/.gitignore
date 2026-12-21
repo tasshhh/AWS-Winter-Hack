@@ -1,4 +1,4 @@
-# Role C generated local outputs, scratch space, and review archive
+# Stage C generated local outputs, scratch space, and diagnostic archive
 local/
 __pycache__/
 *.pyc

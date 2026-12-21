@@ -67,7 +67,7 @@ CONFIGS: dict[str, dict[str, Any]] = {
 }
 CONFIG_NAMES: tuple[str, ...] = ("H5-A", "H5-B")
 
-# Exact Agent 1 feature and label schemas per H5-v1.
+# Exact input-preparation feature and label schemas per H5-v1.
 TRAIN_FEATURE_SPEC: tuple[tuple[str, str], ...] = (
     ("sample_id", "int64"),
     ("journey_id", "string"),

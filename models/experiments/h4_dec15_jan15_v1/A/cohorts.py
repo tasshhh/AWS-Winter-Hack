@@ -1,4 +1,4 @@
-"""Core cohort construction, leakage audit, reconciliation, and atomic publishing for Agent A."""
+"""Core cohort construction, leakage audit, reconciliation, and atomic publishing for Stage A."""
 
 from __future__ import annotations
 
@@ -102,7 +102,7 @@ REQUIRED_TARGET_COLUMNS: tuple[str, ...] = (
 
 @dataclass(frozen=True)
 class BuildConfig:
-    """Configuration for Agent A cohort construction and audit."""
+    """Configuration for Stage A cohort construction and audit."""
 
     v22_release_root: Path = DEFAULT_V22_RELEASE_ROOT
     output_dir: Path = DEFAULT_LOCAL_DIR
@@ -708,9 +708,9 @@ def _render_report_md(
     stats: Mapping[str, Any],
     ready: Mapping[str, Any],
 ) -> str:
-    """Render concise human-readable Markdown audit report for Role A."""
+    """Render concise human-readable Markdown audit report for Stage A."""
     lines: list[str] = [
-        "# Agent A — Cohort Construction & Leakage Audit Report",
+        "# Stage A — Cohort Construction & Leakage Audit Report",
         "",
         f"- **Run ID:** `{ready['run_id']}`",
         f"- **Contract:** `{ready['contract_version']}` (`{ready['release']}`)",
@@ -876,7 +876,7 @@ def build_review_zip(
     role_dir: Path = ROLE_DIR,
     local_dir: Path = DEFAULT_LOCAL_DIR,
 ) -> dict[str, Any]:
-    """Create a compact review ZIP of Role A's code, reports, provenance, and tests.
+    """Create a compact review ZIP of Stage A's code, reports, provenance, and tests.
 
     Excludes raw data, parquet files, model binaries, prediction/residual rows, caches, and credentials.
     """
@@ -920,7 +920,7 @@ def build_review_zip(
 
 
 def build_cohorts(config: BuildConfig | None = None) -> dict[str, Any]:
-    """Execute full Role A cohort construction, audit, staged verification, and atomic publish."""
+    """Execute full Stage A cohort construction, audit, staged verification, and atomic publish."""
     cfg = config or BuildConfig()
     t0 = time.perf_counter()
     proc = psutil.Process(os.getpid())

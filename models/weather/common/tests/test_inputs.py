@@ -1,4 +1,4 @@
-"""Comprehensive synthetic unit and integration tests for Fog Mode H5 Agent 1."""
+"""Comprehensive synthetic unit and integration tests for Fog Mode H5 input preparation."""
 
 from __future__ import annotations
 
@@ -670,7 +670,7 @@ class TestSyntheticPipelineIntegration(unittest.TestCase):
         self.assertTrue(res1_again["reused"])
         self.assertEqual(res1_again["manifest_sha256"], res1["manifest_sha256"])
 
-        # Consumer subset verification: Agent 3/4 handoff without train files must pass subset="validation"!
+        # Consumer subset verification: inference/evaluation handoff without train files must pass subset="validation"!
         val_handoff = self._tmp / "val_handoff"
         shutil.copytree(out1, val_handoff)
         shutil.rmtree(val_handoff / "train")

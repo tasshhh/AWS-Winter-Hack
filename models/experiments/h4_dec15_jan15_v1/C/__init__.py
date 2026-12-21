@@ -1,1 +1,1 @@
-"""Role C package: Honest H4 replay prediction and residual regeneration."""
+"""Stage C package: Honest H4 replay prediction and residual regeneration."""

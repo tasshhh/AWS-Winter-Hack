@@ -1,4 +1,4 @@
-"""Comprehensive synthetic and contract tests for Agent A (cohorts, leakage, boundaries, adapter)."""
+"""Comprehensive synthetic and contract tests for Stage A (cohorts, leakage, boundaries, adapter)."""
 
 from __future__ import annotations
 

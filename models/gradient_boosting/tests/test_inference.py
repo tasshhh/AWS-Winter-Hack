@@ -1,4 +1,4 @@
-"""Unit and integration tests for Fog Mode Stage 3C Agent 3 (inference & ETA).
+"""Unit and integration tests for Fog Mode Stage 3C inference & ETA.
 
 Run from repository root:
     py -m unittest discover -s models/gradient_boosting/tests -p test_inference.py -v
@@ -607,7 +607,7 @@ class TestValidationInferencePipeline(unittest.TestCase):
         shutil.copy2(repo_v22 / "column_policy.json", policy_path)
         shutil.copy2(repo_v22 / "code" / "features.py", selector_path)
 
-        # Build valid int64 IDs obeying Agent 1's decomposition:
+        # Build valid int64 IDs obeying the input-preparation stage's decomposition:
         # journey_id = sample_id // 1_000_000, trigger_id = sample_id // 1_000,
         # destination_event_id = journey_id * 1_000 + sample_id % 1_000
         sample_ids = [9_007_199_254_001_000 + (i + 1) * 1_001 for i in range(rows)]
@@ -688,7 +688,7 @@ class TestValidationInferencePipeline(unittest.TestCase):
                 data_id=data_id,
             )
 
-            # Use Agent 1's REAL iter_batches pointed at our context-only V2.2 root (no targets folder!)
+            # Use the input-preparation stage's REAL iter_batches pointed at our context-only V2.2 root (no targets folder!)
             def _iter_from_context_only(split: str, *, include_targets: bool = False, batch_size: int = 100000):
                 self.assertEqual(split, "validation")
                 self.assertFalse(include_targets)

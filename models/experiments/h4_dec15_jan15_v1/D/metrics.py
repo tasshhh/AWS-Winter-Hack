@@ -1,4 +1,4 @@
-"""Calibration, interval, exceedance, subgroup, and weighting evaluation metrics for Agent D.
+"""Calibration, interval, exceedance, subgroup, and weighting evaluation metrics for Stage D.
 
 Computes:
   - Central 50% / 80% / 90% intervals: empirical coverage, width, lower-tail miss rate,

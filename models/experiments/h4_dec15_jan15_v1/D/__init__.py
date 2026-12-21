@@ -1,4 +1,4 @@
-"""Agent D: H6 uncertainty calibration and independent release audit for h4_dec15_jan15_v1."""
+"""Stage D: H6 uncertainty calibration and independent release audit for h4_dec15_jan15_v1."""
 
 from __future__ import annotations
 

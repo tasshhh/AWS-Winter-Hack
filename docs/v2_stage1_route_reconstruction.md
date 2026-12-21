@@ -1,7 +1,9 @@
 # Fog Mode V2 — Stage 1: Complete Route Reconstruction & Station Reconciliation
 
+> **Historical study.** This document records the earlier 158-train Northern Railway pipeline at Stage 1 (using archived source paths outside a public checkout). Its sample counts and stage boundaries describe that run. For the released dataset splits see [V2.2/Release/README.md](../V2.2/Release/README.md); for the serving model and current evaluation see [models/README.md](../models/README.md) and [docs/research-history.md](research-history.md).
+
 **Project:** Fog Mode — Indian Railways Delay Prediction (Northern Railway focus)  
-**Stage:** Stage 1 — Complete Route Reconstruction & Station Reconciliation (no feature engineering, no model training/evaluation)  
+**Stage:** Stage 1 — Complete Route Reconstruction & Station Reconciliation (within Stage 1: no feature engineering, no model training/evaluation)
 **Dataset Window:** Winter `2025-12-01` to `2026-01-31` inclusive (apples-to-apples with V1 `data/out/a.parquet`), backed by full multi-year unmodified raw CSVs preserved in `data/v2/raw/trains/`  
 **Scripts:** `scripts/v2/stage1_download.py`, `scripts/v2/stage1_reconstruct.py`  
 **V1 Integrity Check:** All 82 V1 artifacts verified against `data/SHA256SUMS` (`82 passed, 0 failed`), and Task 1 files (`data/raw/trains/12004.csv`, `data/metadata/12004.json`, `docs/train_12004_validation.md`) remain 100% untouched.

@@ -7,8 +7,8 @@ PTT and working WTT, all stations, all zones). It was not filtered to the five s
 
 | Item | Value |
 |---|---|
-| Extracted folder | `data\timetable\ntes_2025_11\` in the timetable worktree |
-| Original archive (unmodified) | `data\timetable\raw\ntes_cache_2025_11\indianrailways-gtfs.tar.gz` (same worktree) |
+| Extracted folder | `data\timetable\ntes_2025_11\` *(originally extracted in the separate timetable acquisition worktree; git-ignored in `main`)* |
+| Original archive (unmodified) | `data\timetable\raw\ntes_cache_2025_11\indianrailways-gtfs.tar.gz` *(local/git-ignored)* |
 | Archive size | 48,894,747 bytes |
 | Archive SHA-256 | `db3537e78010d13ea445655f795102c9216d5322a1b368267ccd00e9424426d3` (matches `data/timetable/source_manifest.json`; re-verified after extraction) |
 | Source | https://github.com/Neo2308/indianrailways-gtfs |
@@ -16,7 +16,7 @@ PTT and working WTT, all stations, all zones). It was not filtered to the five s
 | Snapshot date | NTES data as of 9 Nov 2025 (from the commit title) |
 | Licence | None stated in the repository |
 
-Both folders are git-ignored by `data/timetable/.gitignore`. Only the scripts and this document are tracked.
+Both archive folders above are git-ignored by `data/timetable/.gitignore` (within this archive scope, only the scripts and this document are tracked; aggregate timetable metrics under `data/timetable/metrics/` and `data/timetable/source_manifest.json` are tracked separately).
 
 ## Structure
 
@@ -47,11 +47,7 @@ Fields the V2 pipeline needs in each train profile:
 
 ## Reading the extracted archive
 
-The main checkout (branch `main`) does not contain these files. They
-were created in the timetable worktree, so the paths above are the way in. Nothing was copied into the
-main checkout, and no V2 file was touched.
-
-From the root of the timetable worktree, read a train with Python:
+The tracked `main` checkout does not contain the raw or extracted archive payloads (they were originally extracted in a separate timetable worktree and remain git-ignored). Once the verified tarball is installed locally at `data\timetable\raw\ntes_cache_2025_11\indianrailways-gtfs.tar.gz` and unpacked with `scripts/timetable/ntes_archive.py`, run the commands below from the repository root:
 
 ```python
 import json
@@ -63,7 +59,7 @@ for stop in profile["vTrainServiceSchedulePTT"]:
     print(stop["station"], stop["pttArrivalTimeHHMM"], stop["pttDepartureTimeHHMM"])
 ```
 
-To rebuild the folder, from the worktree root (the archive must already be at the path above):
+To rebuild the folder from the repository root (the archive must already be at the path above):
 
 ```powershell
 py scripts/timetable/ntes_archive.py --force

@@ -1,10 +1,10 @@
 # Fog Mode H5-v1 Inference (`models/weather/h5/inference`)
 
-Owned by **Agent 3 (Inference)** for contract `H5-v1` (release `V2.2`, run `h5_v1`).
+Inference stage for contract `H5-v1` (release `V2.2`, run `h5_v1`).
 
 ## Scope & Contract
 - Loads frozen `H4` (`H4_s1_k10`, contract `3B-v1`, `min_support=1`, `k=10`) once from `models/historical/artifacts/v1/` and reuses its public `lookup_batch` / `predict_from_lookups` / `predict_one` APIs.
-- Consumes Agent 1 validation features (`validation/features/part-*.parquet` only — never opens train files or any labels/targets) and Agent 2's 10 weather tables (`H5-A/L5W..L1W.parquet`, `H5-B/L5W..L1W.parquet`).
+- Consumes input-preparation validation features (`validation/features/part-*.parquet` only — never opens train files or any labels/targets) and the training stage's 10 weather tables (`H5-A/L5W..L1W.parquet`, `H5-B/L5W..L1W.parquet`).
 - Verifies manifest status, contract, release, `data_id`, `h4_manifest_sha256`, upstream ancestry, file sizes, SHA-256 digests, schemas, unique keys, category domains, counts, finite medians, and ordinary H4 group membership before scoring, and re-verifies dependency hashes at the end.
 - Computes `m0`, canonical `h4`, `h5_a`, `h5_b`, `mask_a`, `mask_b` (bits `0..4` = `L5, L4, L3, L2, L1`), and `l1_support` for every validation row.
 - Publishes atomically via a unique temporary sibling directory into `models/weather/local/predictions/h5_v1/` (writing `manifest.json` last after re-read verification).

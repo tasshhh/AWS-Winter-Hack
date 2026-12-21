@@ -1,4 +1,4 @@
-"""Command-line interface for Fog Mode H5 Agent 1 (models.weather.common)."""
+"""Command-line interface for Fog Mode H5 input preparation (models.weather.common)."""
 
 from __future__ import annotations
 

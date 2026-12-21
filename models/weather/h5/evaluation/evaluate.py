@@ -1,4 +1,4 @@
-"""Fog Mode H5 (contract H5-v1) — Agent 4 Validation Evaluation CLI.
+"""Fog Mode H5 (contract H5-v1) — Validation Evaluation CLI.
 
 Runs complete comparative validation evaluation of H5-A and H5-B against frozen H4
 and carry-forward M0 (plus optional verified Stage 3C E1 reference) on V2.2 validation.
@@ -425,7 +425,7 @@ def run_evaluation(
     expected_h4_manifest_sha256: str | None = EXPECTED_H4_MANIFEST_SHA256,
     expected_stage3c_data_id: str | None = EXPECTED_STAGE3C_DATA_ID,
 ) -> dict[str, Any]:
-    """Execute complete Agent 4 evaluation stage and publish atomically."""
+    """Execute complete evaluation stage and publish atomically."""
     if mode not in {"production", "fixture"}:
         raise ContractError(f"mode must be 'production' or 'fixture', got {mode!r}")
 
@@ -456,7 +456,7 @@ def run_evaluation(
         expected_manifest_sha256=expected_h4_manifest_sha256 if mode == "production" else None,
     )
 
-    # 2. Verify Agent 1 inputs manifest (permitted validation/features/ subset only) & Agent 3 predictions manifest
+    # 2. Verify input-preparation inputs manifest (permitted validation/features/ subset only) & inference predictions manifest
     inputs_info = verify_stage_manifest(
         inputs_dir,
         expected_stage="inputs",

@@ -1,4 +1,4 @@
-"""Fog Mode Stage 3C (contract 3C-v1) • Agent 1 input pipeline.
+"""Fog Mode Stage 3C (contract 3C-v1) • Input preparation pipeline.
 
 Responsibilities:
   - Read-only freshness, schema, role, join, chronology, and ID-bijection audit

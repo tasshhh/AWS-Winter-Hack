@@ -1,1 +1,1 @@
-"""Synthetic unit and integration tests for Agent D."""
+"""Synthetic unit and integration tests for Stage D."""

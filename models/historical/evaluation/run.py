@@ -1062,7 +1062,7 @@ def build_validation_report(
     banner = (
         "**RUN MODE: SYNTHETIC FIXTURE RUN (NOT V2.2 RELEASE DATA)**\n"
         if fixture_mode
-        else "**RUN MODE: V2.2 VALIDATION SPLIT (EXPLORATORY VALIDATION SELECTION — TEST UNTOUCHED)**\n"
+        else "**RUN MODE: V2.2 VALIDATION SPLIT (EXPLORATORY VALIDATION SELECTION — TEST EXCLUDED FROM THIS RUN)**\n"
     )
 
     lines: list[str] = [
@@ -1399,7 +1399,7 @@ def build_validation_report(
             f"over `M0` by `{_fmt_num(selected_row['gain_vs_m0_min'], 4)}` min "
             f"(`{_fmt_gain_pct(selected_row['gain_vs_m0_pct'], 2)}`) with 95% journey-clustered CI "
             f"`[{_fmt_num(bootstrap_result.ci_low_min, 4)}, {_fmt_num(bootstrap_result.ci_high_min, 4)}]` min. "
-            "Treat this as an exploratory validation selection pending a single untouched test-split evaluation."
+            "Treat this as an exploratory validation selection; any independent test-split evaluation is tracked as a separate artifact."
         )
 
     lines.extend(
@@ -1407,8 +1407,8 @@ def build_validation_report(
             "- **Limitations:**",
             "  - Validation selection and interval estimation use the same validation split (`Jan 1–15, 2026 IST`), so selected gains may be optimistically biased.",
             "  - No weather, live congestion, timetable change detection, or real-time publication latency adjustments are included in Stage 3B.",
-            "  - Bucket boundaries remain fixed per contract `3B-v1`; journey-balanced `H5` statistics are deferred.",
-            "  - Test split and `boundary_quarantine` were strictly excluded and remain untouched.",
+            "  - Bucket boundaries remain fixed per contract `3B-v1`; deferred Stage 3B journey-balanced `H5` statistics are distinct from the later `H5-A`/`H5-B` weather lookup studies in `models/weather/h5/`.",
+            "  - Test split and `boundary_quarantine` were strictly excluded from this Stage 3B validation run.",
             "",
         ]
     )
