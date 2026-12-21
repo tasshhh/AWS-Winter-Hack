@@ -17,6 +17,9 @@ We built transitQ for **WeMakeDevs × AWS Winter Hacks**, inspired by the organi
 
 Your train last reported at Ghaziabad, 30 minutes late. It’s due at Kanpur Central at **5:45 am**. Carrying that delay forward gives **6:15 am**. Last time you trusted your app's carry forward estimate and faced your dad's wrath. This time transitQ is here to save you.
 Our model trained on historical delay data expects a further 45 minutes of delay.
+<img width="1600" height="900" alt="dont ask me please im tired" src="https://github.com/user-attachments/assets/0e5e4f21-cee1-4d52-8660-2a47976a8518" />
+
+#####*The numbers are different from the example because we want to distract you from our blatant laziness :big_smile: :rose:)*
 
 | What you see                           | What it means                                                                                           |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
