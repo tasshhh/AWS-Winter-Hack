@@ -1,6 +1,6 @@
 # transitQ
 
-**Your train is 30 minutes late. Will you still make the 18:15 from Kanpur?**
+**Have you ever had hell rain down on you because IRCTC told you that your train is on time but it ended up being hours late, and your angry dad had to wait in that cold early morning winter (and obviously it was blamed on you, duhhh) ? Well it happened with us, and that was sort of a motivator towards this project,**
 
 [Open transitQ](https://preview.dk120pxjdv85j.amplifyapp.com/) · [Local setup](#try-it-locally) · [Held-out results](#how-well-did-it-work) · [AWS architecture](#how-the-aws-application-works) · [Repository guide](#repository-guide) · [AI disclosure](#how-we-used-ai)
 <!-- Add the submitted YouTube URL between the parentheses, then remove the comment markers.
@@ -9,28 +9,23 @@
 
 transitQ predicts when your train will reach your stop and estimates whether you’ll have enough time for a connection, exam, appointment or pickup. You set the deadline and the time you need to get there.
 
-Across **17,020 held-out winter journeys**, transitQ reduced mean absolute arrival error by **26.66%**, from 26.86 to 19.70 minutes per prediction.
+Across **17,020 held-out winter journeys**, transitQ reduced mean absolute arrival error by **26.66%**, compared to a baseline delay carry-forward model. 
 
 We built transitQ for **WeMakeDevs × AWS Winter Hacks**, inspired by the organizers’ [Fog Mode idea](https://www.wemakedevs.org/aws/winter). Winter fog across North India can disrupt a journey long before a passenger reaches their stop.
 
-## A change of trains at Kanpur
+## Dad waiting at Kanpur 
 
-Train **12004** last reported at Ghaziabad, 30 minutes late. It’s due at Kanpur Central at **16:45**. Carrying that delay forward gives **17:15**. The historical model expects a further 15 minutes of delay.
+Your train last reported at Ghaziabad, 30 minutes late. It’s due at Kanpur Central at **5:45 am**. Carrying that delay forward gives **6:15 am**. Last time you trusted your app's carry forward estimate and faced your dad's wrath. This time transitQ is here to save you.
+Our model trained on historical delay data expects a further 45 minutes of delay.
 
-![transitQ showing a 17:30 arrival at Kanpur, a 17:04–18:06 historical range and a 13% connection risk](docs/images/tracking.png)
+| What you see                           | What it means                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **7:00** predicted arrival             | You have 15 minutes until your dad leaves you stranded at the station                                   |
+| **7:10** latest safe arrival           | You’ve reserved 5 minutes to walk out of the station. That leaves 10 minutes of slack.                  |
+| **6:54–7:16** historical 80% range     | 80% of the trains that were historically 30 minutes late at Ghaziabad, arrived at Kanpur in this window |
+| **13%** estimated risk · Early warning | The app estimates a 13% chance of arriving after **7:15** in this example.                              |
 
-*The actual frontend displaying [mocked browser-test data](frontend/integration/h6-acceptance.spec.js). All times are IST.*
-
-| What you see | What it means |
-| --- | --- |
-| **17:30** predicted arrival | You have 45 minutes until the onward train leaves at 18:15. |
-| **18:00** latest safe arrival | You’ve reserved 15 minutes to change platforms. That leaves 30 minutes of slack. |
-| **17:04–18:06** historical 80% range | The range extends beyond your cutoff, even though the predicted arrival is comfortably inside it. |
-| **13%** estimated risk · Early warning | The app estimates a 13% chance of arriving after 18:00 in this example. |
-
-This estimate assumes the onward train leaves at the time you entered. An arrival after 18:00 puts your transfer at risk. It doesn't establish that you missed the train.
-
-**Same train, different decision.** If you have an 18:15 appointment and need 30 minutes to get there, your cutoff moves to **17:45**. Increasing the buffer moves the cutoff earlier and can raise the estimated risk. Changing the priority only changes when transitQ warns you.
+If it took you 10 minutes to walk outside the station instead of 5, you would be at a higher risk. Increasing the buffer moves the cutoff earlier and can raise the estimated risk. Changing the priority only changes when transitQ warns you.
 
 ## Try it locally
 
@@ -70,29 +65,183 @@ Keep the terminal running and open the **Local** URL printed by Vite, usually [h
 3. Click **Predict arrival**. The sample shows a **15:35** prediction and a **15:45** latest safe arrival. Reload the page to resume the journey.
 4. Select **New search** and repeat with a 30-minute buffer. Confirm replacement of the previous journey if prompted. The cutoff moves to **15:30**.
 
-![Standalone demo with train 12004 selected and a personal commitment in Kanpur](docs/images/journey.png)
-
 The standalone timetable schedules train 12004 at Kanpur at **14:00**. The browser test above uses **16:45** and a mocked H6 response. The standalone demo simulates arrival errors, so its times and risk percentage will differ. Try **12003** for a train recovering lost time or **12230** for an overnight journey.
 
-<details>
-<summary>Offline use and troubleshooting</summary>
-
-- **Open without a server.** After installing dependencies, run `npm run build` (PowerShell users can run `npm.cmd run build`) in `frontend`. Open the generated `frontend/dist/index.html`. The source file `frontend/index.html` needs Vite.
-- **Missing package.json.** Check that your terminal is in the repository’s `frontend` directory. Downloading only the README won’t install the app.
-- **PowerShell blocks npm.ps1.** Use the `npm.cmd` commands above.
-- **The app asks for an API.** Check your Vite environment overrides. The standalone demo uses `VITE_JOURNEY_MODE=standalone`. Restart Vite after changing it.
-
-For a separate fixture API, follow the [backend walkthrough](backend/README.md) and [frontend settings](frontend/README.md).
-
-</details>
 
 ## Where the numbers come from
 
-**Destination arrival (H4)** starts with the last observed delay. It uses historical runs to estimate how much delay the train might gain or recover before your stop. Where a model estimate is unavailable, the app can show a labelled estimate that carries the current delay forward.
+transitQ answers two questions in sequence. **When will I arrive?** And **what are the chances that I arrive too late?**
 
-**Deadline risk (H6)** groups past prediction errors by scheduled travel time remaining. It uses the middle 80% of those errors to form an arrival range. To estimate risk, it counts how often the error exceeded the time between the predicted arrival and your cutoff.
+# Meet H4 and H6!!!!!
+###### *{If you're wondering why they are weirdly named H4 and H6, that is because that is the number of tries it took for us to get the damn model to work :sob: H4's government name is actually H4_s1_k10, it was horror to get this to work in 24 hours}*
 
-**Weather and prediction timing.** We couldn’t establish that the historical weather data would have been available when each prediction was made. Using it could have given the model information from the future. Weather shown for stops ahead is separate from H4.
+
+### Destination arrival prediction (H4)
+###### *(It doesn't like to be called Hierarchical Shrinkage Model)*
+
+A train running 30 minutes late at Ghaziabad may recover some of that delay before Kanpur or accumulate even more. Carrying the current delay forward assumes neither will happen.
+
+H4 learns how delays evolve over a journey using **3.1 million historical prediction pairs**. It estimates how much delay a train is likely to gain or recover between its last reported station and the passenger's destination.
+
+```mermaid
+flowchart TD
+    A["Latest station report<br/>Ghaziabad · 30 min late"]
+    B["Historical railway data<br/>3.1 million training pairs"]
+    C["Identify comparable journeys"]
+    D["Estimated change in delay<br/>+15 minutes"]
+    E["Predicted destination delay<br/>30 + 15 = 45 minutes"]
+    F["Scheduled arrival<br/>16:45"]
+    G["Predicted arrival<br/>17:30"]
+
+    A --> C
+    B --> C
+    C --> D
+    D --> E
+    A --> E
+    E --> G
+    F --> G
+
+    style A fill:#1e3a5f,color:#fff,stroke:#60a5fa
+    style B fill:#1e3a5f,color:#fff,stroke:#60a5fa
+    style D fill:#713f12,color:#fff,stroke:#fbbf24
+    style G fill:#065f46,color:#fff,stroke:#34d399
+```
+
+#### How does H4 identify comparable journeys?
+
+An exact historical match may have too few observations to produce a reliable estimate. H4 addresses this through **hierarchical shrinkage**, combining broad historical patterns with increasingly specific observations across five levels.
+
+```mermaid
+flowchart TD
+    A["L5 · General patterns<br/>Remaining duration and current delay"]
+    B["L4 · Train category<br/>Train type, remaining duration and current delay"]
+    C["L3 · Route patterns<br/>Station pair and current delay"]
+    D["L2 · Train-specific patterns<br/>Train number and station pair"]
+    E["L1 · Most specific match<br/>Train number, station pair and current delay"]
+    F["Final estimated change in delay"]
+
+    A --> B --> C --> D --> E --> F
+
+    style A fill:#172554,color:#fff,stroke:#60a5fa
+    style B fill:#1e3a8a,color:#fff,stroke:#60a5fa
+    style C fill:#1e40af,color:#fff,stroke:#60a5fa
+    style D fill:#1d4ed8,color:#fff,stroke:#60a5fa
+    style E fill:#2563eb,color:#fff,stroke:#93c5fd
+    style F fill:#065f46,color:#fff,stroke:#34d399
+```
+
+At each level, H4 combines the median historical change in delay with the estimate from the preceding level. Groups supported by more historical journeys receive greater weight, while sparse groups rely more heavily on broader patterns. This reduces the influence of unusually early or late journeys.
+
+$$
+\text{Predicted delay} = \text{Current delay} + \text{Estimated change in delay}
+$$
+
+$$
+\text{Predicted arrival} = \text{Scheduled arrival} + \text{Predicted delay}
+$$
+
+For the Kanpur example above:
+
+| Component | Value |
+|---|---:|
+| Scheduled arrival | 16:45 |
+| Current delay | +30 min |
+| Estimated additional delay | +15 min |
+| Carry-forward arrival | 17:15 |
+| **H4 predicted arrival** | **17:30** |
+
+When H4 is unavailable, transitQ can display a clearly labelled carry-forward estimate.
+
+### Deadline risk prediction (H6)
+##### {She was born like an hour ago so she hasn't been named yet :sob:}
+Knowing that your train is expected to arrive at 17:30 is useful. Knowing how often similar predictions have been wrong by more than 30 minutes helps you decide whether to make alternative arrangements.
+
+H6 learns from the historical prediction errors of H4.
+
+$$
+\text{Prediction error} = \text{Actual arrival} - \text{Predicted arrival}
+$$
+
+A positive error means the train arrived later than predicted. A negative error means it arrived earlier.
+
+H6 groups these errors by remaining scheduled travel time, accounting for the greater uncertainty associated with predictions made further in advance.
+
+```mermaid
+flowchart TD
+    A["Historical H4 predictions"]
+    B["Actual recorded arrivals"]
+    C["Calculate prediction errors"]
+    D["Group errors by remaining scheduled travel time"]
+    E["Historical error distribution"]
+    F["10th and 90th percentiles"]
+    G["Fraction of errors exceeding available slack"]
+    H["80% arrival range<br/>17:04 – 18:06"]
+    I["Estimated deadline risk<br/>13%"]
+
+    A --> C
+    B --> C
+    C --> D --> E
+    E --> F --> H
+    E --> G --> I
+
+    style A fill:#1e3a5f,color:#fff,stroke:#60a5fa
+    style B fill:#1e3a5f,color:#fff,stroke:#60a5fa
+    style E fill:#4c1d95,color:#fff,stroke:#a78bfa
+    style H fill:#065f46,color:#fff,stroke:#34d399
+    style I fill:#7c2d12,color:#fff,stroke:#fb923c
+```
+
+#### Estimating the arrival range
+
+H6 takes the 10th and 90th percentiles of the relevant historical error distribution and adds them to H4's predicted arrival.
+
+| Historical error percentile | Adjustment | Arrival time |
+|---|---:|---:|
+| 10th percentile | −26 min | 17:04 |
+| H4 prediction | 0 min | 17:30 |
+| 90th percentile | +36 min | 18:06 |
+
+This produces an estimated **80% arrival range of 17:04–18:06**. On the held-out test dataset, these nominal 80% ranges contained **79.25% of actual arrivals**.
+
+#### Estimating connection risk
+
+Suppose your connecting train departs at 18:15 and you need 15 minutes to change platforms. Your latest safe arrival is therefore 18:00, leaving 30 minutes of slack beyond the predicted arrival.
+
+```mermaid
+flowchart TD
+    A["Connecting train departure<br/>18:15"]
+    B["Required transfer time<br/>15 minutes"]
+    C["Latest safe arrival<br/>18:00"]
+    D["H4 predicted arrival<br/>17:30"]
+    E["Available slack<br/>30 minutes"]
+    F["How often did historical prediction errors<br/>exceed 30 minutes?"]
+    G["Estimated deadline risk<br/>13%"]
+
+    A --> C
+    B --> C
+    C --> E
+    D --> E
+    E --> F --> G
+
+    style C fill:#065f46,color:#fff,stroke:#34d399
+    style D fill:#1e3a5f,color:#fff,stroke:#60a5fa
+    style E fill:#713f12,color:#fff,stroke:#fbbf24
+    style G fill:#7f1d1d,color:#fff,stroke:#f87171
+```
+
+H6 calculates the proportion of historical prediction errors that exceed the passenger's available slack.
+
+$$
+P(\text{Late arrival}) =
+\frac{\text{Historical errors exceeding available slack}}
+{\text{Total historical errors in the relevant group}}
+$$
+
+In this example, an estimated **13% risk** means approximately 13 in every 100 comparable historical prediction errors would have been large enough to push the arrival beyond the cutoff.
+
+The same calculation applies to exams, appointments, meetings and airport transfers.
+
+*The journey-specific figures above follow the mocked frontend demonstration. H6 estimates the probability of arriving after a fixed deadline. Actual connection outcomes also depend on onward departure times and transfer conditions. Historical risk estimates can underestimate uncertainty, particularly on longer journeys.*
 
 ## How well did it work?
 
@@ -157,6 +306,7 @@ Our team led the product design, research direction and experimental design. We 
 We used **Astra, GitHub Copilot, Claude and Gemini** under close supervision for research, coding, debugging, testing, technical reviews and documentation. Agents generated substantial portions of the implementation and helped draft this README.
 
 We gave agents detailed instructions and asked for revisions when their work failed checks or relied on questionable assumptions. For example, we specified how to distinguish passenger stops from stations a train passes through and challenged whether historical weather data could have been available at prediction time. We also ran checks and tested the deployed passenger flow.
+Intelligent work was almost entirely handled by the team, the AI agents were used for assistance, calculations and grunt work.
 
 The arrival and risk estimates come from statistical models and historical errors. A language model does not generate the passenger’s forecast.
 
@@ -165,5 +315,3 @@ The arrival and risk estimates come from statistical models and historical error
 Historical runs come from the [Indian Railways Runs dataset](https://huggingface.co/datasets/yadavsaurabh/indian-railways-runs). Timetable checks used [Indian Railways GTFS and NTES material](https://github.com/Neo2308/indianrailways-gtfs). Weather research used Open-Meteo and ECMWF/Copernicus ERA5. The integrated app uses RailRadar for railway updates and OpenWeather for weather information when configured.
 
 The public checkout contains the demo, application code, methods and aggregate results. Full research reruns require separately stored inputs. Model-backed serving also requires verified model files.
-
-[Photo credits](frontend/PHOTOS.md) · [Font license](frontend/FONT-LICENSE.txt)
