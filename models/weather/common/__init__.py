@@ -1,4 +1,4 @@
-"""Fog Mode H5 (contract H5-v1) — Agent 1 shared input contract, audit, and publisher."""
+"""Fog Mode H5 (contract H5-v1) — input-preparation shared input contract, audit, and publisher."""
 
 from .contract import (
     CONTRACT_VERSION,

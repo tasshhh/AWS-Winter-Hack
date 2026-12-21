@@ -1,4 +1,4 @@
-"""Fog Mode Stage 3C • Agent 1: Inputs, journey weights, and CatBoost Pools."""
+"""Fog Mode Stage 3C • Input preparation: inputs, journey weights, and CatBoost Pools."""
 
 from typing import Any
 

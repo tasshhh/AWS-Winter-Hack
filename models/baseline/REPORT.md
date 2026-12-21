@@ -1,6 +1,6 @@
 # Stage 3A — Deterministic Persistence Baseline Evaluation Report
 
-> **Archive note.** This document describes the original research package. See the [data guide](../../docs/data.md) for files required to reproduce it.
+> **Archive note.** This historical Stage 3A report records the `M0` persistence baseline (`V2.2/Release`). Its Stage 3B future-work proposal was subsequently implemented in [models/historical/README.md](../historical/README.md). The large `results/station_pair_metrics.csv` breakdown is archived outside public Git; see the [data guide](../../docs/data.md) and [research history](../../docs/research-history.md).
 
 **Dataset:** Fog Mode V2.2 (`V2.2/Release`, read-only)  
 **Splits evaluated:** `train` (`2025-12-01` – `2025-12-31` IST) and `validation` (`2026-01-01` – `2026-01-15` IST)  
@@ -186,7 +186,7 @@ Validation breakdown (`N = 1,518,787`):
 
 **Interpretation:**
 - **Near-linear error growth with horizon:** Validation MAE grows monotonically by more than `11×` from `6.69` min (`<=30` min segments, `89.34%` within $\pm 15$ min) to `74.60` min (`>12` hr segments, `17.83%` within $\pm 15$ min).
-- **Primary candidate predictor for Stage 3B:** Because both MAE and positive bias scale cleanly with `scheduled_segment_duration_min`, horizon-aware delay-change models are well positioned to address the systematic `+19.6` min validation bias.
+- **Primary candidate predictor for Stage 3B *(historical proposal — subsequently implemented in [models/historical/README.md](../historical/README.md))*:** Because both MAE and positive bias scale cleanly with `scheduled_segment_duration_min`, horizon-aware delay-change models are well positioned to address the systematic `+19.6` min validation bias.
 
 ### 4.3 Train-Level & Station-Pair Highlights (`train_metrics.csv`, `station_pair_metrics.csv`)
 
@@ -241,6 +241,6 @@ All Stage 3A files live exclusively under `models/baseline/`:
 - `results/delay_buckets.csv` — Stratified metrics across 9 `current_delay_min` buckets.
 - `results/duration_buckets.csv` — Stratified metrics across 7 `scheduled_segment_duration_min` buckets.
 - `results/train_metrics.csv` — Per-train metrics (`train_no`) with exact percentiles.
-- `results/station_pair_metrics.csv` — Per-station-pair metrics (`current_station_code`, `destination_station_code`).
+- `results/station_pair_metrics.csv` — Per-station-pair metrics (`current_station_code`, `destination_station_code`; archived separately outside public Git per `docs/data.md`).
 - `results/error_distribution.csv` — Signed and absolute error histograms with cumulative distributions.
 - `REPORT.md` — This evaluation report.

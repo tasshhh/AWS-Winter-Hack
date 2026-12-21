@@ -1,6 +1,6 @@
-"""Frozen H5-v1 weather-adjusted hierarchical shrinkage predictor (Agent 3).
+"""Frozen H5-v1 weather-adjusted hierarchical shrinkage predictor (inference).
 
-Loads frozen H4 (3B-v1, s=1, k=10) once alongside Agent 2's 10 weather tables
+Loads frozen H4 (3B-v1, s=1, k=10) once alongside the training stage's 10 weather tables
 (H5-A and H5-B, L5W..L1W), validates all hashes, lineage, schemas, keys, and
 ordinary-group membership, then provides:
 - ``predict_one``: pure scalar scoring (no target, file, or network dependencies)
@@ -214,7 +214,7 @@ def _build_h4_feature_frame(
     """Build the exact 14-column DataFrame required by HistoricalPredictor.lookup_batch.
 
     H4's contract validates ``journey_id``, ``trigger_id``, ``destination_event_id`` as
-    int64 IDs for contract integrity only (never used for estimation). Agent 1 stores
+    int64 IDs for contract integrity only (never used for estimation). Input preparation stores
     ``journey_id`` as a string and omits trigger/destination event IDs, so we pass
     deterministic zero int64 placeholders for those three unused audit-ID columns while
     preserving exact ``sample_id``, all 8 approved predictors, and both bucket columns.
@@ -266,7 +266,7 @@ class H5Predictor:
     h4_dir:
         Path to frozen H4 artifacts directory containing manifest.json and L1..L5.parquet.
     artifacts_dir:
-        Path to Agent 2's published H5 artifacts directory containing manifest.json,
+        Path to the training stage's published H5 artifacts directory containing manifest.json,
         H5-A/L5W..L1W.parquet, and H5-B/L5W..L1W.parquet.
     expected_data_id:
         Expected dataset identity string (default: Stage 3C production data_id).
@@ -274,9 +274,9 @@ class H5Predictor:
     expected_h4_manifest_sha256:
         Expected SHA-256 of H4 manifest.json (default: production H4 manifest hash).
     expected_inputs_manifest_sha256:
-        Optional SHA-256 of Agent 1's inputs manifest.json to verify consistent ancestry.
+        Optional SHA-256 of the input-preparation stage's inputs manifest.json to verify consistent ancestry.
     expected_run_id:
-        Expected run_id in Agent 2's manifest (default: ``h5_v1``).
+        Expected run_id in the training stage's manifest (default: ``h5_v1``).
     require_production_h4_rows:
         Passed through to ``HistoricalPredictor`` (True for production, False for fixtures).
     """
@@ -310,7 +310,7 @@ class H5Predictor:
                 f"expected {self._h4_manifest_sha256}, loaded {self._h4.model_identity}."
             )
 
-        # 2. Verify Agent 2 artifacts manifest, H4 dependency match, ancestry, and file hashes.
+        # 2. Verify training artifacts manifest, H4 dependency match, ancestry, and file hashes.
         self._artifacts_stage: VerifiedUpstreamStage = verify_artifacts_stage(
             self._artifacts_dir,
             expected_data_id=expected_data_id,

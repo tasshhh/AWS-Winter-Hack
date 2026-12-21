@@ -1,4 +1,4 @@
-"""Unit and end-to-end synthetic fixture tests for Fog Mode H5-v1 Agent 4 Evaluation."""
+"""Unit and end-to-end synthetic fixture tests for Fog Mode H5-v1 Evaluation."""
 
 from __future__ import annotations
 

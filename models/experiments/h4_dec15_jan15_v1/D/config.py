@@ -1,4 +1,4 @@
-"""Frozen constants, paths, and policy rules for Agent D (H6 calibration & release audit)."""
+"""Frozen constants, paths, and policy rules for Stage D (H6 calibration & release audit)."""
 
 from __future__ import annotations
 
@@ -121,7 +121,7 @@ INTERVAL_SPECS: tuple[tuple[str, float, float, float, float], ...] = (
     ("central_90", 0.90, 0.10, 0.05, 0.95),
 )
 
-# Full margin grid required by Agent D specification (includes negative and positive margins).
+# Full margin grid required by Stage D specification (includes negative and positive margins).
 DEADLINE_MARGINS_MIN: tuple[float, ...] = (
     -90.0,
     -60.0,
@@ -183,7 +183,7 @@ V22_RELEASE_ROOT = REPO_ROOT / "V2.2" / "Release"
 
 @dataclass(frozen=True)
 class RoleDPaths:
-    """Isolated paths for Agent D execution (all writes stay strictly under role_d_dir)."""
+    """Isolated paths for Stage D execution (all writes stay strictly under role_d_dir)."""
 
     repo_root: Path = REPO_ROOT
     experiment_root: Path = EXPERIMENT_ROOT

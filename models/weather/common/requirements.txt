@@ -1,4 +1,4 @@
-# Validated Python dependencies for Fog Mode H5 Agent 1 (models/weather/common)
+# Validated Python dependencies for Fog Mode H5 input preparation (models/weather/common)
 duckdb>=1.1.0
 numpy>=2.0.0
 pandas>=2.2.0

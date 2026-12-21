@@ -1,4 +1,4 @@
-"""Agent 2 (Training) package for Fog Mode H5 (contract H5-v1)."""
+"""Training package for Fog Mode H5 (contract H5-v1)."""
 
 from .contract import (
     CONFIGS,

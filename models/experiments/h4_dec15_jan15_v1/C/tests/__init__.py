@@ -1,1 +1,1 @@
-"""Role C unit and synthetic end-to-end tests."""
+"""Stage C unit and synthetic end-to-end tests."""

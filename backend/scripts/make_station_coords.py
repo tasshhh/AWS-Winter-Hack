@@ -1,6 +1,10 @@
-"""Regenerates backend/app/data/station_coords.json from the project's station directory (offline, no API calls).
+"""Regenerates backend/app/data/station_coords.json from the archived Expanded station directory (offline, no API calls).
 
-Usage (from the repository root): python backend/scripts/make_station_coords.py
+Consuming the bundled `backend/app/data/station_coords.json` at runtime requires no research archive.
+Regenerating it requires restoring `Fog_Mode_Expanded/Expanded/coverage/station_directory.csv` from the
+research archive (see `docs/data.md`).
+
+Usage (from the repository root, after restoring archived inputs): python backend/scripts/make_station_coords.py
 Covers every station that appears in backend/app/data/trains.json, so adding a train only needs this re-run.
 """
 import csv

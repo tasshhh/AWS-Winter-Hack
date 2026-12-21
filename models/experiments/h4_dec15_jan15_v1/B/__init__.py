@@ -1,4 +1,4 @@
-"""Role B: Fresh H4 retraining adapter, verification, and handoff for h4_dec15_jan15_v1."""
+"""Stage B: Fresh H4 retraining adapter, verification, and handoff for h4_dec15_jan15_v1."""
 
 from __future__ import annotations
 

@@ -217,7 +217,7 @@ def build_audit_report_markdown(
 ) -> str:
     """Render comprehensive independent release audit and H6 calibration report."""
     lines: list[str] = [
-        f"# Agent D — H6 Calibration and Independent Release Audit ({EXPERIMENT_ID})",
+        f"# Stage D — H6 Calibration and Independent Release Audit ({EXPERIMENT_ID})",
         "",
         f"- **Run ID:** `{run_id}`",
         f"- **Contract:** `{CONTRACT_VERSION}` (`{RELEASE_NAME}`, permitted splits `train` & `validation` only)",
@@ -502,7 +502,7 @@ def build_review_zip(
     zip_path: Path,
     extra_local_reports: Sequence[Path] = (),
 ) -> dict[str, Any]:
-    """Package compact Agent D review ZIP (code, tests, README, reports, provenance only).
+    """Package compact Stage D review ZIP (code, tests, README, reports, provenance only).
 
     Strictly excludes raw data, model binaries, prediction/residual rows, .npz/.parquet,
     caches, and credentials.

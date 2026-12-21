@@ -45,7 +45,7 @@ Run from repository root:
 # Unit and integration tests (uses synthetic fixtures and isolated temp directories)
 py -m unittest discover -s models/gradient_boosting/tests -p test_training.py -v
 
-# Production run for G1 (execute only upon explicit coordinator instruction after Agent 1 audit & CatBoost install)
+# Production run for G1 (requires completed input audit under local/inputs/audit.json and CatBoost installed)
 py -m models.gradient_boosting.training.train --experiment G1 --run-id g1_v1
 ```
 

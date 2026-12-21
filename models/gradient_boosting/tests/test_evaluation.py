@@ -1,4 +1,4 @@
-"""Comprehensive unit & integration tests for Fog Mode Stage 3C Agent 4 evaluation.
+"""Comprehensive unit & integration tests for Fog Mode Stage 3C evaluation.
 
 All tests run in isolated per-test temporary directories using synthetic fixtures
 (never publishing to local/ or touching test/boundary_quarantine).
@@ -77,7 +77,7 @@ def _build_synthetic_fixture(
     for p in (train_root, infer_root, eval_root, hist_root, audit_path.parent):
         p.mkdir(parents=True, exist_ok=True)
 
-    # Write Agent 1 audit.json
+    # Write input-preparation audit.json
     audit_payload = {
         "contract_version": CONTRACT_VERSION,
         "status": "complete",
@@ -158,7 +158,7 @@ def _build_synthetic_fixture(
         sup_df = sup_df.iloc[::-1].reset_index(drop=True)
     pq.write_table(pa.Table.from_pandas(sup_df, preserve_index=False), sup_path, compression="zstd")
 
-    # Build Agent 2 + Agent 3 run artifacts
+    # Build training and inference run artifacts
     for run in runs_spec:
         run_id = run["run_id"]
         exp = run["experiment"]
@@ -327,7 +327,7 @@ def _default_row(
 
 
 class TestEvaluationMetrics(unittest.TestCase):
-    """Unit tests for Agent 4 mathematical specifications and edge cases."""
+    """Unit tests for evaluation mathematical specifications and edge cases."""
 
     def test_worked_contract_example(self) -> None:
         """d=60, y=45; change pred -12 and direct pred 48 both yield e=-3, |e|=3."""

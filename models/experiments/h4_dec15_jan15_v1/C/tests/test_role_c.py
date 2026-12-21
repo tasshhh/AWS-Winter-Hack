@@ -1,4 +1,4 @@
-"""Comprehensive synthetic test suite for Role C honest replay prediction & residuals.
+"""Comprehensive synthetic test suite for Stage C honest replay prediction & residuals.
 
 Covers every required failure mode and invariant:
 - Swapped model hashes (F1/F2 hash mismatch, FINAL hash rejection, F2 reusing original H4 hash)
@@ -728,7 +728,7 @@ class RoleCSyntheticTests(unittest.TestCase):
         self.assertEqual(verified.models_by_fold["F1"].approved_manifest_sha256, self.f1_sha)
         self.assertEqual(verified.models_by_fold["F2"].approved_manifest_sha256, self.f2_sha)
 
-        # Run full Role C pipeline (synthetic fixture mode opts out of production comparison.parquet)
+        # Run full Stage C pipeline (synthetic fixture mode opts out of production comparison.parquet)
         ready = run_role_c(
             cohorts_ready_path=cohorts_ready,
             replay_ready_path=replay_ready,
@@ -977,7 +977,7 @@ class RoleCSyntheticTests(unittest.TestCase):
         self.assertTrue((out_ok / "RESIDUALS.ready.json").is_file())
 
     def test_index_parquet_backed_streaming_pipeline(self) -> None:
-        """Verify Role C streams directly from V2.2 permitted splits when A publishes index.parquet."""
+        """Verify Stage C streams directly from V2.2 permitted splits when A publishes index.parquet."""
         exp_dir = self.tmp_path / "idx_exp"
         a_local = exp_dir / "A" / "local"
         b_local = exp_dir / "B" / "local"
@@ -1015,7 +1015,7 @@ class RoleCSyntheticTests(unittest.TestCase):
             v22_root / "targets" / "validation" / "000.parquet",
         )
 
-        # Build Agent A style index.parquet including train fit rows and validation score rows
+        # Build Stage A style index.parquet including train fit rows and validation score rows
         n1, n2 = len(f1_feat), len(f2_feat)
         idx_df = pd.DataFrame(
             {

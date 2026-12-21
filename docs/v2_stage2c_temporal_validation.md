@@ -1,7 +1,9 @@
 # Fog Mode V2 — Stage 2C: Whole-Journey Temporal Split & Independent Stage 2 Validation
 
+> **Historical study.** This document records the earlier 158-train Northern Railway pipeline at Stage 2C (`485,453` pairs across `5,750` journeys, including `126,490` earlier test-split pairs). Its split counts, retrospective lead checks, and `93.85%` missing terminal-label diagnostics describe that earlier cohort and do **not** represent V2.2 split counts or V2.2 test scoring. For released splits see [V2.2/Release/README.md](../V2.2/Release/README.md); for the serving model and current evaluation see [models/README.md](../models/README.md) and [docs/research-history.md](research-history.md).
+
 **Project:** Fog Mode — Indian Railways Delay Prediction (Northern Railway focus)  
-**Stage:** Stage 2C — Whole-journey temporal splitting (`B1 = 2026-01-01 00:00:00+05:30`, `B2 = 2026-01-16 00:00:00+05:30`) and standalone independent validation of complete Stage 2 outputs (`2A`, `2B`, `2C`). *(No models trained or evaluated; Stage 3 has NOT been started.)*  
+**Stage:** Stage 2C — Whole-journey temporal splitting (`B1 = 2026-01-01 00:00:00+05:30`, `B2 = 2026-01-16 00:00:00+05:30`) and standalone independent validation of complete Stage 2 outputs (`2A`, `2B`, `2C`). *(Historical stage status at Stage 2C completion: no models were trained or evaluated here; Stage 3 modeling subsequently ran on the superseding V2.2 release in [models/README.md](../models/README.md).)*
 **Scripts:** `scripts/v2/stage2c_temporal_split.py`, `scripts/v2/validate_stage2.py` *(zero imports from splitter)*, `scripts/v2/test_stage2c_and_validate.py`  
 **Reproduction commands:**
 ```powershell
@@ -123,11 +125,11 @@ Temporal boundaries in `Asia/Kolkata` (`+05:30`) applied to whole journeys `(fir
 | Samples per journey | `1 / 1 / 45 / 300 / 780` | `1 / 1 / 45 / 300 / 780` | `1 / 1 / 36 / 300 / 780` | `1 / 2.6 / 91 / 703 / 780` |
 | Samples per destination event | `1 / 1 / 6 / 22 / 39` | `1 / 1 / 7 / 22 / 39` | `1 / 1 / 7 / 22 / 39` | `1 / 1 / 9 / 28 / 39` |
 
-*(Full per-IST-prediction-day counts are preserved in `data/v2/metadata/stage2/stage2c_summary.json`. Test diagnostics are strictly limited to integrity and coverage and are never used for feature, threshold, or model selection.)*
+*(Full per-IST-prediction-day counts are preserved in `data/v2/metadata/stage2/stage2c_summary.json`. These diagnostics describe the earlier 485,453-pair NR cohort—including its `126,490` test-split pairs—strictly for integrity and coverage; they are never used for feature, threshold, or model selection and do not establish V2.2 test scoring.)*
 
 ---
 
-## 4. Separate Retrospective Diagnostics (Step 7a — Audit Only, Never Operational Inputs)
+## 4. Separate Retrospective Diagnostics (Step 7a — Audit Only, Earlier 485,453-Pair NR Study)
 
 ### 4.1 Exact Lead Seconds (`destination_actual_arrival_ist - prediction_timestamp_ist`) & Publication-Delay Stress Check
 
@@ -161,7 +163,7 @@ Because arrival labels have **1-minute resolution** (`:00` seconds) while `predi
 
 ### 5.1 Key Limitations & Epistemic Assumptions
 1. **Correlated, non-independent samples:** `485,453` examples share `5,750` journeys and `58,299` destination events; per-sample unweighted loss/MAE overweights long multi-stop NR trains (`13009`/`13010` = `15.8%`).
-2. **Missing terminal labels (`93.85%`):** Major NR hubs (`NDLS`, `DLI`, `ANVT`, `NZM`, `LKO`) have `0` reliable terminal arrivals (100% schedule echoes); Stage 2 primary sets evaluate **intermediate** NR stops only.
+2. **Missing terminal labels (`93.85%` in this 485,453-pair NR study):** Major NR hubs (`NDLS`, `DLI`, `ANVT`, `NZM`, `LKO`) have `0` reliable terminal arrivals (100% unreported schedule echoes); Stage 2 primary sets evaluate **intermediate** NR stops only.
 3. **Origin ambiguity (`seq == 0`):** Excluded from primary set `E` because `66.9%` of verified origin departures occur after `reported_at_ist` and `1,936` reported origins lack `act_departure`.
 4. **Two-month winter scope (`Dec 2025 – Jan 2026`):** Covers one winter fog season (`62` start dates); seasonal generalization across monsoon/summer or other years is unverified.
 5. **Unverified timetable revisions & publication latencies:** Passing this audit proves structural, key, and mathematical consistency against recorded timestamps, **NOT** that `sch_arrival_ist` reflects an immutable versioned timetable or that `reported_at_ist` equals exact external consumer publication time. `route_context.parquet` remains unapproved for training until timetable availability is verified.
@@ -179,4 +181,4 @@ To counter sample correlation and train-length concentration in future modeling 
 3. **Per-destination-event** (aggregate error per `destination_event_id` first so destinations with 39 upstream triggers receive equal weight to destinations with 1).
 4. **By scheduled horizon bucket** (`<=0`, `(0,30]`, `(30,60]`, `(60,120]`, `(120,240]`, `(240,360]`, `>360` min `scheduled_remaining_min`), plus extreme-delay and unseen train–station slices.
 
-**Stage 2C stops here. Ready for review before Stage 3.**
+**Historical milestone:** Stage 2C of the earlier 158-train NR pipeline stopped here. For the superseding V2.2 release and Stage 3 modeling outcomes, see [V2.2/Release/README.md](../V2.2/Release/README.md) and [models/README.md](../models/README.md).

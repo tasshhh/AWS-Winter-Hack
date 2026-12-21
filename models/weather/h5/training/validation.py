@@ -64,7 +64,7 @@ class PartitionInfo:
 
 @dataclass(frozen=True)
 class InputsValidationSummary:
-    """Verified metadata and audit statistics for Agent 1's train handoff."""
+    """Verified metadata and audit statistics for the input-preparation stage's train handoff."""
 
     inputs_dir: Path
     manifest_path: Path
@@ -378,9 +378,9 @@ def validate_inputs_stage(
     *,
     fixture_mode: bool = False,
 ) -> InputsValidationSummary:
-    """Validate Agent 1's inputs stage manifest and all train feature/label partitions.
+    """Validate the input-preparation stage manifest and all train feature/label partitions.
 
-    Only reads Agent 1's manifest.json and train/{features,labels}/*.parquet.
+    Only reads the input-preparation stage's manifest.json and train/{features,labels}/*.parquet.
     Never touches validation, test, or boundary_quarantine directories.
     """
     inputs_path = Path(inputs_dir).resolve()
@@ -937,7 +937,7 @@ def validate_published_artifacts_dir(
     *,
     fixture_mode: bool = False,
 ) -> dict[str, Any]:
-    """Validate a published Agent 2 artifacts stage directory end-to-end."""
+    """Validate a published training artifacts stage directory end-to-end."""
     out_path = Path(output_dir).resolve()
     if not out_path.is_dir():
         raise H5TrainingValidationError(f"Artifacts directory does not exist: {out_path}")

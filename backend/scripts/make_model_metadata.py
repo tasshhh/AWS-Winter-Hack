@@ -1,12 +1,14 @@
-"""Generate canonical V2.2 model metadata (train types and railway station zones) for offline/live H4 inference.
+"""Regenerate canonical V2.2 model metadata (train types and railway station zones) for offline/live H4 inference.
 
-Reads ONLY tracked V2.2/Fog_Mode_Expanded canonical sources (no test targets, no live API calls):
-  - V2.2/Release/stage2a/*.parquet (for canonical train_no -> train_type_normalized, plus V2.2 station zones)
-  - Fog_Mode_Expanded/Expanded/coverage/station_directory.csv (for station_code -> railway_zone)
+Consuming the bundled `backend/app/data/model_metadata.json` at runtime requires no research archive.
+Regenerating it with this script reads archived research inputs that are outside public Git (restore per
+`docs/data.md`; no test targets, no live API calls):
+  - V2.2/Release/stage2a/*.parquet (archived; canonical train_no -> train_type_normalized and V2.2 station zones)
+  - Fog_Mode_Expanded/Expanded/coverage/station_directory.csv (archived; station_code -> railway_zone)
   - V2.2/Release/code/lookup.py + build.py alias/zone rules (LJN=NER and LKO=NR kept strictly distinct;
     NE -> NER; NR circular renamed stations -> NR).
 
-Usage (from repository root):
+Usage (from repository root, after restoring archived inputs):
     py backend/scripts/make_model_metadata.py
 """
 from __future__ import annotations

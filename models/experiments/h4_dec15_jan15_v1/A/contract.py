@@ -1,4 +1,4 @@
-"""Frozen contract constants, schemas, path guards, and hashing utilities for Agent A."""
+"""Frozen contract constants, schemas, path guards, and hashing utilities for Stage A."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ EXPECTED_REPLAY_SCORE_COUNTS: Mapping[str, Mapping[str, int]] = {
     "jan8_crossers_in_validation": {"pairs": 42_402, "journeys": 206},
 }
 
-# Frozen H4 config reference (Agent A never fits models; used strictly for audit/reconciliation).
+# Frozen H4 config reference (Stage A never fits models; used strictly for audit/reconciliation).
 ORIGINAL_H4_MANIFEST_SHA256 = (
     "fe262467bc763770b7e58019a7baf91f545353b569346d51021af1b66d170428"
 )
@@ -232,7 +232,7 @@ LABEL_ARROW_SCHEMA = pa.schema(
     ]
 )
 
-# Repository and Role A default paths.
+# Repository and Stage A default paths.
 ROLE_DIR = Path(__file__).resolve().parent
 EXPERIMENT_ROOT = ROLE_DIR.parent
 REPO_ROOT = EXPERIMENT_ROOT.parents[2]

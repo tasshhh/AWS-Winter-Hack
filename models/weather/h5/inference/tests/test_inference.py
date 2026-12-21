@@ -1,4 +1,4 @@
-"""Deterministic unit and integration tests for Fog Mode H5-v1 inference (Agent 3)."""
+"""Deterministic unit and integration tests for Fog Mode H5-v1 inference."""
 
 from __future__ import annotations
 
@@ -256,10 +256,10 @@ def _write_inputs_fixture(
     data_id: str = FIXTURE_DATA_ID,
     include_fake_train_entry: bool = True,
 ) -> str:
-    """Write Agent 1 inputs directory with validation/features/part-*.parquet.
+    """Write input-preparation inputs directory with validation/features/part-*.parquet.
 
     Optionally declares a train/features/part-000.parquet entry in manifest WITHOUT
-    creating it on disk to prove Agent 3 never opens train files.
+    creating it on disk to prove the inference stage never opens train files.
     """
     val_dir = inputs_dir / "validation" / "features"
     val_dir.mkdir(parents=True, exist_ok=True)

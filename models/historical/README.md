@@ -11,7 +11,7 @@ The V2.2 training split contains 3,108,366 pairs from 32,033 December 2025 journ
 | Carry-forward (M0) | 28.25 | 15.00 | 69.00 | +19.62 |
 | Historical (H4_s1_k10) | 19.74 | 9.78 | 48.64 | +4.26 |
 
-All values are minutes. Bias is mean **actual delay minus predicted delay**. Positive bias means the train arrived later than predicted. Selection and scoring used the same validation split. Performance varies by train. No test or boundary-quarantine data contributed to these results.
+All values are minutes. Bias is mean **actual delay minus predicted delay**. Positive bias means the train arrived later than predicted. Selection and scoring used the same validation split (`Jan 1–15, 2026 IST`). Performance varies by train. No test or boundary-quarantine data contributed to these Stage 3B validation results. For the subsequent one-time held-out evaluation of the frozen `H4_s1_k10` and `H6 U1` serving artifacts (`1,679,399` pairs, `17,020` journeys, `1,689` trains, Jan 16–Feb 3, 2026 IST; H4 MAE `19.70` min vs M0 `26.86` min, `-26.66%`), see [docs/evaluation/v2.2/README.md](../../docs/evaluation/v2.2/README.md). Note: the frozen Stage 3B [validation report](results/validation_report.md) is preserved unchanged as generated on 19 Dec 2026; its deferred journey-balanced `H5` note is distinct from the later `H5-A`/`H5-B` weather lookup studies in `models/weather/h5/` (see [research history](../../docs/research-history.md)).
 
 [Validation report](results/validation_report.md) · [Selected configuration](results/selected_config.json) · [Leaderboard](results/leaderboard.csv) · [Subgroups](results/subgroup_metrics.csv) · [Run manifest](results/run_manifest.json)
 

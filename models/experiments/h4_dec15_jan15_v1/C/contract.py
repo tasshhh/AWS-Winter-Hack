@@ -1,4 +1,4 @@
-"""Frozen contract constants, schema definitions, path guards, and hashing for Role C."""
+"""Frozen contract constants, schema definitions, path guards, and hashing for Stage C."""
 
 from __future__ import annotations
 

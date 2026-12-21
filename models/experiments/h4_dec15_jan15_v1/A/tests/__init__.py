@@ -1,1 +1,1 @@
-"""Unit and synthetic tests for Agent A cohort construction and leakage audit."""
+"""Unit and synthetic tests for Stage A cohort construction and leakage audit."""

@@ -1,7 +1,9 @@
 # Fog Mode V2 — Stage 2A: Observation Eligibility, Stale Triggers & Special-Case Audits (`Fog_Mode_Stage_2A`)
 
+> **Historical study.** This document records the earlier 158-train Northern Railway pipeline at Stage 2A (`485,453`-pair study). Its sample counts and stage status describe that run. For the released dataset splits see [V2.2/Release/README.md](../V2.2/Release/README.md); for the serving model and current evaluation see [models/README.md](../models/README.md) and [docs/research-history.md](research-history.md).
+
 **Project:** Fog Mode — Indian Railways Delay Prediction (Northern Railway focus)  
-**Stage:** Stage 2A (`Fog_Mode_Stage_2A`) — Primary observation eligibility (`A01`–`A09`), stale trigger removal, and separate origin/terminal audits. *(Stage 2B trigger–destination pairing has NOT been started.)*  
+**Stage:** Stage 2A (`Fog_Mode_Stage_2A`) — Primary observation eligibility (`A01`–`A09`), stale trigger removal, and separate origin/terminal audits. *(Historical stage status at Stage 2A completion: Stage 2B trigger–destination pairing had not yet started; subsequently completed in [v2_stage2b_prediction_samples.md](v2_stage2b_prediction_samples.md).)*
 **Scripts:** `scripts/v2/stage2a_eligibility.py`, `scripts/v2/test_stage2a_eligibility.py`  
 **Reproduction command:** `py scripts/v2/stage2a_eligibility.py`  
 **Environment:** Python `3.14.6` · pandas `3.1.1` · numpy `2.5.4` · pyarrow `26.0.1`
@@ -216,4 +218,4 @@ All `6,894` final stops (`i == last_seq`) are audited separately and **never** a
 - **Unit & Integration Test Suite (`scripts/v2/test_stage2a_eligibility.py`):** **`6 / 6` tests passed** (whole-token `A08` matching, `A01 → A09` precedence, synthetic stale tie `z.t == x.t` vs `+1s`, non-NR/terminal/highest-`z.i`/unreported witness checks, origin/terminal audit rules & Stage 2B time rule, and full reloaded Parquet verification).
 - **Upstream Integrity:** V1 `data/SHA256SUMS` (`82/82`) and Stage 1 `data/v2/metadata/SHA256SUMS.stage1` (`6/6`) verified completely untouched.
 
-**Stage 2A stops here. Ready for Stage 2B review.**
+**Historical milestone:** Stage 2A stopped here prior to [Stage 2B](v2_stage2b_prediction_samples.md). For the superseding three-region release, see [V2.2/Release/README.md](../V2.2/Release/README.md).

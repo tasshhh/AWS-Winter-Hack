@@ -1,4 +1,4 @@
-"""CLI and programmatic orchestrator for Role B (H4 replay and final retraining)."""
+"""CLI and programmatic orchestrator for Stage B (H4 replay and final retraining)."""
 
 from __future__ import annotations
 
@@ -371,7 +371,7 @@ def run_fit_replay(
     threads: int = DEFAULT_THREADS,
     check_december_source: bool = True,
 ) -> dict[str, Any]:
-    """Execute REPLAY stage: verify original H4 + Agent A, fit F2train, publish REPLAY.ready.json."""
+    """Execute REPLAY stage: verify original H4 + Stage A, fit F2train, publish REPLAY.ready.json."""
     started = time.perf_counter()
     local_dir = assert_path_permitted(Path(local_dir)).resolve()
     replay_ready_path = local_dir / "REPLAY.ready.json"
@@ -554,7 +554,7 @@ def build_review_zip(
     role_dir: Path = ROLE_DIR,
     dest_zip: Path | None = None,
 ) -> Path:
-    """Build compact review ZIP of Role B code, reports, provenance, and tests only.
+    """Build compact review ZIP of Stage B code, reports, provenance, and tests only.
 
     Excludes raw data, model binaries (*.parquet), prediction/residual rows, caches, and credentials.
     """
@@ -611,7 +611,7 @@ def check_status(
     local_dir: Path = DEFAULT_LOCAL_DIR,
     repo_root: Path = REPO_ROOT,
 ) -> dict[str, Any]:
-    """Inspect upstream readiness markers and Role B publication status."""
+    """Inspect upstream readiness markers and Stage B publication status."""
     cohorts_ok = False
     cohorts_msg = ""
     try:

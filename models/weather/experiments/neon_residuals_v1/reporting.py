@@ -217,7 +217,7 @@ def render_report_md(
         )
 
     lines: list[str] = [
-        f"# Neon Weather Residuals Diagnostic (`{run_id}`)",
+        f"# Weather Residual Diagnostic (`{run_id}`)",
         "",
         "> **Exploratory diagnostic only.** January 2026 validation already informed H4 selection from 33 configurations and prior research. Results do not prove causality, calibrated passenger risk, or approval to deploy. H4_s1_k10 remains the serving baseline.",
         "",

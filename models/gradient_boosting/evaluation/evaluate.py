@@ -1,4 +1,4 @@
-"""Fog Mode Stage 3C (contract 3C-v1) • Agent 4 evaluator, regression auditor & reporter.
+"""Fog Mode Stage 3C (contract 3C-v1) • Evaluation, regression auditor & reporter.
 
 Compares frozen G1–G5 CatBoost validation predictions against carry-forward (M0)
 and the selected historical shrinkage predictor (H4_s1_k10) on identical unweighted
@@ -104,7 +104,7 @@ class EvaluationBlockerError(RuntimeError):
 
 @dataclass(frozen=True)
 class VerifiedRun:
-    """Verified Agent 2 + Agent 3 artifacts for a single production/fixture run."""
+    """Verified training and inference artifacts for a single production/fixture run."""
 
     run_id: str
     experiment: str
@@ -228,7 +228,7 @@ def verify_run_artifacts(
     expected_data_id: str | None = None,
     expected_rows: int | None = None,
 ) -> VerifiedRun:
-    """Strictly verify Agent 2 training manifest + model digest and Agent 3 inference manifest + PRED digest."""
+    """Strictly verify training manifest + model digest and inference manifest + PRED digest."""
     safe_run = validate_safe_name(run_id, "run_id")
     train_dir = Path(training_root) / safe_run
     infer_dir = Path(inference_root) / safe_run
@@ -482,7 +482,7 @@ def _ingest_validation_batches(
     temp_dir: Path,
     batch_size: int = 100_000,
 ) -> tuple[Path, dict[str, int]]:
-    """Stream Agent 1 validation batches with labels into a single validated base Parquet."""
+    """Stream input-preparation validation batches with labels into a single validated base Parquet."""
     base_parquet = temp_dir / "_validation_base.parquet"
     schema = pa.schema(
         [
@@ -2757,8 +2757,8 @@ def _build_validation_report(
             )
     lines.append("")
 
-    # 5. Feature Importance (from Agent 2 when available)
-    lines.extend(["## 5. Feature Importance (from Agent 2 Training Artifacts)", ""])
+    # 5. Feature Importance (from training artifacts when available)
+    lines.extend(["## 5. Feature Importance (from Training Artifacts)", ""])
     any_fi = False
     for run in runs:
         if run.feature_importance:
@@ -2984,7 +2984,7 @@ def evaluate_runs(
     )
     con: duckdb.DuckDBPyConnection | None = None
     try:
-        # 1. Stream Agent 1 validation batches with labels into temp base parquet.
+        # 1. Stream input-preparation validation batches with labels into temp base parquet.
         base_parquet, population = _ingest_validation_batches(
             iter_fn, temp_dir=work_dir, batch_size=batch_size
         )

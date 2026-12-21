@@ -19,18 +19,24 @@ tables were never read, inspected, profiled, or generated. No ERA5 retrospective
      bias vs VIDP/VILK METARs), `ecmwf_ifs` / `best_match` (never emits WMO fog codes `45`/`48`),
      and `ukmo_global_deterministic_10km`.
    - **Corrected pre-cutoff offline benchmark (`output/model_benchmark_corrected.json`):**
-     The initial Phase 1 benchmark inadvertently included 118 raw METAR reports on or after
-     `2026-01-16 00:00 IST` (`2026-01-15 18:30 UTC`). `evaluate_cached_forecast_benchmark.py`
-     re-evaluates cached `icon_global` strictly on `obs < 2026-01-15 18:30 UTC` filtered BEFORE
-     hourly aggregation, split into December training (`< 2026-01-01 00:00 IST`) and January
-     validation (`2026-01-01..15 IST`), with separate explicit-fog (`FG`) and `< 1 km`
-     low-visibility confusion matrices per airport.
+     The initial Phase 1 benchmark inadvertently included **118** raw airport METAR reports on or
+     after `2026-01-16 00:00 IST` (`2026-01-15 18:30 UTC`). Those 118 reports are airport weather
+     observations, not railway arrival targets (railway `test/` and `targets/` were never accessed
+     here). `evaluate_cached_forecast_benchmark.py` re-evaluates cached `icon_global` strictly on
+     `obs < 2026-01-15 18:30 UTC` filtered BEFORE hourly aggregation, split into December training
+     (`< 2026-01-01 00:00 IST`) and January validation (`2026-01-01..15 IST`), with separate
+     explicit-fog (`FG`) and `< 1 km` low-visibility confusion matrices per airport. Note that
+     `output/model_benchmark_corrected.json` reports full-archive filtering totals across all
+     `17,345` Weather V1 METAR rows (`5,289` excluded on or after `2026-01-16 00:00 IST`, `206`
+     before `2025-12-01 IST`, `7,881` train, `3,969` validation); do not substitute those archive
+     totals for the original 118 Phase 1 observations.
    - **Competing-provider benchmark limitation:** Competing forecast providers probed during
      Phase 1 (`ecmwf_ifs`, `ukmo_global_deterministic_10km`, `gfs_global`, `ecmwf_ifs025`,
      `meteofrance_arpege_world`, `best_match`) could **not** be independently re-evaluated under
      the corrected `< 2026-01-16 00:00 IST` cutoff because their original responses were not
      cached on disk, and no fresh API calls were made without approval. Their corrected pre-cutoff
-     metrics are therefore not fabricated or reported offline.
+     metrics are therefore not fabricated or reported offline, so the corrected `icon_global`
+     benchmark must be reported on its own rather than as a fair multi-provider winner.
    - Spatial grid: **736 unique 0.125° cells** (`icon-g125:{lat:.3f}:{lon:.3f}`) derived from
      accepted station point coordinates (`point_eligible=True`) and accepted grid coordinates for
      grid-agreement-only station `WLA`. Mean station-to-returned-grid displacement across all 1,361
@@ -99,21 +105,51 @@ tables were never read, inspected, profiled, or generated. No ERA5 retrospective
 
 ## Reproducing Offline (Windows PowerShell & Linux/macOS)
 
-Install the validated dependencies from `scripts/weather_v2/requirements.txt`:
+In this repository layout, the Weather V2 package root is nested at `data/weather/weather_v2`
+(where `scripts/weather_v2/config.py` sets `REPO_ROOT = Path(__file__).resolve().parents[2]`,
+which resolves to `data/weather/weather_v2`, **not** the outer Git repository root).
+
+### Working directory, environment overrides, and required private inputs
+
+Run all Weather V2 commands from `data/weather/weather_v2` (not the outer repository root):
 
 ```powershell
+Set-Location data\weather\weather_v2
 py -m pip install -r scripts\weather_v2\requirements.txt
 ```
 
-Run from the repository root. By default, Weather V2 reads repository-relative paths
-(`V2.2/Release/context` and `data/weather/weather_coverage_v1_20261218`). If your locally
-materialized railway context or Weather V1 directory lives outside the repository checkout, set
-`FOG_MODE_V22_CONTEXT_ROOT` and/or `FOG_MODE_WEATHER_V1_ROOT` explicitly before running:
+- **Offline synthetic unit tests** (works directly from a fresh public checkout with no private
+  archives, from `data/weather/weather_v2`):
+  ```powershell
+  py -B -m unittest discover -s scripts\weather_v2\tests -v
+  ```
+- **Full offline rebuild prerequisites** (requires restored archival inputs; a path prefix alone
+  is insufficient because `config.py` resolves several inputs directly under `REPO_ROOT = data/weather/weather_v2`):
+  1. Set `FOG_MODE_V22_CONTEXT_ROOT` to the restored `V2.2/Release/context` directory containing
+     `train/*.parquet` and `validation/*.parquet` (otherwise `config.py` looks under
+     `data/weather/weather_v2/V2.2/Release/context`).
+  2. Set `FOG_MODE_WEATHER_V1_ROOT` to the restored `data/weather/weather_coverage_v1_20261218`
+     directory containing `output/observations.parquet` and `output/station_crosswalk.csv`
+     (otherwise `config.py` looks under `data/weather/weather_v2/data/weather/weather_coverage_v1_20261218`).
+  3. **No environment-variable override exists in `config.py`** for the following paths, which
+     resolve relative to `data/weather/weather_v2` unless staged/linked there (or run in a
+     standalone extracted package layout where `V2.2/` and `Fog_Mode_Expanded/` sit beside
+     `scripts/`):
+     - `data/weather/weather_v2/V2.2/Release/review/weather_crosswalk.csv`
+     - `data/weather/weather_v2/V2.2/Release/column_policy.json`
+     - `data/weather/weather_v2/Fog_Mode_Expanded/Expanded/inputs/indianrailways-gtfs.tar.gz`
+     - Local verified forecast HTTP cache under
+       `data/weather/weather_v2/data/weather/weather_v2_forecasts_20261219/cache/previous_runs`
+  4. Generated outputs write to
+     `data/weather/weather_v2/data/weather/weather_v2_forecasts_20261219/output/` (resolved via
+     `RELEASE_ROOT = REPO_ROOT / "data" / "weather" / "weather_v2_forecasts_20261219"`).
+
+Once the inputs above are restored and staged, run from `data/weather/weather_v2`:
 
 ```powershell
-# Optional override when context Parquets live outside the checkout:
-# $env:FOG_MODE_V22_CONTEXT_ROOT = "<PATH_TO_V22_CONTEXT_ROOT>"
-# $env:FOG_MODE_WEATHER_V1_ROOT  = "<PATH_TO_WEATHER_V1_ROOT>"
+# Required overrides when using outer-repo restored V2.2 context and Weather V1 directories:
+$env:FOG_MODE_V22_CONTEXT_ROOT = (Resolve-Path ..\..\..\V2.2\Release\context).Path
+$env:FOG_MODE_WEATHER_V1_ROOT  = (Resolve-Path ..\weather_coverage_v1_20261218).Path
 
 # Windows PowerShell (use `python3 -B` with `/` separators on Linux/macOS)
 py -B scripts\weather_v2\build_station_weather_store.py
@@ -147,6 +183,12 @@ if ($LASTEXITCODE -ne 0) { throw "Independent dataset validation failed" }
 
 ## Live Inference Documentation & Unverified Parity Caveats
 
+Keep three distinct weather concepts separate: (1) **unverified Weather V2 future-hour Previous Runs
+availability** below, (2) **Weather V1 ERA5 retrospective coverage** (`99.980%` retrospective
+reanalysis vs. `0%` verified prediction-time availability in `data/weather/weather_coverage_v1_20261218/REPORT.md`),
+and (3) **current live OpenWeather conditions displayed in the transitQ UI** (display-only; they do
+not enter the serving H4 model and do not verify Previous Runs future-hour availability).
+
 - **Preferred Forecast Path (Preserving Training Forecast Offsets — Future-Hour Live Population UNVERIFIED):**
   To preserve the exact nominal `24h` (`_previous_day1`) and `48h` (`_previous_day2`) forecast
   lead-time offsets used during training, query the Open-Meteo Previous Runs endpoint directly:
@@ -165,7 +207,8 @@ if ($LASTEXITCODE -ne 0) { throw "Independent dataset validation failed" }
   (`h <= 18h -> previous_day1`, `18h < h <= 42h -> previous_day2`).
   **Explicitly UNVERIFIED:** Real-time population of `_previous_day1` and `_previous_day2` for
   *future* valid hours (`t_valid > now`) on `previous-runs-api.open-meteo.com` has **not** been
-  tested live and must be verified before production deployment.
+  tested live and must be verified before production deployment. A working UI weather display or
+  successful historical past-hour query does not settle this requirement.
 - **Fallback Ordinary Live Forecast Path (NOT Identical Inputs):**
   Calling `https://api.open-meteo.com/v1/forecast?models=icon_global&timezone=UTC&past_hours=6&forecast_days=3`
   with the base hourly variables is verified to return HTTP 200 with matching units, **but does
@@ -186,14 +229,17 @@ used during generation contained **21 columns** (pre-PR2/3 merge), omitting
 `train_type_normalized`, `suspicious_arrival`, and `weather_mapping_valid` declared in
 `V2.2/Release/column_policy.json` (24 columns). All required Weather V2 join and timing fields
 and exact `sample_id` counts (`3,108,366` train, `1,518,787` validation) match
-`V2.2/Release/README.md`.
+`V2.2/Release/README.md`, but matching counts alone do not establish row-level identity on IDs,
+stations, and timestamps. (Note: H4 does not consume these experimental weather features.)
 
 Because the corrected 24-column context root was not present locally when generating this release,
-full equivalence verification is currently **PENDING**. Once both context directories are
-available on your machine, run the standalone read-only compatibility utility (strictly `train`
-and `validation` only):
+and no verified `context_compatibility_report.json` is published in this revision, full equivalence
+verification remains **PENDING**. Once both authorized snapshots are available on your machine, run
+the standalone read-only compatibility utility from `data/weather/weather_v2` (strictly `train` and
+`validation` only):
 
 ```powershell
+Set-Location data\weather\weather_v2
 py -B scripts\weather_v2\compare_context_compatibility.py `
     --root-a <PATH_TO_21COL_CONTEXT_ROOT> `
     --root-b <PATH_TO_24COL_CONTEXT_ROOT> `

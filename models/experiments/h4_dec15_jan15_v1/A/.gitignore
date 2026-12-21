@@ -1,4 +1,4 @@
-# Role A generated outputs, staging artifacts, caches, and bundles stay local.
+# Stage A generated outputs, staging artifacts, caches, and archives stay local.
 local/
 __pycache__/
 *.py[cod]

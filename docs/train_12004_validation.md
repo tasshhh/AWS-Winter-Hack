@@ -1,5 +1,7 @@
 # Train 12004 Independent Dataset Validation Report
 
+> **Historical pilot study.** This document records the initial single-train winter pilot for service `12004` (`NDLS`–`LJN`). For the released three-region dataset see [V2.2/Release/README.md](../V2.2/Release/README.md); for the serving model and current evaluation see [models/README.md](../models/README.md) and [docs/research-history.md](research-history.md).
+
 **Project:** Fog Mode — Indian Railways Delay Prediction (Northern Railway focus)  
 **Scope:** Independent download, inspection, journey validation, and leakage audit of train `12004` (`SHATABDI EXPRESS`, New Delhi `NDLS` → Lucknow Jn `LJN`)  
 **Dataset source:** [`yadavsaurabh/indian-railways-runs`](https://huggingface.co/datasets/yadavsaurabh/indian-railways-runs)  
@@ -147,7 +149,7 @@ Rows: `10` | Reported: `8` | Unreported: `2` | Scheduled Halts: `10` | Pass-thro
 
 **Notable details on `2025-12-30`:**
 - The train departed `NDLS` nearly 6 hours late (`+350` min), then lost another 2+ hours between `GZB` and `ALJN` (`+356` → `+484` min) and stayed >8.5 hours late through `ON` (`+510` min).
-- This journey proves beyond doubt that unreported `LJN` (`13:00`, `0.0` min delay) is a **fabricated schedule-echo placeholder**: the train passed `ON` at `20:24` and estimated `AMS` at `21:18` (`+511` min), making an actual `13:00` arrival at `LJN` physically impossible.
+- This journey shows that unreported `LJN` (`13:00`, `0.0` min delay) is an **unreported schedule-echo placeholder** matching scheduled times rather than an observed arrival: the train passed `ON` at `20:24` and estimated `AMS` at `21:18` (`+511` min), making an actual `13:00` arrival at `LJN` physically impossible; unreported rows are therefore excluded from reliable arrival targets.
 - Similarly, `AMS` (`reported=0`) shows `act_arrival = 21:18` (`+511` min) alongside `act_departure = 12:47` (the raw scheduled time, 8 h 31 m *before* arrival).
 - At `ALJN`, `reported_at` is `15:51:51` while `act_departure` is `16:21` (29.1 min later), illustrating severe future-departure leakage if `act_departure` is treated as known at `reported_at`.
 

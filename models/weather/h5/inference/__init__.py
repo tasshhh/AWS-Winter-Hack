@@ -1,4 +1,4 @@
-"""Fog Mode H5-v1 inference package (Agent 3)."""
+"""Fog Mode H5-v1 inference package."""
 
 from models.weather.h5.inference.contract import (
     CONTRACT_VERSION,

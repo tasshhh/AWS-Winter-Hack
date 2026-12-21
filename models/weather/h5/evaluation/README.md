@@ -1,6 +1,6 @@
-# Fog Mode H5-v1 — Agent 4 Evaluation (`models/weather/h5/evaluation`)
+# Fog Mode H5-v1 — Evaluation (`models/weather/h5/evaluation`)
 
-Comparative validation evaluator for **H5-A** (destination ETA potential-fog flag) and **H5-B** (route fog fraction) against frozen **H4** (`H4_s1_k10`) and carry-forward **M0** (plus optional verified Stage 3C **E1** = `(H4 + g1_v1) / 2` as a separate reference) on the V2.2 validation split (January 1–15, 2026 IST).
+Comparative validation evaluator for **H5-A** (destination ETA potential-fog flag) and **H5-B** (route fog fraction) against frozen **H4** (`H4_s1_k10`) and carry-forward **M0** (plus optional verified Stage 3C **E1** = `(H4 + g1_v1) / 2` as a separate reference) on the V2.2 validation split (January 1–15, 2026 IST). *(Note: the `H5-A`/`H5-B` weather family is distinct from Stage 3B's deferred journey-balanced `H5` concept; see [docs/research-history.md](../../../../docs/research-history.md).)*
 
 ## Guardrails & Scope
 - Strictly read-only on upstream artifacts; never trains, tunes, modifies frozen models/datasets, or touches `test/` or `boundary_quarantine/`.
@@ -49,4 +49,4 @@ python -m unittest discover -s models\weather\h5\evaluation\tests -v
 - `plots/*.png` — concise diagnostic charts
 - `report.md` & `summary.json` — complete narrative report, independent reload reconciliation, and operational recommendation
 - `manifest.json` — stage manifest (written last; SHA-256 reported separately)
-- `../h5_v1_review.zip` — compact text/CSV/JSON/MD/SHA256SUMS review bundle (zero raw rows, datasets, secrets, or binaries)
+- `../h5_v1_review.zip` — compact text/CSV/JSON/MD/SHA256SUMS diagnostic archive (zero raw rows, datasets, secrets, or binaries)

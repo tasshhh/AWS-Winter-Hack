@@ -1,4 +1,4 @@
-"""Full bounded-memory H5-v1 validation inference pipeline and atomic publisher (Agent 3)."""
+"""Full bounded-memory H5-v1 validation inference pipeline and atomic publisher."""
 
 from __future__ import annotations
 
@@ -563,14 +563,14 @@ def _render_inference_report(
     checks = summary["verification"]
 
     lines: list[str] = [
-        "# Fog Mode H5-v1 Inference Report (Agent 3)",
+        "# Fog Mode H5-v1 Inference Report",
         "",
         "## 1. Run Identity & Lineage",
         f"- **Contract / Release / Run ID**: `{summary['contract']}` / `{summary['release']}` / `{summary['run_id']}`",
         f"- **Data ID**: `{summary['data_id']}`",
         f"- **H4 Manifest SHA-256**: `{summary['h4_manifest_sha256']}`",
-        f"- **Inputs Manifest SHA-256 (Agent 1)**: `{summary['upstream']['inputs']}`",
-        f"- **Artifacts Manifest SHA-256 (Agent 2)**: `{summary['upstream']['artifacts']}`",
+        f"- **Inputs Manifest SHA-256**: `{summary['upstream']['inputs']}`",
+        f"- **Artifacts Manifest SHA-256**: `{summary['upstream']['artifacts']}`",
         f"- **UTC Window**: `{res['started_utc']}` -> `{res['completed_utc']}` (`{res['duration_seconds']:.2f}s`)",
         f"- **Peak Memory**: tracemalloc `{res['tracemalloc_peak_mb']:.2f} MB`, RSS `{res['rss_mb_end']}` MB",
         "",
@@ -693,7 +693,7 @@ def run_inference_stage(
     require_production_expectations: bool = True,
     chunk_size: int = 250_000,
 ) -> dict[str, Any]:
-    """Run Agent 3's full H5-v1 validation inference stage and publish atomically.
+    """Run the full H5-v1 validation inference stage and publish atomically.
 
     Publishes into ``output_dir`` via a unique temporary sibling directory, verifies
     every written Parquet file by re-reading schema, row counts, and SHA-256, writes
@@ -717,7 +717,7 @@ def run_inference_stage(
             expected_h4_manifest_sha256=expected_h4_manifest_sha256,
         )
 
-        # 2. Verify Agent 1 inputs manifest and ONLY validation/features/part-*.parquet files.
+        # 2. Verify input-preparation inputs manifest and ONLY validation/features/part-*.parquet files.
         inputs_stage: VerifiedUpstreamStage = verify_inputs_stage(
             inputs_path,
             expected_data_id=expected_data_id,
@@ -726,8 +726,8 @@ def run_inference_stage(
             require_production_partitions=require_production_expectations,
         )
 
-        # 3. Load H5Predictor (verifies H4 tables, Agent 2 artifacts manifest, ancestry against
-        #    Agent 1's inputs manifest SHA-256, H4 SHA match, and all 10 weather tables).
+        # 3. Load H5Predictor (verifies H4 tables, training artifacts manifest, ancestry against
+        #    the input-preparation stage's inputs manifest SHA-256, H4 SHA match, and all 10 weather tables).
         predictor = H5Predictor(
             h4_dir=h4_path,
             artifacts_dir=artifacts_path,

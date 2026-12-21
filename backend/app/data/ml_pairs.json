@@ -1,10 +1,10 @@
 {
  "_meta": {
-  "purpose": "Verified (current station, destination) pairs for which the model has training AND validation examples. A model prediction is allowed only for a listed pair; every other pair falls back to the carry-forward baseline.",
+  "purpose": "Verified (current station, destination) pairs with V2.2 training AND validation support. Used as first-choice H4 eligibility (incoming trains) and sole model-support check (connecting trains); incoming trains in live_ml mode may also qualify via scoped NR/NCR generalization in service._h4_pair_eligible.",
   "source": "V2.2/Release/review/pair_support.parquet",
   "rule": "train > 0 and validation > 0",
-  "approved_for": "integration testing (12004, 12003) on 2026-12-18",
-  "note": "Station codes are the V2.2 station codes. Add a train by adding a key here; no code change needed."
+  "approved_for": "initial integration testing (12004, 12003) on 2026-12-18; additional train keys below record V2.2 pair_support entries without expanding that initial two-train approval",
+  "note": "Station codes are the V2.2 station codes. Add a train key here for verified pair coverage without code changes; broader incoming-train NR/NCR eligibility is governed by service._h4_pair_eligible."
  },
  "trains": {
   "12004": [

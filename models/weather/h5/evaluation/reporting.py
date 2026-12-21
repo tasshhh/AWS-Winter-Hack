@@ -275,7 +275,7 @@ def render_report_md(
 ) -> str:
     """Render concise, evidence-grounded Markdown evaluation report."""
     lines: list[str] = []
-    lines.append("# Fog Mode H5-v1 Comparative Validation Evaluation (Agent 4)")
+    lines.append("# Fog Mode H5-v1 Comparative Validation Evaluation")
     lines.append("")
     lines.append(
         "> **Exploratory Validation Caveat:** H4 (`H4_s1_k10`) was previously selected on this V2.2 validation split "
@@ -308,8 +308,8 @@ def render_report_md(
     lines.append(f"- **Population:** `{pop['rows']:,}` pairs, `{pop['journeys']:,}` journeys, `{pop['trains']:,}` services, `{pop['distinct_prediction_dates_ist']}` IST prediction dates.")
     lines.append(f"- **data_id:** `{lin['data_id']}` (exact match with prior Stage 3C `data_id`: `{lin['stage3c_data_id_exact_match']}`).")
     lines.append(f"- **H4 Manifest SHA-256:** `{lin['h4_manifest_sha256']}` (tables L1–L5 verified before & after).")
-    lines.append(f"- **Agent 1 Inputs Manifest SHA-256:** `{lin['inputs_manifest_sha256']}`.")
-    lines.append(f"- **Agent 3 Predictions Manifest SHA-256:** `{lin['predictions_manifest_sha256']}`.")
+    lines.append(f"- **Inputs Manifest SHA-256:** `{lin['inputs_manifest_sha256']}`.")
+    lines.append(f"- **Predictions Manifest SHA-256:** `{lin['predictions_manifest_sha256']}`.")
     lines.append(
         f"- **Identity & Eligibility Checks:** M0==current_delay max diff `{input_audit['identity_checks']['m0_max_abs_diff']:.3e}`; "
         f"target sign max diff `{input_audit['identity_checks']['target_sign_max_abs_diff']:.3e}`; "

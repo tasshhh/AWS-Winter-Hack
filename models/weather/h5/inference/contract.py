@@ -65,7 +65,7 @@ KEY_LOGICAL_TYPES: dict[str, str] = {
     "duration_bucket": "int8",
 }
 
-# Agent 1 validation feature schema (exact column order).
+# input-preparation validation feature schema (exact column order).
 VALIDATION_FEATURE_SPEC: tuple[tuple[str, str], ...] = (
     ("sample_id", "int64"),
     ("journey_id", "string"),
@@ -106,7 +106,7 @@ VARIANT_CONFIG: dict[str, dict[str, Any]] = {
     },
 }
 
-# Agent 2 weather table trailing columns after ordinary keys.
+# training weather table trailing columns after ordinary keys.
 WEATHER_TABLE_STAT_SPEC: tuple[tuple[str, str], ...] = (
     ("weather_bucket", "int8"),
     ("sample_count", "int64"),
@@ -115,7 +115,7 @@ WEATHER_TABLE_STAT_SPEC: tuple[tuple[str, str], ...] = (
     ("median_change", "float64"),
 )
 
-# Agent 3 published prediction output schema (exact column order and dtypes).
+# inference published prediction output schema (exact column order and dtypes).
 PREDICTION_OUTPUT_SPEC: tuple[tuple[str, str], ...] = (
     ("sample_id", "int64"),
     ("m0", "float64"),

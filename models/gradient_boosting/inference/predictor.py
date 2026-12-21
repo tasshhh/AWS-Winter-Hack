@@ -1,6 +1,6 @@
 """Single-request and batched CatBoost delay inference and IST ETA calculation.
 
-Implements the Stage 3C contract (3C-v1) for Agent 3:
+Implements the Stage 3C contract (3C-v1) for inference:
 - Loads and verifies frozen CatBoostRegressor models and manifests once.
 - Uses a single vectorized scoring path for both batched and single predictions.
 - Computes timezone-aware Asia/Kolkata ETAs without using schedule timestamps as features.
@@ -129,7 +129,7 @@ def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
 def _resolve_prepare_features(
     prepare_features_fn: Callable[[pd.DataFrame], pd.DataFrame] | None = None,
 ) -> Callable[[pd.DataFrame], pd.DataFrame]:
-    """Resolve Agent 1's prepare_features callable unless an explicit test double is injected."""
+    """Resolve the input-preparation stage's prepare_features callable unless an explicit test double is injected."""
     if prepare_features_fn is not None:
         return prepare_features_fn
     try:

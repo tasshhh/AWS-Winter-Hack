@@ -1,4 +1,6 @@
-# Neon Weather Residuals Diagnostic (`models/weather/experiments/neon_residuals_v1`)
+# Weather Residual Diagnostic (`models/weather/experiments/neon_residuals_v1`)
+
+> **Archived diagnostic.** Directory and run identifier `neon_residuals_v1` are retained as historical experiment identifiers; see [models/README.md](../../../README.md) and [docs/research-history.md](../../../../docs/research-history.md).
 
 Offline exploratory diagnostic assessing whether archived forecast weather and lagged airport METAR observations explain frozen `H4_s1_k10` (December 2025, contract `3B-v1`) validation residuals on the V2.2 January 1–15, 2026 IST split (1,518,787 pairs, 15,702 journeys, 1,683 trains).
 
@@ -39,4 +41,4 @@ python -B -m unittest discover -s tests -v
 - `daily_sensitivity.csv`: Per-IST-date high-minus-zero effects and exact leave-one-IST-date-out (LODO) contrasts.
 - `report.md`: Decision-first summary with strongest contrast, strongest counterexample, limitations, and reversal criteria.
 - `input_audit.json`, `summary.json`, `manifest.json`: Cryptographic hashes, schema/unit metadata, independent recomputation checks, and atomic-publish manifest.
-- `local/<run-id>_review.zip`: Compact review bundle (source, tests, README, aggregate CSVs/JSON/report, manifest only).
+- `local/<run-id>_review.zip`: Compact diagnostic archive (source, tests, README, aggregate CSVs/JSON/report, manifest only).

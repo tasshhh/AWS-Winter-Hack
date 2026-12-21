@@ -1,4 +1,4 @@
-"""Bounded-memory DuckDB + PyArrow audit, materialization, diagnostics, and atomic publish for H5 Agent 1."""
+"""Bounded-memory DuckDB + PyArrow audit, materialization, diagnostics, and atomic publish for H5 input preparation."""
 
 from __future__ import annotations
 
@@ -1549,7 +1549,7 @@ def _render_input_report(
     ov = sup["validation_masks_and_overlap"]
 
     lines: list[str] = [
-        f"# Fog Mode H5 (`{CONTRACT_VERSION}`) — Agent 1 Input Audit & Diagnostics Report",
+        f"# Fog Mode H5 (`{CONTRACT_VERSION}`) — Input Preparation Audit & Diagnostics Report",
         "",
         "## 1. Release Identity & Source Provenance",
         f"- **Contract / Release / Run ID:** `{CONTRACT_VERSION}` / `{RELEASE_NAME}` / `{RUN_ID}`",
@@ -1657,7 +1657,7 @@ def run_inputs_pipeline(
     memory_limit: str = "1.5GB",
     threads: int = 4,
 ) -> dict[str, Any]:
-    """Execute Agent 1 end-to-end: audit sources, materialize inputs, compute diagnostics, and publish atomically."""
+    """Execute input preparation end-to-end: audit sources, materialize inputs, compute diagnostics, and publish atomically."""
     started_utc = datetime.now(timezone.utc)
     t0 = time.perf_counter()
 

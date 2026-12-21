@@ -1,4 +1,4 @@
-"""Verification of original H4 provenance, Agent A cohorts, and Agent C coordination."""
+"""Verification of original H4 provenance, Stage A cohorts, and Stage C coordination."""
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ class OriginalH4Verification:
 
 @dataclass(frozen=True)
 class CohortPhaseSpec:
-    """Resolved specification for one training phase (F2train or FINAL) from Agent A."""
+    """Resolved specification for one training phase (F2train or FINAL) from Stage A."""
 
     phase: str
     membership_path: Path | None
@@ -92,7 +92,7 @@ class CohortPhaseSpec:
 
 @dataclass(frozen=True)
 class VerifiedCohortsUpstream:
-    """Verified COHORTS.ready.json from Agent A."""
+    """Verified COHORTS.ready.json from Stage A."""
 
     ready_path: Path
     ready_sha256: str
@@ -105,7 +105,7 @@ class VerifiedCohortsUpstream:
 
 @dataclass(frozen=True)
 class HeavySlotStatus:
-    """Status of Agent C's heavy job slot before B fits FINAL."""
+    """Status of Stage C's heavy job slot before B fits FINAL."""
 
     allowed: bool
     reason: str
@@ -583,7 +583,7 @@ def verify_cohorts_ready(
     *,
     repo_root: Path = REPO_ROOT,
 ) -> VerifiedCohortsUpstream:
-    """Verify Agent A's COHORTS.ready.json status, digests, and F2train/FINAL cohort specs."""
+    """Verify Stage A's COHORTS.ready.json status, digests, and F2train/FINAL cohort specs."""
     path = assert_path_permitted(Path(cohorts_ready_path))
     if not path.is_file():
         raise FileNotFoundError(f"Agent A readiness marker not found: {path}")
@@ -613,7 +613,7 @@ def verify_cohorts_ready(
         verified_digests=verified_digests,
     )
 
-    # Optional global membership table if Agent A provides one combined index file.
+    # Optional global membership table if Stage A provides one combined index file.
     global_membership_node = _extract_first(
         payload,
         ("index_path", "cohort_index", "membership_index", "membership_path", "cohort_membership_path"),
@@ -774,7 +774,7 @@ def check_c_heavy_slot_released(
     slot_release_path: Path | str = DEFAULT_C_SLOT_RELEASE_PATH,
     repo_root: Path = REPO_ROOT,
 ) -> HeavySlotStatus:
-    """Check whether Role C has signaled RESIDUALS PASS or explicitly released its heavy job slot."""
+    """Check whether Stage C has signaled RESIDUALS PASS or explicitly released its heavy job slot."""
     res_path = assert_path_permitted(Path(residuals_ready_path))
     if res_path.is_file():
         res_sha = sha256_file(res_path).lower()

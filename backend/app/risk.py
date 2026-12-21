@@ -1,13 +1,16 @@
-"""Deterministic commitment assessment and per-session alert deduplication.
+"""Deterministic provisional-margin fallback assessment and per-session alert deduplication.
 
 Priority only selects alert thresholds; it never changes the arrival estimate or any
 probability. Warning/critical percentages are the provisional policy from the project brief.
 
-Until validated uncertainty exists we do NOT report a probability by default. The provisional
-policy is expressed as deterministic time margins: margin = latest safe station arrival minus
-predicted arrival. The cutoffs are the margins at which a zero-mean normal error with the
-provisional sigma would reach each threshold percentage; they are policy constants, not a
-calibrated model. A simulated probability is produced only in demo mode and is labelled so.
+This module implements the heuristic fallback and demo-mode simulation used when empirical
+H6 risk is unavailable (`service.py` supplies `h6_empirical_fixed_deadline` probabilities,
+with `calibrated=false`, for eligible fresh `live_ml` H4 predictions when H6 is enabled).
+The fallback policy is expressed as deterministic time margins: margin = latest safe station
+arrival minus predicted arrival. The cutoffs are the margins at which a zero-mean normal error
+with the provisional sigma would reach each threshold percentage; they are policy constants,
+not a calibrated model. A simulated probability is produced only in fixture/demo mode and is
+labelled so.
 """
 from __future__ import annotations
 

@@ -13,7 +13,7 @@ For deployment steps and runtime settings, see the [AWS guide](../infra/DEPLOY.m
 | Configuration | `H4_s1_k10` |
 | Variant / Support / Shrinkage | `H4`, `min_support = 1`, `k = 10.0` |
 | Contract version / Dataset | `3B-v1` / `V2.2` (train split: 3,108,366 rows, 32,033 journeys) |
-| Validation MAE | `19.7352` min (vs carry-forward `M0` `28.2535` min; `-30.15%`) |
+| Validation MAE (Jan 1–15, 2026 IST selection period) | `19.7352` min (vs carry-forward `M0` `28.2535` min; `-30.15%`; see [held-out test results](../../docs/evaluation/v2.2/README.md): `19.70` min vs `M0` `26.86` min, `-26.66%` on Jan 16–Feb 3, 2026 IST) |
 | Canonical manifest SHA-256 (`model_identity`) | `fe262467bc763770b7e58019a7baf91f545353b569346d51021af1b66d170428` |
 | **Approved compiled SQLite SHA-256 (`h4_v1.sqlite`)** | **`df9dd2f3f712243752e7ee295acec4909161be3c49659389fb88d57a0078c96a`** |
 
@@ -82,7 +82,7 @@ Pass `-ModelPath` to `backend\infra\build_lambda.ps1` after verifying the file h
 
 | Environment Variable | Value | Notes |
 |---|---|---|
-| `FOG_DATA_MODE` | `live_ml` *(when switching from `fixture`)* | Activates `TrainedModelEngine` for verified pairs in `ml_pairs.json` (unverified pairs and terminals preserve carry-forward rules). |
+| `FOG_DATA_MODE` | `live_ml` *(when switching from `fixture`)* | Activates `TrainedModelEngine`. The backend checks verified pairs in `ml_pairs.json` first and can also attempt H4 on intermediate `ml` or `baseline_only` stops past the origin when the train type is known in `model_metadata.json` and both stations are in `NR` or `NCR`. Terminals remain carry-forward projections where supported, missing artifacts fall back to carry-forward, and connecting-train support stays separate (`connection_estimator.py`). Use the response prediction `basis` to identify what was served. |
 | `FOG_MODEL_PATH` | `/var/task/models/h4_v1.sqlite` | Points to the bundled read-only SQLite file. |
 | `FOG_MODEL_SHA256` | `df9dd2f3f712243752e7ee295acec4909161be3c49659389fb88d57a0078c96a` *(optional; pinned by default in code)* | Explicit trusted external SHA-256 verified against the complete SQLite bytes on cold load. |
 | `FOG_DWELL_APPROX_VALIDATED` | `false` *(default — do not enable)* | Connecting-train dwell approximation remains unvalidated. |

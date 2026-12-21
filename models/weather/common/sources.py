@@ -1,4 +1,4 @@
-"""Read-only source resolution, cryptographic verification, and immutability checks for H5 Agent 1."""
+"""Read-only source resolution, cryptographic verification, and immutability checks for H5 input preparation."""
 
 from __future__ import annotations
 
@@ -386,7 +386,7 @@ def resolve_and_verify_sources(
     expected_h4_manifest_sha256: str | None = EXPECTED_H4_MANIFEST_SHA256,
     require_stage3c_audit: bool = True,
 ) -> ResolvedSources:
-    """Resolve and cryptographically audit all permitted Agent 1 frozen sources.
+    """Resolve and cryptographically audit all permitted input-preparation frozen sources.
 
     Strictly avoids listing, globbing, reading, or hashing test/, boundary_quarantine/,
     or V2.2/Release/targets/validation/.

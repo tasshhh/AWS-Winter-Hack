@@ -1,7 +1,9 @@
 # Fog Mode | Winter master dataset review
-17 December 2026 • Northern Railway • Internal research use
+17 December 2026 • Northern Railway • Historical internal research pilot
 
-**Decision.** Proceed with a rail-only benchmark and a separate ECMWF weather experiment. Use master/data/features.parquet and labels.parquet joined one-to-one by row_id. Keep row_id, split, dates and outcomes outside predictors. The master table holds future outcomes and retrospective fields for auditing. The ZIP was rebuilt in a fresh folder, checksums passed, and the master and feature files matched byte for byte.
+> **Historical study.** This 17 December 2026 internal pilot evaluated an early Northern Railway next-stop extract (`57,066` eligible rows, `23.9` min median horizon) stored in a separate research package (`master/data/`). Its dataset paths and next-experiment proposals describe that earlier stage. For the released three-region dataset see [V2.2/Release/README.md](../V2.2/Release/README.md); for the serving model and later weather studies see [models/README.md](../models/README.md) and [docs/research-history.md](research-history.md).
+
+**Historical pilot decision (17 Dec 2026).** Proceed with a rail-only benchmark and a separate ECMWF weather experiment. In that archived package, `master/data/features.parquet` and `labels.parquet` join one-to-one by `row_id`. Keep `row_id`, split, dates and outcomes outside predictors. The master table holds future outcomes and retrospective fields for auditing. The ZIP was rebuilt in a fresh folder, checksums passed, and the master and feature files matched byte for byte.
 
 ## From reports to predictions
 
@@ -41,10 +43,10 @@ Added 7 ERA5 fields and obtained 235,560 hourly rows each for ERA5 expansion, GF
 
 Seven additional airport codes returned 2,886 reports, including padding. None added a match within 30 km and 90 minutes. The combined archive holds 18,612 observations. All 64,679 railway events still have just 6,660 airport visibility matches. Among eligible examples 5,430 matches reuse 3,304 distinct airport readings. Missing visibility stays unknown. Low visibility is not proof of fog. Weather fields from the two forecast systems are separate. GFS is excluded from the default feature file.
 
-## Source reconciliation and next experiment
+## Source reconciliation and historical next experiment
 
-The primary winter extract has 87,085 rows with 2,854 exact repeats. The comparison extract has 380,429 rows. Among 61,191 unique common stops, arrival times differ by over 15 minutes at 3,374 and over an hour at 177. Keep source B for audit only. The archive includes disagreements, missing counts, scripts, URL sidecars, precise timings and a data dictionary. Public redistribution rights remain unresolved.
+The primary winter extract has 87,085 rows with 2,854 exact repeats. The comparison extract has 380,429 rows. Among 61,191 unique common stops, arrival times differ by over 15 minutes at 3,374 and over an hour at 177. Keep source B for audit only. The archive includes disagreements, missing counts, scripts, URL sidecars, precise timings and a data dictionary. Public redistribution rights for the underlying third-party sources remain unresolved.
 
-Run the rail-only and weather-enhanced variants on identical rows. Compare overall MAE, accuracy on severe delays and low-visibility subsets, and error by horizon. Select using validation only. Check timetable availability and live data latency before passenger-facing use.
+*Historical next-step proposal (17 Dec 2026 — subsequently superseded by the V2.2 release, Stage 3B `H4_s1_k10`, and Weather V1/V2/H5 studies; see [models/README.md](../models/README.md)):* Run the rail-only and weather-enhanced variants on identical rows. Compare overall MAE, accuracy on severe delays and low-visibility subsets, and error by horizon. Select using validation only. Check timetable availability and live data latency before passenger-facing use.
 
-Sources include [Open-Meteo Previous Runs](https://open-meteo.com/en/docs/previous-runs-api), [historical weather](https://open-meteo.com/en/docs/historical-weather-api), [IEM](https://mesonet.agron.iastate.edu/request/download.phtml), [rail A](https://huggingface.co/datasets/yadavsaurabh/indian-railways-runs) and [rail B](https://huggingface.co/datasets/pjay-in/indian-railways-delays). See master/README.md in the package for full attribution.
+Sources include [Open-Meteo Previous Runs](https://open-meteo.com/en/docs/previous-runs-api), [historical weather](https://open-meteo.com/en/docs/historical-weather-api), [IEM](https://mesonet.agron.iastate.edu/request/download.phtml), [rail A](https://huggingface.co/datasets/yadavsaurabh/indian-railways-runs) and [rail B](https://huggingface.co/datasets/pjay-in/indian-railways-delays). Full package attribution was recorded in the package-only `master/README.md` (not tracked in this repository; see [docs/data.md](data.md) for current source records).

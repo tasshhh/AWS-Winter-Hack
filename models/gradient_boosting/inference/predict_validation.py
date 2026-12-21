@@ -1,4 +1,4 @@
-"""Validation-split batch inference runner for Fog Mode Stage 3C (Agent 3).
+"""Validation-split batch inference runner for Fog Mode Stage 3C.
 
 Streams validation features without target files, scores via DelayPredictor,
 verifies bidirectional exact ID coverage and reloaded Parquet integrity,
@@ -107,7 +107,7 @@ def _verify_active_audit(
     expected_data_id: str,
     expected_rows: int | None = None,
 ) -> dict[str, Any]:
-    """Verify Agent 1's completed audit exists and matches the model's data_id."""
+    """Verify the input-preparation stage's completed audit exists and matches the model's data_id."""
     audit = _load_json_strict(audit_path, label="Agent 1 inputs audit")
     if audit.get("contract_version") != CONTRACT_VERSION:
         raise PredictionArtifactError(
